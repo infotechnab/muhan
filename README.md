@@ -21,11 +21,11 @@ Today:
 - Quizzes by region (National, Mountain, Hill, Tarai Arc Landscape), in English and Nepali, with explanations after each answer
 - Results, games played and average score
 - Safety guides and documents from the NTNC website, with search. The last ones opened can be read offline.
+- Phone + OTP sign-in for reporting, from Profile: sign in, create an account, membership status
 
 Being moved in from the conflict app (see the merge plan):
 
 - Conflicts by type, with filters
-- Phone + OTP sign-in for reporting
 - Wildlife sighting reports with a map
 - Conflict reports (people, livestock, crops, property) with photos
 - My reports, membership, notifications
@@ -37,9 +37,9 @@ Expo SDK 53, React Native 0.79, React 19, expo-router (file-based routes in `app
 ```
 app/            screens (expo-router)
 brand/          Muhan logo kit: app icons, splash and logos (see brand/README.md)
-components/     shared UI: Button, ConflictOverview, HtmlContent, LanguageToggle, OptionButton, ProgressBar; learn/ for the Learn tab
+components/     shared UI: Button, ConflictOverview, FormField, HtmlContent, LanguageToggle, OptionButton, ProgressBar; learn/, phone/ and profile/ for those screens
 constants/      ApiConfig (reads .env), Colors (theme tokens)
-context/        AuthContext, QuizContext
+context/        AuthContext (quiz sign-in), QuizContext, ReporterContext (phone sign-in for reporting)
 i18n/           English (en.ts) and Nepali (ne.ts) text, language setup
 lib/            session storage, API helpers (dashboard, WordPress), links
 ```
@@ -47,6 +47,13 @@ lib/            session storage, API helpers (dashboard, WordPress), links
 ### Text and translations
 
 All screen text lives in `i18n/en.ts` and `i18n/ne.ts`. Use `const { t } = useTranslation()` and `t('section.key')` in screens. TypeScript fails the build if a key is missing from `ne.ts` or a screen uses a key that doesn't exist. The Nepali text needs a review by a native speaker before release.
+
+### Two sign-ins
+
+- **Quiz:** Google or guest (`AuthContext`). Anyone can play without giving a phone number.
+- **Reporting:** mobile number + SMS code (`ReporterContext`, screens in `app/phone/`), against the dashboard's `/api/v1/login`, `register` and `validate`. Park staff need a number to follow up on a report.
+
+Each has its own token in `lib/session.ts`. On Android and iOS tokens are kept in the Keychain / Keystore (expo-secure-store). On the web they stay in memory only, because browser storage can be read by any script on the page, so reloading the page signs out.
 
 ### Articles from WordPress
 

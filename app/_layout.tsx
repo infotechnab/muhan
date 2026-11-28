@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useFrameworkReady } from '@/hooks/useFrameworkReady';
 import { AuthProvider } from '@/context/AuthContext';
 import { QuizProvider } from '@/context/QuizContext';
+import { ReporterProvider } from '@/context/ReporterContext';
 import { useFonts } from 'expo-font';
 import { SplashScreen } from 'expo-router';
 import Colors from '@/constants/Colors';
@@ -43,17 +44,27 @@ export default function RootLayout() {
 
   return (
     <AuthProvider>
-      <QuizProvider>
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: Colors.ground } }}>
-          <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="login" />
-          <Stack.Screen name="game" />
-          <Stack.Screen name="results" />
-          <Stack.Screen name="article/[id]" />
-          <Stack.Screen name="+not-found" />
-        </Stack>
-        <StatusBar style="auto" />
-      </QuizProvider>
+      <ReporterProvider>
+        <QuizProvider>
+          <Stack
+            screenOptions={{
+              headerShown: false,
+              contentStyle: { backgroundColor: Colors.ground },
+            }}
+          >
+            <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="login" />
+            <Stack.Screen name="game" />
+            <Stack.Screen name="results" />
+            <Stack.Screen name="article/[id]" />
+            <Stack.Screen name="phone/index" />
+            <Stack.Screen name="phone/register" />
+            <Stack.Screen name="phone/verify" />
+            <Stack.Screen name="+not-found" />
+          </Stack>
+          <StatusBar style="auto" />
+        </QuizProvider>
+      </ReporterProvider>
     </AuthProvider>
   );
 }
