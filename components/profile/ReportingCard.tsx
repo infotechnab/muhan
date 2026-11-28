@@ -127,6 +127,31 @@ export default function ReportingCard() {
       {reporter.status === 'suspended' ? (
         <Text style={styles.warning}>{t('phone.errors.suspended')}</Text>
       ) : null}
+      {reporter.status === 'applied' ? (
+        <Text style={styles.note}>{t('reporting.membershipApplied')}</Text>
+      ) : null}
+      <Button
+        label={t('reporting.myReports')}
+        variant="secondary"
+        icon={
+          <Ionicons
+            name="document-text-outline"
+            size={20}
+            color={Colors.primary}
+          />
+        }
+        onPress={() => router.push('/report/mine')}
+      />
+      {reporter.status === 'registered' ? (
+        <Button
+          label={t('reporting.requestMembership')}
+          variant="secondary"
+          icon={
+            <Ionicons name="ribbon-outline" size={20} color={Colors.primary} />
+          }
+          onPress={() => router.push('/membership')}
+        />
+      ) : null}
       <Button
         label={signingOut ? t('common.loading') : t('reporting.signOut')}
         variant="secondary"
@@ -201,6 +226,12 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.semibold,
     fontSize: 13,
     lineHeight: 20,
+  },
+  note: {
+    fontFamily: Fonts.regular,
+    fontSize: 14,
+    lineHeight: 20,
+    color: Colors.inkSoft,
   },
   warning: {
     fontFamily: Fonts.medium,

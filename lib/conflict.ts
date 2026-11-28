@@ -432,7 +432,7 @@ export interface ConflictFiles {
   >;
 }
 
-const emptyAddress = (): AddressFields => ({
+export const emptyAddress = (): AddressFields => ({
   provinceId: null,
   districtId: null,
   municipalityId: null,
@@ -589,7 +589,7 @@ const filled = (value: string | null | undefined) =>
 const amount = (value: string) => /^\d{1,9}(\.\d{1,2})?$/.test(value.trim());
 const PHONE = /^9\d{9}$/;
 
-function checkAddress(
+export function checkAddress(
   problems: Problems,
   prefix: string,
   address: AddressFields,

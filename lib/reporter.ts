@@ -79,6 +79,7 @@ function errorFrom(status: number, message: string): ReporterError {
   if (status === 429) return new ReporterError('too_many', message);
   if (status === 422) return new ReporterError('invalid', message);
   if (status === 401) return new ReporterError('unauthorized', message);
+  if (status === 404) return new ReporterError('not_found', message);
   if (text.includes('not found'))
     return new ReporterError('not_found', message);
   if (text.includes('already exists'))
@@ -91,7 +92,8 @@ function errorFrom(status: number, message: string): ReporterError {
   return new ReporterError('unknown', message);
 }
 
-async function request(path: string, init: RequestInit): Promise<any> {
+/** A call to the dashboard's /api/v1, with its errors as ReporterError. */
+export async function request(path: string, init: RequestInit): Promise<any> {
   let response: Response;
   try {
     response = await fetch(`${BASE_API_URL}/${path}`, {
@@ -172,4 +174,36 @@ export async function fetchReporter(
 /** Ends the reporting sign-in on the server (all of this person's devices). */
 export async function logout(headers: Record<string, string>): Promise<void> {
   await request('logout', { method: 'POST', headers });
+}
+
+/** Asks for membership. Staff review it; the status becomes "applied". */
+export async function applyForMembership(
+  details: {
+    provinceId: number;
+    districtId: number;
+    municipalityId: number;
+    ward: string;
+    tole: string;
+    house: string;
+    organization: string;
+    position: string;
+    email: string;
+  },
+  headers: Record<string, string>,
+): Promise<void> {
+  await request('apply_membership', {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({
+      event_province: details.provinceId,
+      event_district: details.districtId,
+      event_vdc: details.municipalityId,
+      event_ward: Number(details.ward.trim()),
+      event_tole: details.tole.trim(),
+      event_house: details.house.trim(),
+      organization: details.organization.trim(),
+      position: details.position.trim(),
+      email: details.email.trim() || null,
+    }),
+  });
 }

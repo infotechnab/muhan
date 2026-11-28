@@ -6,7 +6,7 @@ export function formatDateTime(date: Date, language: string): string {
       day: 'numeric',
       month: 'short',
       year: 'numeric',
-      hour: 'numeric',
+      hour: '2-digit',
       minute: '2-digit',
     });
   } catch {
