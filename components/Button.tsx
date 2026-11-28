@@ -12,7 +12,8 @@ import Colors, { Fonts, Radius } from '@/constants/Colors';
 interface ButtonProps {
   label: string;
   onPress: () => void;
-  variant?: 'primary' | 'secondary' | 'ghost';
+  /** danger: for a step that deletes something. */
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
   disabled?: boolean;
   icon?: React.ReactNode;
   style?: StyleProp<ViewStyle>;
@@ -108,6 +109,15 @@ const styles = StyleSheet.create({
   },
   ghostLabel: {
     color: Colors.primary,
+  },
+  danger: {
+    backgroundColor: Colors.error,
+  },
+  dangerPressed: {
+    backgroundColor: '#8A1B12',
+  },
+  dangerLabel: {
+    color: Colors.onDark,
   },
   disabled: {
     backgroundColor: Colors.disabled,

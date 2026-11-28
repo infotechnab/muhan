@@ -16,6 +16,7 @@ import Colors, { Fonts, Radius } from '@/constants/Colors';
 import { EMERGENCY_ARTICLE_ID } from '@/constants/ApiConfig';
 import Button from '@/components/Button';
 import { useAuth } from '@/context/AuthContext';
+import { useOutbox } from '@/context/OutboxContext';
 import { useReporter } from '@/context/ReporterContext';
 
 const SIGHTING_PATH = '/report/sighting';
@@ -27,6 +28,7 @@ export default function ReportScreen() {
   const { t } = useTranslation();
   const { user, isLoading } = useAuth();
   const { reporter } = useReporter();
+  const { items: unsent } = useOutbox();
 
   useEffect(() => {
     if (!isLoading && !user) router.replace('/login');
@@ -131,7 +133,11 @@ export default function ReportScreen() {
           <ReportCard
             icon="document-text-outline"
             title={t('report.mineTitle')}
-            body={t('report.mineBody')}
+            body={
+              unsent.length
+                ? t('outbox.waitingCount', { count: unsent.length })
+                : t('report.mineBody')
+            }
             onPress={() => router.push(MINE_PATH)}
           />
         ) : null}

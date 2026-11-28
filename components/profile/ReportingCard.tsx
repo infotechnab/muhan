@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 
 import Colors, { Fonts, Radius } from '@/constants/Colors';
 import Button from '@/components/Button';
+import { useOutbox } from '@/context/OutboxContext';
 import { useReporter } from '@/context/ReporterContext';
 import { MembershipStatus } from '@/lib/reporter';
 
@@ -39,7 +40,9 @@ const STATUS_STYLE: Record<
 export default function ReportingCard() {
   const { t } = useTranslation();
   const { reporter, isLoading, signOut, refresh } = useReporter();
+  const { items: unsent } = useOutbox();
   const [signingOut, setSigningOut] = useState(false);
+  const [confirmSignOut, setConfirmSignOut] = useState(false);
 
   // Check the membership status again whenever Profile is opened.
   const refreshRef = useRef(refresh);
@@ -91,11 +94,17 @@ export default function ReportingCard() {
   const name = `${reporter.firstName} ${reporter.lastName}`.trim();
 
   const handleSignOut = async () => {
+    // Signing out deletes reports not sent yet, so ask first.
+    if (unsent.length > 0 && !confirmSignOut) {
+      setConfirmSignOut(true);
+      return;
+    }
     setSigningOut(true);
     try {
       await signOut();
     } finally {
       setSigningOut(false);
+      setConfirmSignOut(false);
     }
   };
 
@@ -152,17 +161,56 @@ export default function ReportingCard() {
           onPress={() => router.push('/membership')}
         />
       ) : null}
-      <Button
-        label={signingOut ? t('common.loading') : t('reporting.signOut')}
-        variant="secondary"
-        onPress={handleSignOut}
-        disabled={signingOut}
-      />
+      {unsent.length > 0 && !confirmSignOut ? (
+        <Text style={styles.note}>
+          {t('outbox.waitingCount', { count: unsent.length })}
+        </Text>
+      ) : null}
+      {confirmSignOut ? (
+        <View style={styles.confirm} accessibilityLiveRegion="polite">
+          <Text style={styles.confirmText}>
+            {t('outbox.signOutWarning', { count: unsent.length })}
+          </Text>
+          <Button
+            label={signingOut ? t('common.loading') : t('outbox.signOutAnyway')}
+            variant="danger"
+            onPress={handleSignOut}
+            disabled={signingOut}
+          />
+          <Button
+            label={t('outbox.keepSignedIn')}
+            variant="secondary"
+            onPress={() => setConfirmSignOut(false)}
+            disabled={signingOut}
+          />
+        </View>
+      ) : (
+        <Button
+          label={signingOut ? t('common.loading') : t('reporting.signOut')}
+          variant="secondary"
+          onPress={handleSignOut}
+          disabled={signingOut}
+        />
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  confirm: {
+    gap: 10,
+    padding: 14,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    borderColor: Colors.errorLine,
+    backgroundColor: Colors.errorBg,
+  },
+  confirmText: {
+    fontFamily: Fonts.medium,
+    fontSize: 15,
+    lineHeight: 22,
+    color: Colors.error,
+  },
   card: {
     backgroundColor: Colors.surface,
     borderRadius: Radius.md,

@@ -11,6 +11,7 @@ import React, {
 import { reporterSession } from '@/lib/session';
 import { fetchReporter, logout, Reporter, ReporterError } from '@/lib/reporter';
 import { clearDraft } from '@/lib/conflictDraft';
+import { clearOutbox } from '@/lib/outbox';
 
 // The phone sign-in used for reporting. It is separate from the quiz sign-in
 // (Google or guest): people can play quizzes without giving a phone number.
@@ -22,7 +23,10 @@ interface ReporterContextType {
   signOut: () => Promise<void>;
   /** Reloads the membership status from the server. */
   refresh: () => Promise<void>;
-  /** Signs out on this device after the server rejected the token. */
+  /**
+   * Signs out on this device after the server rejected the token. Reports
+   * waiting to be sent are kept, and sent after signing in again.
+   */
   expire: () => Promise<void>;
   /** Headers for API calls made as the reporter. */
   headers: () => Record<string, string>;
@@ -81,13 +85,17 @@ export function ReporterProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signOut = useCallback(async () => {
+    const id = reporter?.id;
     try {
       await logout(reporterSession.headers());
     } catch {
       // Still sign out on this device if the server can't be reached.
     }
     await signOutLocally();
-  }, [signOutLocally]);
+    // Signing out on purpose also deletes reports not sent yet: they hold
+    // other people's details. The Profile card warns before this.
+    if (id !== undefined) await clearOutbox(id).catch(() => undefined);
+  }, [reporter, signOutLocally]);
 
   const refresh = useCallback(async () => {
     if (reporter) await refreshFrom(reporter);

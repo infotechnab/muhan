@@ -55,7 +55,10 @@ export default function PhoneVerifyScreen() {
     try {
       const result = await verifyCode(phone, value);
       await signIn(result.token, result.reporter);
-      router.dismissTo(next as Href);
+      // Close the sign-in screens, so Back from the next screen doesn't
+      // return to them.
+      if (router.canDismiss()) router.dismissAll();
+      router.push(next as Href);
     } catch (failure) {
       setError(reporterErrorMessage(t, failure));
       setCode('');

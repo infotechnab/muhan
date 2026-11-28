@@ -1042,7 +1042,55 @@ async function request(path: string, init: RequestInit): Promise<any> {
 export type UploadCache = Map<string, Record<string, unknown>>;
 
 const batchKey = (group: UploadItem[]) =>
-  group.map((item) => `${item.field}=${item.file.uri}`).join('|');
+  JSON.stringify(group.map((item) => [item.field, item.file.uri]));
+
+/**
+ * The same cache after the files were copied somewhere else (to keep a
+ * report on the phone): `uris` maps each old address to its new one.
+ */
+export function moveUploadCache(
+  cache: UploadCache,
+  uris: ReadonlyMap<string, string>,
+): UploadCache {
+  const moved: UploadCache = new Map();
+  for (const [key, saved] of cache) {
+    let parts: [string, string][];
+    try {
+      parts = JSON.parse(key);
+    } catch {
+      continue;
+    }
+    moved.set(
+      JSON.stringify(
+        parts.map(([field, uri]) => [field, uris.get(uri) ?? uri]),
+      ),
+      saved,
+    );
+  }
+  return moved;
+}
+
+/**
+ * Only the files that will be sent: the photos that fit, and documents for
+ * the kinds of damage chosen. Used to keep no more than needed on the phone.
+ */
+export function filesToSend(
+  draft: ConflictDraft,
+  files: ConflictFiles,
+): ConflictFiles {
+  const documents: ConflictFiles['documents'] = {};
+  for (const kind of Object.keys(DOCUMENT_FIELDS) as DocumentKind[]) {
+    const damage: DamageType = kind;
+    if (!draft.damage.includes(damage)) continue;
+    const slots = files.documents[kind] ?? {};
+    const kept: Partial<Record<DocumentSlot, Attachment>> = {};
+    for (const slot of documentSlotsFor(kind, draft)) {
+      if (slots[slot]) kept[slot] = slots[slot];
+    }
+    if (Object.keys(kept).length) documents[kind] = kept;
+  }
+  return { photos: files.photos.slice(0, MAX_CONFLICT_PHOTOS), documents };
+}
 
 export async function sendConflictReport(
   draft: ConflictDraft,

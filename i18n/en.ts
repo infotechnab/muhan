@@ -226,6 +226,54 @@ const en = {
     sightingsNotListed:
       "Wildlife sightings you've sent aren't listed here yet.",
   },
+  outbox: {
+    title_one: '{{count}} report waiting to send',
+    title_other: '{{count}} reports waiting to send',
+    hint: "They're saved on this phone. Muhan sends them on its own when you're online with the app open.",
+    hintWeb:
+      "They're kept while this page is open, and sent when you're back online. Closing or reloading the page deletes them.",
+    waitingCount_one: '{{count}} report waiting to send',
+    waitingCount_other: '{{count}} reports waiting to send',
+    sendNow: 'Send now',
+    sending: 'Sending…',
+    savedAt: 'Saved {{date}}',
+    status: {
+      waiting: 'Waiting for a connection',
+      busy: 'The server asked Muhan to wait. It will try again soon.',
+      retrying: 'The server had a problem. Muhan will try again soon.',
+      signedOut: 'Waiting for you to sign in again',
+      sending: 'Sending…',
+      invalid:
+        "The server didn't accept this report. Delete it and report again.",
+      tooLarge:
+        'The files are too big to send. Delete it and report again with fewer photos or documents.',
+      suspended: "Your account is suspended, so this report can't be sent.",
+      server: "The server couldn't save this report. Try again later.",
+    },
+    tryAgain: 'Try again',
+    delete: 'Delete',
+    deleteQuestion:
+      "Delete this report? It hasn't been sent, and it can't be brought back.",
+    keep: 'Keep it',
+    keptTitle: 'Saved to send later',
+    keptBody:
+      "It couldn't be sent just now, so it's saved on this phone. Muhan will send it on its own when you're online.",
+    keptBodyWeb:
+      "It couldn't be sent just now. Keep this page open and Muhan will send it when you're back online.",
+    keptAlertBody:
+      "People nearby are only warned once it's sent, and only if that's soon. If anyone is in danger now, call the police on 100 or the nearest park office.",
+    keptConflictBody:
+      "Report {{id}} couldn't be sent just now, so it's saved on this phone. Muhan will send it on its own when you're online.",
+    keptConflictBodyWeb:
+      "Report {{id}} couldn't be sent just now. Keep this page open and Muhan will send it when you're back online.",
+    seeWaiting: 'See reports waiting to send',
+    signOutWarning_one:
+      "{{count}} report hasn't been sent yet. Signing out deletes it from this phone.",
+    signOutWarning_other:
+      "{{count}} reports haven't been sent yet. Signing out deletes them from this phone.",
+    signOutAnyway: 'Sign out and delete',
+    keepSignedIn: 'Stay signed in',
+  },
   membership: {
     title: 'Membership',
     intro:

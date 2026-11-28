@@ -5,6 +5,7 @@ import { useFrameworkReady } from '@/hooks/useFrameworkReady';
 import { AuthProvider } from '@/context/AuthContext';
 import { QuizProvider } from '@/context/QuizContext';
 import { ReporterProvider } from '@/context/ReporterContext';
+import { OutboxProvider } from '@/context/OutboxContext';
 import { useFonts } from 'expo-font';
 import { SplashScreen } from 'expo-router';
 import Colors from '@/constants/Colors';
@@ -45,29 +46,31 @@ export default function RootLayout() {
   return (
     <AuthProvider>
       <ReporterProvider>
-        <QuizProvider>
-          <Stack
-            screenOptions={{
-              headerShown: false,
-              contentStyle: { backgroundColor: Colors.ground },
-            }}
-          >
-            <Stack.Screen name="(tabs)" />
-            <Stack.Screen name="login" />
-            <Stack.Screen name="game" />
-            <Stack.Screen name="results" />
-            <Stack.Screen name="article/[id]" />
-            <Stack.Screen name="phone/index" />
-            <Stack.Screen name="phone/register" />
-            <Stack.Screen name="phone/verify" />
-            <Stack.Screen name="report/sighting" />
-            <Stack.Screen name="report/conflict" />
-            <Stack.Screen name="report/mine" />
-            <Stack.Screen name="membership" />
-            <Stack.Screen name="+not-found" />
-          </Stack>
-          <StatusBar style="auto" />
-        </QuizProvider>
+        <OutboxProvider>
+          <QuizProvider>
+            <Stack
+              screenOptions={{
+                headerShown: false,
+                contentStyle: { backgroundColor: Colors.ground },
+              }}
+            >
+              <Stack.Screen name="(tabs)" />
+              <Stack.Screen name="login" />
+              <Stack.Screen name="game" />
+              <Stack.Screen name="results" />
+              <Stack.Screen name="article/[id]" />
+              <Stack.Screen name="phone/index" />
+              <Stack.Screen name="phone/register" />
+              <Stack.Screen name="phone/verify" />
+              <Stack.Screen name="report/sighting" />
+              <Stack.Screen name="report/conflict" />
+              <Stack.Screen name="report/mine" />
+              <Stack.Screen name="membership" />
+              <Stack.Screen name="+not-found" />
+            </Stack>
+            <StatusBar style="auto" />
+          </QuizProvider>
+        </OutboxProvider>
       </ReporterProvider>
     </AuthProvider>
   );

@@ -5,6 +5,7 @@ import {
   Image,
   Pressable,
   RefreshControl,
+  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -17,8 +18,10 @@ import { useTranslation } from 'react-i18next';
 
 import Colors, { Fonts, Radius } from '@/constants/Colors';
 import Button from '@/components/Button';
+import OutboxList from '@/components/report/OutboxList';
 import ScreenHeader from '@/components/report/ScreenHeader';
 import { dynamicT } from '@/components/conflict/shared';
+import { useOutbox } from '@/context/OutboxContext';
 import { useReporter } from '@/context/ReporterContext';
 import { CONFLICT_ANIMALS } from '@/lib/conflict';
 import { formatDateTime } from '@/lib/dates';
@@ -49,6 +52,7 @@ function optionLabel(
 export default function MyReportsScreen() {
   const { t, i18n } = useTranslation();
   const { reporter, isLoading, headers, expire } = useReporter();
+  const { sentCount } = useOutbox();
   const [state, setState] = useState<State>({ status: 'loading' });
   const [refreshing, setRefreshing] = useState(false);
   const [filter, setFilter] = useState<Filter>('all');
@@ -100,6 +104,14 @@ export default function MyReportsScreen() {
     }, [load]),
   );
 
+  // A report from the outbox was just sent: show it in the list.
+  const lastSent = useRef(sentCount);
+  useEffect(() => {
+    if (sentCount === lastSent.current) return;
+    lastSent.current = sentCount;
+    load();
+  }, [sentCount, load]);
+
   const leave = () =>
     router.canGoBack() ? router.back() : router.replace('/report');
 
@@ -113,25 +125,37 @@ export default function MyReportsScreen() {
   let body: React.ReactNode;
   if (!reporter || state.status === 'loading') {
     body = (
-      <View style={styles.center} accessibilityLiveRegion="polite">
-        <ActivityIndicator size="large" color={Colors.primary} />
-        <Text style={styles.message}>{t('myReports.loading')}</Text>
+      <View style={styles.flex}>
+        <View style={styles.list}>
+          <OutboxList />
+        </View>
+        <View style={styles.center} accessibilityLiveRegion="polite">
+          <ActivityIndicator size="large" color={Colors.primary} />
+          <Text style={styles.message}>{t('myReports.loading')}</Text>
+        </View>
       </View>
     );
   } else if (state.status === 'error') {
     body = (
-      <View style={styles.center} accessibilityLiveRegion="polite">
-        <Ionicons name="cloud-offline-outline" size={36} color={Colors.muted} />
-        <Text style={styles.message}>{t('myReports.error')}</Text>
-        <Button
-          label={t('myReports.retry')}
-          variant="secondary"
-          onPress={() => {
-            setState({ status: 'loading' });
-            load();
-          }}
-        />
-      </View>
+      <ScrollView contentContainerStyle={styles.list}>
+        <OutboxList />
+        <View style={styles.errorBox} accessibilityLiveRegion="polite">
+          <Ionicons
+            name="cloud-offline-outline"
+            size={36}
+            color={Colors.muted}
+          />
+          <Text style={styles.message}>{t('myReports.error')}</Text>
+          <Button
+            label={t('myReports.retry')}
+            variant="secondary"
+            onPress={() => {
+              setState({ status: 'loading' });
+              load();
+            }}
+          />
+        </View>
+      </ScrollView>
     );
   } else {
     const shown = state.reports.filter(
@@ -154,6 +178,7 @@ export default function MyReportsScreen() {
         }
         ListHeaderComponent={
           <View>
+            <OutboxList />
             <View
               style={styles.filters}
               accessibilityRole="radiogroup"
@@ -317,6 +342,8 @@ function ReportRow({
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.ground },
+  flex: { flex: 1 },
+  errorBox: { alignItems: 'center', gap: 14, paddingVertical: 32 },
   center: {
     flex: 1,
     alignItems: 'center',
