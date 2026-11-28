@@ -3,6 +3,7 @@ import { makeRedirectUri } from 'expo-auth-session';
 import * as Google from 'expo-auth-session/providers/google';
 import * as WebBrowser from 'expo-web-browser';
 import {BASE_API_URL} from '@/constants/ApiConfig';
+import {authHeaders, clearSession, loadSession, saveSession} from '@/lib/session';
 
 
 // Complete the auth session (required for Android)
@@ -14,6 +15,8 @@ interface User {
   email: string;
   displayName?: string;
   photoURL?: string;
+  /** Guests can play, but nothing is saved to the server. */
+  isGuest?: boolean;
 }
 
 interface AuthContextType {
@@ -32,7 +35,15 @@ interface AuthProviderProps {
 
 export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Restore a saved sign-in when the app starts.
+  useEffect(() => {
+    loadSession<User>()
+      .then((saved) => setUser(saved))
+      .catch(() => setUser(null))
+      .finally(() => setIsLoading(false));
+  }, []);
 
   // 👇 Handles redirect URI for Expo Go and standalone apps
   const redirectUri = makeRedirectUri({ useProxy: true } as any);
@@ -56,17 +67,20 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         setIsLoading(true);
         fetch(`${BASE_API_URL}/loginWithGoogle`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify({ idToken: authentication.idToken }),
         })
           .then(async (res) => {
             if (!res.ok) throw new Error('Failed to login with backend');
             const data = await res.json();
-            setUser({
-              id: data.user.id,
+            if (!data.access_token) throw new Error('No token from backend');
+            const signedIn: User = {
+              id: String(data.user.id),
               email: data.user.email,
               displayName: data.user.displayName,
-            });
+            };
+            await saveSession(data.access_token, signedIn);
+            setUser(signedIn);
           })
           .catch((error) => {
             console.error('Backend login error:', error);
@@ -91,29 +105,33 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   // --- Sign In as Guest ---
   const signInAsGuest = () => {
+    // Guests used to be logged in as a real developer account (id 2), which
+    // mixed every guest's scores into it. Guests now play locally only.
     setUser({
-      id: '2',
-      email: 'developer.salyani@gmail.com',
-      displayName: 'Salyani Developer',
+      id: 'guest',
+      email: '',
+      displayName: 'Guest',
+      isGuest: true,
     });
   };
 
   // --- Sign Out ---
 
 
-  const signOut = () => {
-    fetch(`${BASE_API_URL}/logout/google`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-    })
-      .then((res) => {
-        if (!res.ok) throw new Error('Failed to logout');
-        setUser(null);
-      })
-      .catch((error) => {
+  const signOut = async () => {
+    if (user && !user.isGuest) {
+      try {
+        // Revoke the token on the server so it can't be reused.
+        await fetch(`${BASE_API_URL}/logout/google`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', ...authHeaders() },
+        });
+      } catch (error) {
         console.error('Logout error:', error);
-        setUser(null);
-      });
+      }
+    }
+    await clearSession();
+    setUser(null);
   };
 
   return (

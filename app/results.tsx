@@ -7,7 +7,8 @@ import { useAuth } from '@/context/AuthContext';
 import { useQuiz } from '@/context/QuizContext';
 import Colors from '@/constants/Colors';
 import { Ionicons, MaterialCommunityIcons, AntDesign } from '@expo/vector-icons';
-import {BASE_API_URL, X_API_KEY} from '@/constants/ApiConfig';
+import {BASE_API_URL} from '@/constants/ApiConfig';
+import {authHeaders} from '@/lib/session';
 
 export default function ResultsScreen() {
   const { user } = useAuth();
@@ -26,14 +27,13 @@ export default function ResultsScreen() {
 
   useEffect(() => {
     const sendPlayedData = async () => {
-      if (!user || !answeredQuestions || answeredQuestions.length === 0) return;
+      if (!user || user.isGuest || !answeredQuestions || answeredQuestions.length === 0) return;
 
       // const apiKey = "";
       // const url = '';
 
       // Format data as expected by backend: array of objects with user_id, question_id, rightWrong
       const dataToSend = answeredQuestions.map((item) => ({
-        user_id: user.id,
         question_id: item.question.id,
         rightWrong: item.isCorrect ? 1 : 0,
       }));
@@ -44,7 +44,7 @@ export default function ResultsScreen() {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'X_API_KEY': X_API_KEY,
+            ...authHeaders(),
           },
           
           body: JSON.stringify({ allResultDatas: dataToSend }),

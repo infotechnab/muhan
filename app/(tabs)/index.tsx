@@ -6,12 +6,13 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import Colors from '@/constants/Colors';
-import {BASE_API_URL, X_API_KEY} from '@/constants/ApiConfig';
+import {BASE_API_URL} from '@/constants/ApiConfig';
+import {authHeaders} from '@/lib/session';
 
 const { width } = Dimensions.get('window');
 
 export default function HomeScreen() {
-  const { user, signOut } = useAuth();
+  const { user, signOut, isLoading } = useAuth();
   const [totalGamesPlayed, setTotalGamesPlayed] = useState<number | null>(null);
   const [averageScore, setAverageScore] = useState<number | null>(null);
   const flatListRef = useRef<FlatList<string>>(null);
@@ -24,13 +25,13 @@ export default function HomeScreen() {
 
 
   React.useEffect(() => {
-    if (!user) {
+    if (!isLoading && !user) {
       router.replace('/login');
     }
-  }, [user]);
+  }, [user, isLoading]);
 
   useEffect(() => {
-    if (!user) return;
+    if (!user || user.isGuest) return;
 
     const fetchTotalGamesPlayed = async () => {
       try {
@@ -38,7 +39,7 @@ export default function HomeScreen() {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'X_API_KEY': X_API_KEY,
+            ...authHeaders(),
           },
         });
 
@@ -62,7 +63,7 @@ export default function HomeScreen() {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'X_API_KEY': X_API_KEY,
+            ...authHeaders(),
           },
         });
 
