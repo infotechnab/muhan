@@ -31,6 +31,7 @@ const en = {
     guestNote:
       'You are playing as a guest, so your scores are not saved. Sign in with Google to keep them.',
     startGame: 'Start a new game',
+    safetyGuides: 'Read safety guides',
   },
   overview: {
     title: 'Human–wildlife conflict',
@@ -47,6 +48,39 @@ const en = {
       "Collected for research. It may be incomplete and does not include the Government of Nepal's human–wildlife conflict data.",
   },
   learn: {
+    title: 'Learn',
+    subtitle: 'Quizzes, safety guides and documents',
+    tabs: {
+      quizzes: 'Quizzes',
+      guides: 'Guides',
+      documents: 'Documents',
+    },
+  },
+  articles: {
+    searchGuides: 'Search safety guides',
+    searchDocuments: 'Search documents',
+    search: 'Search',
+    clearSearch: 'Clear search',
+    showMore: 'Show more',
+    emptyGuides: 'No safety guides yet.',
+    emptyDocuments: 'No documents yet.',
+    noResults: 'Nothing found for “{{query}}”.',
+    error: "Couldn't load. Check your connection.",
+    offline: 'No connection. Showing the copy saved on this phone.',
+    pdf: 'PDF',
+    video: 'Video',
+  },
+  article: {
+    back: 'Back',
+    openPdf: 'Open the PDF',
+    watchVideo: 'Watch the video',
+    openEmbedded: 'Open embedded content',
+    openWebsite: 'Read on {{site}}',
+    loading: 'Loading…',
+    error: "Couldn't load this article. Check your connection.",
+    offline: 'No connection. Showing the copy saved on this phone.',
+  },
+  quiz: {
     title: 'Choose your quiz',
     subtitle: '10 questions. Some have more than one right answer.',
     quizLanguage: 'Quiz language',

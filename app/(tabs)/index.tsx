@@ -160,6 +160,13 @@ export default function HomeScreen() {
             icon={<Ionicons name="game-controller-outline" size={22} color={Colors.onDark} />}
             style={styles.startButton}
           />
+          <Button
+            label={t('home.safetyGuides')}
+            variant="secondary"
+            onPress={() => router.push('/learn?tab=guides')}
+            icon={<Ionicons name="shield-checkmark-outline" size={22} color={Colors.primary} />}
+            style={styles.guidesButton}
+          />
 
           <ConflictOverview />
         </View>
@@ -260,6 +267,9 @@ const styles = StyleSheet.create({
     color: Colors.muted,
   },
   startButton: {
+    marginBottom: 12,
+  },
+  guidesButton: {
     marginBottom: 24,
   },
   guestNote: {
