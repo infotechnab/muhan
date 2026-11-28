@@ -1,5 +1,6 @@
 import { Platform } from 'react-native';
 
+import { BadgeKey, earnedBadges, isLevel, Level } from '@/lib/achievements';
 import type { Attachment } from '@/lib/conflict';
 import { request, ReporterError } from '@/lib/reporter';
 
@@ -83,6 +84,9 @@ export interface PublicProfileDetail extends PublicProfile {
   contact: { phone: string; whatsapp: boolean } | null;
   /** Sightings park staff verified, and how many species they were. */
   contributions: Contributions | null;
+  /** Null from a server without levels yet. */
+  level: Level | null;
+  badges: BadgeKey[];
 }
 
 export interface Contributions {
@@ -186,6 +190,8 @@ function toDetail(raw: any): PublicProfileDetail | null {
     memberSince: textOrNull(raw.member_since),
     contact: phone ? { phone, whatsapp: raw.contact?.whatsapp === true } : null,
     contributions: toContributions(raw.contributions),
+    level: isLevel(raw.level) ? raw.level : null,
+    badges: earnedBadges(raw.badges),
   };
 }
 

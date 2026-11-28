@@ -151,7 +151,7 @@ const en = {
       suspended: 'Suspended',
     },
     myReports: 'My reports',
-    journal: 'My Journal',
+    journal: 'My Journal and badges',
     requestMembership: 'Request membership',
     membershipApplied: 'Staff are reviewing your membership request.',
   },
@@ -266,6 +266,82 @@ const en = {
     checked_one: '{{count}} checked',
     checked_other: '{{count}} checked',
     firstSeen: 'First seen {{date}}',
+  },
+  achievements: {
+    levelTitle: 'Your level',
+    levels: {
+      visitor: 'Newcomer',
+      explorer: 'Explorer',
+      tracker: 'Tracker',
+      guardian: 'Guardian',
+    },
+    about:
+      'Your level goes up as you learn to stay safe and park staff check your sightings.',
+    next: 'To reach {{level}}',
+    top: "You've reached the top level. Thank you for helping keep people and wildlife safe.",
+    progress: '{{have}} of {{need}}',
+    done: 'Done',
+    needs: {
+      quiz_days_one: 'Pass a safety quiz',
+      quiz_days_other: 'Pass safety quizzes on {{count}} different days',
+      verified_sightings_one: 'Have a sighting checked by park staff',
+      verified_sightings_other:
+        'Have {{count}} sightings checked by park staff',
+      species_one: 'Spot a species in a checked sighting',
+      species_other: 'Spot {{count}} different species in checked sightings',
+    },
+    passNote:
+      'A quiz counts as passed when you get {{percent}}% or more right. Each day counts once, however many quizzes you pass.',
+    quizTitle: 'Quizzes',
+    quizLinked: 'Quizzes you pass as {{name}} count towards your level.',
+    quizLinkedNoName:
+      'Quizzes you pass with your Google account count towards your level.',
+    quizNotLinked:
+      "Quizzes don't count yet. Link your Google sign-in to this phone number, and the quizzes you pass count towards your level.",
+    quizSignIn:
+      "Quizzes count once you sign in with Google and link it here. Games played as a guest aren't saved.",
+    link: 'Count my quizzes',
+    linking: 'Linking…',
+    linkedDone: 'Your quizzes now count towards your level.',
+    signIn: 'Sign in with Google',
+    unlink: 'Stop counting these quizzes',
+    unlinkConfirm:
+      "Quizzes from this Google account will stop counting towards your level. You can link it again while you're signed in with it.",
+    unlinkYes: 'Stop counting',
+    unlinkNo: 'Keep counting',
+    unlinking: 'Stopping…',
+    unlinkedDone: "Quizzes from that account don't count any more.",
+    errors: {
+      taken:
+        'This Google account already counts quizzes for another phone number. Unlink it there first, or sign in with another Google account.',
+      quizExpired:
+        'Your Google sign-in has expired. Sign in with Google again, then try again.',
+      tooMany: 'Too many tries. Wait a minute and try again.',
+      network: "Couldn't reach the server. Check your connection.",
+      linkFailed: "Couldn't link your quizzes. Try again.",
+      unlinkFailed: "Couldn't stop counting your quizzes. Try again.",
+    },
+    badgesTitle: 'Badges',
+    earned: 'Earned',
+    notYet: 'Not yet',
+    badges: {
+      profile_complete: {
+        name: 'Profile ready',
+        how: 'Add a name, a few words about you, a park and a language you speak to your public profile.',
+      },
+      jungle_ready: {
+        name: 'Jungle ready',
+        how: 'Pass a safety quiz.',
+      },
+      first_sighting: {
+        name: 'First sighting',
+        how: 'Have a sighting checked by park staff.',
+      },
+      species_25: {
+        name: '25 species',
+        how: 'Spot 25 different species in sightings park staff checked.',
+      },
+    },
   },
   outbox: {
     title_one: '{{count}} report waiting to send',

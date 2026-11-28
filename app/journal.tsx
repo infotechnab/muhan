@@ -15,9 +15,12 @@ import { useTranslation } from 'react-i18next';
 
 import Colors, { Fonts, Radius } from '@/constants/Colors';
 import Button from '@/components/Button';
+import { BadgeGrid } from '@/components/achievements/Badges';
+import LevelCard from '@/components/achievements/LevelCard';
 import ScreenHeader from '@/components/report/ScreenHeader';
 import { dynamicT } from '@/components/conflict/shared';
 import { useReporter } from '@/context/ReporterContext';
+import { Achievements, fetchAchievements } from '@/lib/achievements';
 import { formatDay } from '@/lib/dates';
 import { fetchJournal, Journal, JournalSpecies } from '@/lib/journal';
 import { ReporterError } from '@/lib/reporter';
@@ -44,11 +47,16 @@ function speciesName(t: TFunction, species: JournalSpecies): string {
   return option ? dynamicT(t, `animals.${option.key}`) : species.animal;
 }
 
-/** My Journal: what this person's sightings did, and the species seen. */
+/**
+ * My Journal: this person's level and badges, what their sightings did, and
+ * the species seen.
+ */
 export default function JournalScreen() {
   const { t, i18n } = useTranslation();
   const { reporter, isLoading, headers, expire } = useReporter();
   const [state, setState] = useState<State>({ status: 'loading' });
+  /** Null while the dashboard has no levels yet, or they didn't load. */
+  const [achievements, setAchievements] = useState<Achievements | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const controller = useRef<AbortController | null>(null);
 
@@ -65,9 +73,21 @@ export default function JournalScreen() {
       const current = new AbortController();
       controller.current = current;
       if (refresh) setRefreshing(true);
-      fetchJournal(headers(), current.signal)
-        .then((journal) => {
+      Promise.all([
+        fetchJournal(headers(), current.signal),
+        // The level is extra: if only it fails, the journal still shows.
+        fetchAchievements(headers(), current.signal).catch((error) => {
+          if (error instanceof ReporterError && error.code === 'unauthorized')
+            throw error;
+          if (!current.signal.aborted)
+            console.warn('Could not load the level', error);
+          return undefined;
+        }),
+      ])
+        .then(([journal, found]) => {
           if (current.signal.aborted) return;
+          // Keep the level on screen if only it failed to refresh.
+          if (found !== undefined) setAchievements(found);
           setState(
             journal ? { status: 'ready', journal } : { status: 'missing' },
           );
@@ -165,6 +185,30 @@ export default function JournalScreen() {
     );
   } else {
     const { journal } = state;
+    const earned = achievements
+      ? achievements.badges.filter((badge) => badge.earned).length
+      : 0;
+    const levelPart = achievements ? (
+      <>
+        <LevelCard achievements={achievements} onChanged={() => load()} />
+        {achievements.badges.length ? (
+          <>
+            <View style={styles.sectionHead}>
+              <Text style={styles.sectionTitle} accessibilityRole="header">
+                {t('achievements.badgesTitle')}
+              </Text>
+              <Text style={styles.count}>
+                {t('achievements.progress', {
+                  have: earned,
+                  need: achievements.badges.length,
+                })}
+              </Text>
+            </View>
+            <BadgeGrid badges={achievements.badges} />
+          </>
+        ) : null}
+      </>
+    ) : null;
     const refreshControl = (
       <RefreshControl
         refreshing={refreshing}
@@ -179,6 +223,7 @@ export default function JournalScreen() {
           contentContainerStyle={styles.content}
           refreshControl={refreshControl}
         >
+          {levelPart}
           <View style={styles.empty}>
             <View style={styles.emptyIcon}>
               <Ionicons name="book-outline" size={34} color={Colors.primary} />
@@ -195,7 +240,8 @@ export default function JournalScreen() {
           contentContainerStyle={styles.content}
           refreshControl={refreshControl}
         >
-          <View style={styles.card}>
+          {levelPart}
+          <View style={[styles.card, achievements && styles.afterLevel]}>
             <Text style={styles.cardTitle} accessibilityRole="header">
               {t('journal.summaryTitle')}
             </Text>
@@ -386,6 +432,8 @@ const styles = StyleSheet.create({
     lineHeight: 24,
     color: Colors.ink,
   },
+  /** Space between the badges and the journal below them. */
+  afterLevel: { marginTop: 8 },
   stats: { flexDirection: 'row', gap: 8 },
   stat: {
     flex: 1,
