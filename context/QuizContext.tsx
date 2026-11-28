@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import {BASE_API_URL, X_API_KEY} from '@/constants/ApiConfig';
+import {BASE_API_URL} from '@/constants/ApiConfig';
 
 interface Question {
   id: number;
@@ -82,7 +82,6 @@ export const QuizProvider: React.FC<QuizProviderProps> = ({ children }) => {
       const response = await fetch(`${BASE_API_URL}/questions?language=${selectedLanguage}&category=${encodeURIComponent(selectedCategory)}`, {
         headers: {
           'Content-Type': 'application/json',
-          'X_API_KEY': X_API_KEY,
         }
       });
       if (!response.ok) {
