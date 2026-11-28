@@ -1,18 +1,19 @@
 {
   "expo": {
-    "name": "HWC-Quiz",
-    "slug": "bolt-expo-nativewind",
+    "name": "Muhan",
+    "slug": "muhan",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "myapp",
+    "scheme": "muhan",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.salyani.muhan"
     },
     "android": {
-      "package": "com.hwc.quiz"
+      "package": "com.salyani.muhan"
     },
     "web": {
       "bundler": "metro",
@@ -29,10 +30,7 @@
       "typedRoutes": true
     },
     "extra": {
-      "router": {},
-      "eas": {
-        "projectId": "533604b3-1a4a-46cf-829f-41ae8aed928e"
-      }
+      "router": {}
     },
     "owner": "salyanideveloper"
   }

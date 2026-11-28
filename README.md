@@ -1,52 +1,85 @@
-# HWC Quiz — Learn & Earn Mobile App
+# Muhan
 
-A mobile quiz about wildlife, habitats and human–wildlife coexistence in Nepal. It is the phone version of the **Learn & Earn** web quiz on the HWC Nepal dashboard, and uses the same questions and scores. Part of the HWC Nepal system run with NTNC and built by Salyani Technologies.
+Muhan helps people in Nepal live safely alongside wildlife. Park visitors, guides, buffer-zone residents, students and researchers use it to learn what to do around wild animals, play quizzes, and report human–wildlife conflicts and sightings to park staff.
 
-**Status:** in development, not yet on the app stores.
+One Expo app runs on **Android, iOS and the web**. It replaces two older apps:
 
-## Features
+- [hwc_nepal_quiz_react_native_expo](https://github.com/infotechnab/hwc_nepal_quiz_react_native_expo): the HWC quiz app. Its code and Git history are the starting point of this repository.
+- [hwc_nepal_mobile_react_native](https://github.com/infotechnab/hwc_nepal_mobile_react_native): the HWC conflict reporting app. Its screens are being rebuilt here.
 
-- **Google sign-in**
-- **Quiz by region** — National, Mountain, Hill and Tarai Arc Landscape
-- Single- and multiple-answer questions, with an explanation after each answer and a progress bar
-- **Results** with correct answers, plus quiz **history**
-- **Profile** with games played and average score
+Built by Salyani Technologies. The data and API come from the [HWC Nepal dashboard](https://github.com/infotechnab/hwc_nepal_webdashboard_laravel).
+
+**Status:** in development. Not on the app stores yet.
+
+## What it does
+
+Today:
+
+- Google or guest sign-in
+- Quizzes by region (National, Mountain, Hill, Tarai Arc Landscape), in English and Nepali, with explanations after each answer
+- Results, games played and average score
+
+Being moved in from the conflict app (see the merge plan):
+
+- Public overview of conflicts by species and type
+- Safety information and documents
+- Phone + OTP sign-in for reporting
+- Wildlife sighting reports with a map
+- Conflict reports (people, livestock, crops, property) with photos
+- My reports, membership, notifications
 
 ## Stack
 
-Expo SDK 53, React Native 0.79, React 19, expo-router (file-based routes in `app/`), expo-auth-session for Google sign-in, React context for auth and quiz state.
+Expo SDK 53, React Native 0.79, React 19, expo-router (file-based routes in `app/`), TypeScript, React context for state. Fonts: Mukta (English and Nepali).
 
 ```
-app/            screens: login, (tabs)/home|play|profile, game, results
-components/     ProgressBar, OptionButton
+app/            screens (expo-router)
+components/     shared UI: Button, OptionButton, ProgressBar
+constants/      ApiConfig (reads .env), Colors (theme tokens)
 context/        AuthContext, QuizContext
-constants/      ApiConfig (reads .env), Colors
+lib/            session storage
 ```
 
 ## Run it locally
 
 ```bash
-cp .env.example .env     # set EXPO_PUBLIC_APP_URL (live or test server)
+cp .env.example .env     # set the API server and Google client IDs
 npm install
 npm run dev              # then press a (Android), i (iOS) or w (web)
 ```
 
-Restart `expo start` after changing `.env`.
+Restart `npm run dev` after changing `.env`.
 
-**Note:** `EXPO_PUBLIC_*` values are built into the app and anyone can read them, so they must not hold secrets. Access to quiz data should rely on the signed-in user's own token from the API, not on a shared key.
+`EXPO_PUBLIC_*` values are built into the app, so anyone can read them. Never put secrets there. Player data is protected by each player's own API token, which is kept in the phone's secure storage (and only in memory on the web).
+
+## Configuration
+
+| Variable | What it is |
+| --- | --- |
+| `EXPO_PUBLIC_APP_URL` | Dashboard / API base URL, e.g. `https://hwctest.salyani.org` |
+| `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` | Google OAuth web client (also used on the web build) |
+| `EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID` | Google OAuth Android client for `com.salyani.muhan` |
+| `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` | Google OAuth iOS client for `com.salyani.muhan` |
+
+Every Google client ID must also be listed in the dashboard's `GOOGLE_QUIZ_CLIENT_IDS`, or the API rejects the sign-in.
 
 ## Build
 
-Builds use [EAS](https://docs.expo.dev/build/introduction/) (`eas.json`):
+Builds use [EAS](https://docs.expo.dev/build/introduction/) (`eas.json`). Run `npx eas init` once to link the project.
 
 ```bash
 npx eas build --profile preview --platform android      # installable APK for testing
-npx eas build --profile production --platform android   # Play Store bundle
+npx eas build --profile production --platform all       # store builds
+npx expo export --platform web                          # static web build in dist/
 ```
 
-Before the first store release: set the final app name, icon, slug, URL scheme and package ID in `app.json` (they still carry template values).
+App ID: `com.salyani.muhan` on Android and iOS.
 
-## Related repositories
+## Checks
 
-- [hwc_nepal_webdashboard_laravel](https://github.com/infotechnab/hwc_nepal_webdashboard_laravel) — dashboard, web quiz and the API this app uses
-- [hwc_nepal_mobile_react_native](https://github.com/infotechnab/hwc_nepal_mobile_react_native) — conflict reporting and alert app
+```bash
+npx tsc --noEmit
+npx expo export --platform android
+```
+
+GitHub Actions runs the same on every pull request.

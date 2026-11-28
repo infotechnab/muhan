@@ -126,7 +126,7 @@ export default function ProfileScreen() {
 
   const menu = [
     { icon: 'help-circle-outline' as const, label: 'Help and feedback', onPress: openHelp },
-    { icon: 'information-circle-outline' as const, label: 'About HWC Nepal', onPress: openAbout },
+    { icon: 'information-circle-outline' as const, label: 'About Muhan', onPress: openAbout },
   ];
 
   return (

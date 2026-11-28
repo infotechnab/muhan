@@ -112,7 +112,7 @@ export default function HomeScreen() {
               style={styles.brandMark}
               accessibilityIgnoresInvertColors
             />
-            <Text style={styles.brandName}>HWC Nepal</Text>
+            <Text style={styles.brandName}>Muhan</Text>
           </View>
           <Text style={styles.greeting} accessibilityRole="header">
             Hello, {user.displayName || 'friend'}

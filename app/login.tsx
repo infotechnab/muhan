@@ -38,8 +38,8 @@ export default function LoginScreen() {
           />
         </View>
 
-        <Text style={styles.eyebrow}>HWC Nepal</Text>
-        <Text style={styles.title} accessibilityRole="header">Wildlife Quiz</Text>
+        <Text style={styles.eyebrow}>Muhan</Text>
+        <Text style={styles.title} accessibilityRole="header">Live safely with wildlife</Text>
         <Text style={styles.subtitle}>
           Learn how to live safely alongside Nepal's wildlife, and test what you know about conservation and national parks.
         </Text>

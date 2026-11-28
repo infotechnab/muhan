@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 import { makeRedirectUri } from 'expo-auth-session';
 import * as Google from 'expo-auth-session/providers/google';
 import * as WebBrowser from 'expo-web-browser';
-import {BASE_API_URL} from '@/constants/ApiConfig';
+import {BASE_API_URL, GOOGLE_ANDROID_CLIENT_ID, GOOGLE_IOS_CLIENT_ID, GOOGLE_WEB_CLIENT_ID} from '@/constants/ApiConfig';
 import {authHeaders, clearSession, loadSession, saveSession} from '@/lib/session';
 
 
@@ -52,9 +52,12 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   // --- Configure Google OAuth ---
   const [request, response, promptAsync] = Google.useAuthRequest({
-    clientId: '907397406107-2i20os3j19derkdp8a4jl6a8uv7apjd2.apps.googleusercontent.com',
-    androidClientId: '907397406107-21gl5qf9bo2ab1lb6mc25lfud0iofuh4.apps.googleusercontent.com',
-    webClientId: '907397406107-2i20os3j19derkdp8a4jl6a8uv7apjd2.apps.googleusercontent.com',
+    // OAuth client IDs are public identifiers, not secrets, but each one is
+    // tied to an app ID / web origin in Google Cloud, so they come from .env.
+    clientId: GOOGLE_WEB_CLIENT_ID,
+    webClientId: GOOGLE_WEB_CLIENT_ID,
+    androidClientId: GOOGLE_ANDROID_CLIENT_ID,
+    iosClientId: GOOGLE_IOS_CLIENT_ID,
     redirectUri,
   });
 

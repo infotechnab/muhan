@@ -1,4 +1,4 @@
-// Shared HWC Nepal palette, the same tokens as the web dashboard and web quiz.
+// Muhan palette, the same tokens as the web dashboard and web quiz.
 // Text colours meet WCAG AA on `ground` and `surface`.
 const Colors = {
   // Forest greens
