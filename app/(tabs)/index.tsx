@@ -1,11 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, Image, TouchableOpacity, FlatList, Dimensions } from 'react-native';
+import { View, Text, StyleSheet, Image, FlatList, Dimensions, ScrollView } from 'react-native';
 import { router } from 'expo-router';
 import { useAuth } from '@/context/AuthContext';
-import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import Colors from '@/constants/Colors';
+import Colors, { Fonts, Radius } from '@/constants/Colors';
+import Button from '@/components/Button';
 import {BASE_API_URL} from '@/constants/ApiConfig';
 import {authHeaders} from '@/lib/session';
 
@@ -99,65 +99,69 @@ export default function HomeScreen() {
   }
 
   const renderItem = ({ item }: { item: any }) => (
-    <Image source={item} style={styles.bannerImage} />
+    <Image source={item} style={styles.bannerImage} accessibilityIgnoresInvertColors />
   );
 
   return (
-    <SafeAreaView style={styles.container}>
-      <LinearGradient
-        colors={[Colors.primaryLight, Colors.primary]}
-        style={styles.header}
-      >
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <TouchableOpacity style={{  flexDirection: 'row', alignItems: 'center' }}>
-            <Image source={require('../../assets/images/quiz-icon.png')} style={styles.profileImage} />
-            <Text style={{ color: 'white', fontSize: 32, fontWeight:'600', marginLeft: 8 }}>
-              HWC Nepal
-            </Text>
-          </TouchableOpacity>
-        </View>
-        <View style={styles.headerContent}> 
-          <Text style={styles.greeting}>Hello, {user.displayName || 'User'}</Text>
-          <Text style={styles.welcomeText}>Welcome to the Wildlife Quiz Game!</Text>
-        </View>
-      </LinearGradient>
-
-      <View style={styles.content}>
-        <FlatList
-          ref={flatListRef}
-          data={images}
-          renderItem={renderItem}
-          keyExtractor={(item, index) => index.toString()}
-          horizontal
-          pagingEnabled
-          showsHorizontalScrollIndicator={false}
-          style={{ marginBottom: 24 }}
-        />
-
-        <View style={styles.statsContainer}>
-          <View style={styles.statCard}>
-            <Text style={styles.statNumber}>{totalGamesPlayed !== null ? totalGamesPlayed : '0'}</Text>
-            <Text style={styles.statLabel}>Games Played</Text>
+    <SafeAreaView style={styles.container} edges={['top']}>
+      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        <View style={styles.header}>
+          <View style={styles.brandRow}>
+            <Image
+              source={require('../../assets/images/quiz-icon.png')}
+              style={styles.brandMark}
+              accessibilityIgnoresInvertColors
+            />
+            <Text style={styles.brandName}>HWC Nepal</Text>
           </View>
-          <View style={styles.statCard}>
-            <Text style={styles.statNumber}>{averageScore !== null ? averageScore : '0'}%</Text>
-            <Text style={styles.statLabel}>Average Score</Text>
-          </View>
+          <Text style={styles.greeting} accessibilityRole="header">
+            Hello, {user.displayName || 'friend'}
+          </Text>
+          <Text style={styles.welcomeText}>
+            Learn how to stay safe around wildlife, one quiz at a time.
+          </Text>
         </View>
 
-        <TouchableOpacity 
-          style={styles.playButton}
-          onPress={() => router.push('/play')}
-        >
-          <LinearGradient
-            colors={[Colors.primary, Colors.primaryDark]}
-            style={styles.gradientButton}
-          >
-            <Ionicons name="game-controller" size={24} color="white" style={styles.buttonIcon} />
-            <Text style={styles.buttonText}>Start New Game</Text>
-          </LinearGradient>
-        </TouchableOpacity>
-      </View>
+        <View style={styles.content}>
+          <FlatList
+            ref={flatListRef}
+            data={images}
+            renderItem={renderItem}
+            keyExtractor={(item, index) => index.toString()}
+            horizontal
+            pagingEnabled
+            showsHorizontalScrollIndicator={false}
+            style={styles.banner}
+          />
+
+          <Text style={styles.sectionTitle}>Your progress</Text>
+          <View style={styles.statsContainer}>
+            <View style={styles.statCard}>
+              <Text style={styles.statNumber}>{totalGamesPlayed ?? 0}</Text>
+              <Text style={styles.statLabel}>Games played</Text>
+            </View>
+            <View style={styles.statCard}>
+              <Text style={styles.statNumber}>{averageScore ?? 0}%</Text>
+              <Text style={styles.statLabel}>Average score</Text>
+            </View>
+          </View>
+
+          {user.isGuest && (
+            <View style={styles.guestNote}>
+              <Ionicons name="information-circle-outline" size={20} color={Colors.accentInk} />
+              <Text style={styles.guestNoteText}>
+                You are playing as a guest, so your scores are not saved. Sign in with Google to keep them.
+              </Text>
+            </View>
+          )}
+
+          <Button
+            label="Start a new game"
+            onPress={() => router.push('/play')}
+            icon={<Ionicons name="game-controller-outline" size={22} color={Colors.onDark} />}
+          />
+        </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -165,97 +169,109 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: Colors.primaryDark,
+  },
+  scrollContent: {
+    flexGrow: 1,
+    backgroundColor: Colors.ground,
   },
   header: {
-    height: 200,
+    backgroundColor: Colors.primaryDark,
     paddingHorizontal: 20,
-    justifyContent: 'flex-end',
-    paddingBottom: 20,
+    paddingTop: 16,
+    paddingBottom: 28,
   },
-  headerContent: {
-    width: '100%',
-    paddingTop: 10,
+  brandRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  brandMark: {
+    width: 36,
+    height: 36,
+    borderRadius: Radius.sm,
+    marginRight: 10,
+  },
+  brandName: {
+    fontFamily: Fonts.semibold,
+    fontSize: 18,
+    lineHeight: 24,
+    color: Colors.onDark,
   },
   greeting: {
-    fontSize: 26,
-    fontFamily: 'Poppins-Bold',
-    color: 'white',
-    marginBottom: 5,
+    fontFamily: Fonts.bold,
+    fontSize: 28,
+    lineHeight: 36,
+    color: Colors.onDark,
   },
   welcomeText: {
+    fontFamily: Fonts.regular,
     fontSize: 16,
-    fontFamily: 'Poppins-Regular',
-    color: 'white',
-    opacity: 0.9,
-    marginBottom: 10,
-  },
-  profileImage: {
-    width: 60,
-    height: 60,
-    borderRadius: 5,
-    
+    lineHeight: 24,
+    color: Colors.onDarkMuted,
+    marginTop: 4,
   },
   content: {
-    flex: 0,
     paddingHorizontal: 20,
     paddingTop: 20,
+    paddingBottom: 32,
+  },
+  banner: {
+    marginBottom: 24,
   },
   bannerImage: {
     width: width - 40,
     height: 180,
-    borderRadius: 12,
+    borderRadius: Radius.lg,
+  },
+  sectionTitle: {
+    fontFamily: Fonts.semibold,
+    fontSize: 18,
+    lineHeight: 26,
+    color: Colors.ink,
+    marginBottom: 10,
   },
   statsContainer: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 25,
+    gap: 12,
+    marginBottom: 20,
   },
   statCard: {
-    backgroundColor: 'white',
-    borderRadius: 12,
-    padding: 15,
-    width: '48%',
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 3.84,
-    elevation: 5,
+    flex: 1,
+    backgroundColor: Colors.surface,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    borderColor: Colors.line,
+    paddingVertical: 16,
+    paddingHorizontal: 16,
   },
   statNumber: {
-    fontSize: 28,
-    fontFamily: 'Poppins-Bold',
+    fontFamily: Fonts.bold,
+    fontSize: 30,
+    lineHeight: 38,
     color: Colors.primary,
-    marginBottom: 5,
   },
   statLabel: {
+    fontFamily: Fonts.medium,
     fontSize: 14,
-    fontFamily: 'Poppins-Medium',
-    color: Colors.darkGray,
+    lineHeight: 20,
+    color: Colors.muted,
   },
-  playButton: {
-    width: '100%',
-    height: 60,
-    borderRadius: 30,
-    overflow: 'hidden',
-  },
-  gradientButton: {
+  guestNote: {
     flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: '100%',
-    height: '100%',
+    gap: 10,
+    backgroundColor: Colors.accentBg,
+    borderColor: Colors.accentLine,
+    borderWidth: 1,
+    borderRadius: Radius.md,
+    padding: 14,
+    marginBottom: 20,
   },
-  buttonIcon: {
-    marginRight: 10,
-  },
-  buttonText: {
-    color: 'white',
-    fontSize: 18,
-    fontFamily: 'Poppins-SemiBold',
+  guestNoteText: {
+    flex: 1,
+    fontFamily: Fonts.regular,
+    fontSize: 14,
+    lineHeight: 20,
+    color: Colors.accentInk,
   },
 });

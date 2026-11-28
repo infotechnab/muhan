@@ -6,6 +6,7 @@ import { AuthProvider } from '@/context/AuthContext';
 import { QuizProvider } from '@/context/QuizContext';
 import { useFonts } from 'expo-font';
 import { SplashScreen } from 'expo-router';
+import Colors from '@/constants/Colors';
 
 // Prevent the splash screen from auto-hiding before asset loading is complete
 SplashScreen.preventAutoHideAsync();
@@ -14,10 +15,11 @@ export default function RootLayout() {
   useFrameworkReady();
 
   const [fontsLoaded] = useFonts({
-    'Poppins-Regular': require('@/assets/fonts/Poppins-Regular.ttf'),
-    'Poppins-Medium': require('@/assets/fonts/Poppins-Medium.ttf'),
-    'Poppins-SemiBold': require('@/assets/fonts/Poppins-SemiBold.ttf'),
-    'Poppins-Bold': require('@/assets/fonts/Poppins-Bold.ttf'),
+    // Mukta covers both English and Nepali (Devanagari) text.
+    'Mukta-Regular': require('@/assets/fonts/Mukta-Regular.ttf'),
+    'Mukta-Medium': require('@/assets/fonts/Mukta-Medium.ttf'),
+    'Mukta-SemiBold': require('@/assets/fonts/Mukta-SemiBold.ttf'),
+    'Mukta-Bold': require('@/assets/fonts/Mukta-Bold.ttf'),
   });
 
   useEffect(() => {
@@ -33,7 +35,7 @@ export default function RootLayout() {
   return (
     <AuthProvider>
       <QuizProvider>
-        <Stack screenOptions={{ headerShown: false }}>
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: Colors.ground } }}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="login" />
           <Stack.Screen name="game" />

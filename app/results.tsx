@@ -1,12 +1,12 @@
 import React, { useEffect } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Image, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useAuth } from '@/context/AuthContext';
 import { useQuiz } from '@/context/QuizContext';
-import Colors from '@/constants/Colors';
-import { Ionicons, MaterialCommunityIcons, AntDesign } from '@expo/vector-icons';
+import Colors, { Fonts, Radius } from '@/constants/Colors';
+import Button from '@/components/Button';
+import { Ionicons } from '@expo/vector-icons';
 import {BASE_API_URL} from '@/constants/ApiConfig';
 import {authHeaders} from '@/lib/session';
 
@@ -65,7 +65,7 @@ export default function ResultsScreen() {
     sendPlayedData();
   }, [user, answeredQuestions]);
 
-  const percentage = Math.round((score / totalQuestions) * 100);
+  const percentage = totalQuestions > 0 ? Math.round((score / totalQuestions) * 100) : 0;
 
   const handlePlayAgain = () => {
     resetQuiz();
@@ -77,21 +77,21 @@ export default function ResultsScreen() {
     router.replace('/');
   };
 
-  let resultMessage = '';
-  let resultIcon = '';
+  let resultMessage: string;
+  let resultIcon: React.ComponentProps<typeof Ionicons>['name'];
 
   if (percentage >= 80) {
-    resultMessage = 'Excellent! You are a Wildlife Expert!';
-    resultIcon = 'trophy';
+    resultMessage = 'Excellent! You are a wildlife expert.';
+    resultIcon = 'trophy-outline';
   } else if (percentage >= 60) {
-    resultMessage = 'Great job! You know your wildlife well!';
-    resultIcon = 'star';
+    resultMessage = 'Great job! You know your wildlife well.';
+    resultIcon = 'star-outline';
   } else if (percentage >= 40) {
-    resultMessage = 'Good effort! Keep learning about wildlife!';
-    resultIcon = 'like2';
+    resultMessage = 'Good effort! Keep learning about wildlife.';
+    resultIcon = 'thumbs-up-outline';
   } else {
-    resultMessage = 'Keep practicing! Theres more to learn!';
-    resultIcon = 'book';
+    resultMessage = "Keep practising. There's more to learn!";
+    resultIcon = 'book-outline';
   }
 
   if (!user) {
@@ -99,70 +99,57 @@ export default function ResultsScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['top']}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        <LinearGradient
-          colors={[Colors.primaryLight, Colors.primary]}
-          style={styles.header}
-        >
+        <View style={styles.header}>
           <View style={styles.iconContainer}>
-            <AntDesign name={resultIcon as any} size={60} color="white" />
+            <Ionicons name={resultIcon} size={44} color={Colors.onDark} />
           </View>
-          <Text style={styles.resultTitle}>Quiz Complete!</Text>
+          <Text style={styles.resultTitle} accessibilityRole="header">Quiz complete</Text>
           <Text style={styles.resultMessage}>{resultMessage}</Text>
-        </LinearGradient>
-
-        <View style={styles.scoreCardContainer}>
-          <View style={styles.scoreCard}>
-            <View style={styles.scoreCircle}>
-              <Text style={styles.scorePercentage}>{percentage}%</Text>
-            </View>
-            <Text style={styles.scoreText}>
-              You got {score} out of {totalQuestions} questions correct
-            </Text>
-          </View>
         </View>
 
-        <View style={styles.statsSection}>
-          <Text style={styles.sectionTitle}>Performance</Text>
+        <View style={styles.body}>
+          <View style={styles.scoreCard}>
+            <Text style={styles.scorePercentage}>{percentage}%</Text>
+            <Text style={styles.scoreText}>
+              You got {score} of {totalQuestions} questions right
+            </Text>
+            <View
+              style={styles.scoreTrack}
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+            >
+              <View style={[styles.scoreFill, { width: `${percentage}%` }]} />
+            </View>
+          </View>
+
           <View style={styles.statsGrid}>
             <View style={styles.statItem}>
-              <View style={styles.statIconContainer}>
-                <MaterialCommunityIcons name="check-circle" size={24} color={Colors.success} />
-              </View>
+              <Ionicons name="checkmark-circle-outline" size={22} color={Colors.success} />
               <Text style={styles.statValue}>{score}</Text>
               <Text style={styles.statLabel}>Correct</Text>
             </View>
             <View style={styles.statItem}>
-              <View style={styles.statIconContainer}>
-                <MaterialCommunityIcons name="close-circle" size={24} color={Colors.error} />
-              </View>
+              <Ionicons name="close-circle-outline" size={22} color={Colors.error} />
               <Text style={styles.statValue}>{totalQuestions - score}</Text>
               <Text style={styles.statLabel}>Incorrect</Text>
             </View>
             <View style={styles.statItem}>
-              <View style={styles.statIconContainer}>
-                <Ionicons name="time" size={24} color={Colors.warning} />
-              </View>
-              <Text style={styles.statValue}>10</Text>
-              <Text style={styles.statLabel}>Minutes</Text>
+              <Ionicons name="list-outline" size={22} color={Colors.primary} />
+              <Text style={styles.statValue}>{totalQuestions}</Text>
+              <Text style={styles.statLabel}>Questions</Text>
             </View>
           </View>
-        </View>
 
-        <View style={styles.buttonsContainer}>
-          <TouchableOpacity style={styles.primaryButton} onPress={handlePlayAgain}>
-            <LinearGradient
-              colors={[Colors.primary, Colors.primaryDark]}
-              style={styles.gradientButton}
-            >
-              <Text style={styles.primaryButtonText}>Play Again</Text>
-            </LinearGradient>
-          </TouchableOpacity>
+          {user.isGuest && (
+            <Text style={styles.guestNote}>
+              Playing as a guest, so this score is not saved.
+            </Text>
+          )}
 
-          <TouchableOpacity style={styles.secondaryButton} onPress={handleGoHome}>
-            <Text style={styles.secondaryButtonText}>Back to Home</Text>
-          </TouchableOpacity>
+          <Button label="Play again" onPress={handlePlayAgain} style={styles.primaryButton} />
+          <Button label="Back to home" variant="secondary" onPress={handleGoHome} />
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -172,153 +159,118 @@ export default function ResultsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: Colors.primaryDark,
   },
   scrollContent: {
     flexGrow: 1,
+    backgroundColor: Colors.ground,
   },
   header: {
     alignItems: 'center',
-    paddingVertical: 40,
+    backgroundColor: Colors.primaryDark,
+    paddingTop: 32,
+    paddingBottom: 56,
     paddingHorizontal: 20,
   },
   iconContainer: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
-    backgroundColor: 'rgba(255,255,255,0.2)',
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: Colors.primary,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 20,
+    marginBottom: 16,
   },
   resultTitle: {
+    fontFamily: Fonts.bold,
     fontSize: 28,
-    fontFamily: 'Poppins-Bold',
-    color: 'white',
-    marginBottom: 10,
+    lineHeight: 36,
+    color: Colors.onDark,
   },
   resultMessage: {
+    fontFamily: Fonts.regular,
     fontSize: 16,
-    fontFamily: 'Poppins-Medium',
-    color: 'white',
+    lineHeight: 24,
+    color: Colors.onDarkMuted,
     textAlign: 'center',
-    opacity: 0.9,
+    marginTop: 4,
   },
-  scoreCardContainer: {
+  body: {
     paddingHorizontal: 20,
-    marginTop: -30,
+    marginTop: -32,
+    paddingBottom: 32,
   },
   scoreCard: {
-    backgroundColor: 'white',
-    borderRadius: 15,
+    backgroundColor: Colors.surface,
+    borderRadius: Radius.lg,
+    borderWidth: 1,
+    borderColor: Colors.line,
     padding: 20,
     alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 3,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 4.65,
-    elevation: 6,
-  },
-  scoreCircle: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    backgroundColor: Colors.primaryLight,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 20,
+    marginBottom: 16,
   },
   scorePercentage: {
-    fontSize: 36,
-    fontFamily: 'Poppins-Bold',
+    fontFamily: Fonts.bold,
+    fontSize: 48,
+    lineHeight: 58,
     color: Colors.primary,
   },
   scoreText: {
+    fontFamily: Fonts.medium,
     fontSize: 16,
-    fontFamily: 'Poppins-Medium',
-    color: Colors.darkGray,
+    lineHeight: 22,
+    color: Colors.inkSoft,
     textAlign: 'center',
+    marginBottom: 14,
   },
-  statsSection: {
-    paddingHorizontal: 20,
-    marginTop: 30,
-    marginBottom: 30,
+  scoreTrack: {
+    alignSelf: 'stretch',
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: Colors.primaryTint,
+    overflow: 'hidden',
   },
-  sectionTitle: {
-    fontSize: 18,
-    fontFamily: 'Poppins-SemiBold',
-    color: Colors.dark,
-    marginBottom: 15,
+  scoreFill: {
+    height: '100%',
+    borderRadius: 4,
+    backgroundColor: Colors.primary,
   },
   statsGrid: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    gap: 10,
+    marginBottom: 20,
   },
   statItem: {
-    backgroundColor: 'white',
-    borderRadius: 12,
-    padding: 15,
-    width: '31%',
+    flex: 1,
+    backgroundColor: Colors.surface,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    borderColor: Colors.line,
+    paddingVertical: 14,
     alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 3,
-    elevation: 3,
-  },
-  statIconContainer: {
-    marginBottom: 8,
   },
   statValue: {
-    fontSize: 20,
-    fontFamily: 'Poppins-Bold',
-    color: Colors.dark,
-    marginBottom: 5,
+    fontFamily: Fonts.bold,
+    fontSize: 22,
+    lineHeight: 28,
+    color: Colors.ink,
+    marginTop: 4,
   },
   statLabel: {
-    fontSize: 12,
-    fontFamily: 'Poppins-Medium',
-    color: Colors.darkGray,
+    fontFamily: Fonts.medium,
+    fontSize: 13,
+    lineHeight: 18,
+    color: Colors.muted,
   },
-  buttonsContainer: {
-    paddingHorizontal: 20,
-    marginBottom: 30,
+  guestNote: {
+    fontFamily: Fonts.regular,
+    fontSize: 14,
+    lineHeight: 20,
+    color: Colors.accentInk,
+    textAlign: 'center',
+    marginBottom: 16,
   },
   primaryButton: {
-    height: 55,
-    borderRadius: 28,
-    overflow: 'hidden',
-    marginBottom: 15,
-  },
-  gradientButton: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: '100%',
-    height: '100%',
-  },
-  primaryButtonText: {
-    color: 'white',
-    fontSize: 16,
-    fontFamily: 'Poppins-SemiBold',
-  },
-  secondaryButton: {
-    height: 55,
-    borderRadius: 28,
-    backgroundColor: 'white',
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: Colors.primary,
-  },
-  secondaryButtonText: {
-    color: Colors.primary,
-    fontSize: 16,
-    fontFamily: 'Poppins-SemiBold',
+    marginBottom: 12,
   },
 });
