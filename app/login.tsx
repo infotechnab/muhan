@@ -36,13 +36,11 @@ export default function LoginScreen() {
         <LanguageToggle tone="dark" />
       </View>
       <View style={styles.content}>
-        <View style={styles.logoContainer}>
-          <Image
-            source={require('../assets/images/quiz-icon.png')}
-            style={styles.logo}
-            accessibilityIgnoresInvertColors
-          />
-        </View>
+        <Image
+          source={require('../brand/png/muhan-mark-on-dark-1024.png')}
+          style={styles.logo}
+          accessibilityIgnoresInvertColors
+        />
 
         <Text style={styles.eyebrow}>Muhan</Text>
         <Text style={styles.title} accessibilityRole="header">{t('login.title')}</Text>
@@ -91,17 +89,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  logoContainer: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    backgroundColor: Colors.surface,
-    overflow: 'hidden',
-    marginBottom: 28,
-  },
   logo: {
-    width: '100%',
-    height: '100%',
+    width: 136,
+    height: 136,
+    marginBottom: 20,
   },
   eyebrow: {
     fontFamily: Fonts.semibold,
