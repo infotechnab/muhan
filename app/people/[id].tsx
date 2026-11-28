@@ -87,6 +87,7 @@ export default function PersonScreen() {
       t(`spokenLanguages.${code}`),
     );
     const contact = profile.contact;
+    const contributions = profile.contributions;
 
     body = (
       <ScrollView contentContainerStyle={styles.content}>
@@ -124,6 +125,16 @@ export default function PersonScreen() {
             </Text>
           ) : null}
         </View>
+
+        {contributions && contributions.verifiedSightings > 0 ? (
+          <View style={styles.stats}>
+            <Stat
+              value={contributions.verifiedSightings}
+              label={t('people.contributions')}
+            />
+            <Stat value={contributions.species} label={t('people.species')} />
+          </View>
+        ) : null}
 
         {contact ? (
           <View style={styles.actions}>
@@ -180,6 +191,19 @@ export default function PersonScreen() {
       <ScreenHeader title={t('people.profileTitle')} onBack={leave} />
       {body}
     </SafeAreaView>
+  );
+}
+
+function Stat({ value, label }: { value: number; label: string }) {
+  return (
+    <View
+      style={styles.stat}
+      accessible
+      accessibilityLabel={`${label}: ${value}`}
+    >
+      <Text style={styles.statValue}>{value}</Text>
+      <Text style={styles.statLabel}>{label}</Text>
+    </View>
   );
 }
 
@@ -282,6 +306,31 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 20,
     color: Colors.muted,
+  },
+  stats: { flexDirection: 'row', gap: 10, marginBottom: 20 },
+  stat: {
+    flex: 1,
+    minWidth: 0,
+    alignItems: 'center',
+    paddingVertical: 12,
+    paddingHorizontal: 8,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    borderColor: Colors.primaryLine,
+    backgroundColor: Colors.primarySoft,
+  },
+  statValue: {
+    fontFamily: Fonts.bold,
+    fontSize: 26,
+    lineHeight: 34,
+    color: Colors.primary,
+  },
+  statLabel: {
+    fontFamily: Fonts.medium,
+    fontSize: 13,
+    lineHeight: 18,
+    color: Colors.inkSoft,
+    textAlign: 'center',
   },
   actions: { gap: 10, marginBottom: 20 },
   safety: {

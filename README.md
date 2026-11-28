@@ -23,11 +23,12 @@ Today:
 - Safety guides and documents from the NTNC website, with search. The last ones opened can be read offline.
 - Phone + OTP sign-in for reporting, from Profile: sign in, create an account, membership status and requests
 - Report tab: emergency numbers, wildlife sighting reports with a map, the phone's location and up to 3 photos, and conflict reports (people, livestock, crops, property) with photos
-- My reports: the reporter's sightings and conflict reports and where they stand
+- My reports: the reporter's sightings and conflict reports and where they stand, including whether park staff have checked each sighting (and why, if they didn't accept it)
+- My Journal, from Profile: what the reporter's sightings did (checked, waiting, not accepted) and the species they have seen
 - Send later: reports that can't be sent (no connection, server busy) are kept on the phone and sent when it can
 - Nearby wildlife alerts on Android and iOS: a push notification when a dangerous animal is reported within 5 km (opt-in, from Profile)
 - Public profiles, from Profile: a name to show, role (visitor, local resident, nature or tour guide, researcher, student), parks and languages. Guides and researchers send a licence or letter for staff to check. A checked guide can show the number they sign in with, never another one. Only people aged 16 or older can make a profile public.
-- Find a guide or expert, from Home and Profile: the public profiles, by role and park, checked ones first
+- Find a guide or expert, from Home and Profile: the public profiles, by role and park, checked ones first. A profile shows how many of the person's sightings staff checked, and how many species
 
 ## Stack
 

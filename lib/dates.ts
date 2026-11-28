@@ -14,6 +14,20 @@ export function formatDateTime(date: Date, language: string): string {
   }
 }
 
+/** A day for people to read, such as "28 Nov 2026". */
+export function formatDay(date: Date, language: string): string {
+  const locale = language.startsWith('ne') ? 'ne-NP' : 'en-GB';
+  try {
+    return date.toLocaleDateString(locale, {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    });
+  } catch {
+    return date.toDateString();
+  }
+}
+
 /** The value of an <input type="datetime-local"> for a date, in local time. */
 export function toLocalInput(date: Date): string {
   const pad = (n: number) => String(n).padStart(2, '0');

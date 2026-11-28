@@ -151,6 +151,12 @@ export default function ReportingCard() {
         }
         onPress={() => router.push('/report/mine')}
       />
+      <Button
+        label={t('reporting.journal')}
+        variant="secondary"
+        icon={<Ionicons name="book-outline" size={20} color={Colors.primary} />}
+        onPress={() => router.push('/journal')}
+      />
       {reporter.status === 'registered' ? (
         <Button
           label={t('reporting.requestMembership')}
