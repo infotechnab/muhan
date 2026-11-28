@@ -9,8 +9,10 @@ import Button from '@/components/Button';
 import { Ionicons } from '@expo/vector-icons';
 import {BASE_API_URL} from '@/constants/ApiConfig';
 import {authHeaders} from '@/lib/session';
+import { useTranslation } from 'react-i18next';
 
 export default function ResultsScreen() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { 
     score, 
@@ -69,7 +71,7 @@ export default function ResultsScreen() {
 
   const handlePlayAgain = () => {
     resetQuiz();
-    router.replace('/play');
+    router.replace('/learn');
   };
 
   const handleGoHome = () => {
@@ -81,16 +83,16 @@ export default function ResultsScreen() {
   let resultIcon: React.ComponentProps<typeof Ionicons>['name'];
 
   if (percentage >= 80) {
-    resultMessage = 'Excellent! You are a wildlife expert.';
+    resultMessage = t('results.excellent');
     resultIcon = 'trophy-outline';
   } else if (percentage >= 60) {
-    resultMessage = 'Great job! You know your wildlife well.';
+    resultMessage = t('results.great');
     resultIcon = 'star-outline';
   } else if (percentage >= 40) {
-    resultMessage = 'Good effort! Keep learning about wildlife.';
+    resultMessage = t('results.good');
     resultIcon = 'thumbs-up-outline';
   } else {
-    resultMessage = "Keep practising. There's more to learn!";
+    resultMessage = t('results.keepGoing');
     resultIcon = 'book-outline';
   }
 
@@ -105,7 +107,7 @@ export default function ResultsScreen() {
           <View style={styles.iconContainer}>
             <Ionicons name={resultIcon} size={44} color={Colors.onDark} />
           </View>
-          <Text style={styles.resultTitle} accessibilityRole="header">Quiz complete</Text>
+          <Text style={styles.resultTitle} accessibilityRole="header">{t('results.title')}</Text>
           <Text style={styles.resultMessage}>{resultMessage}</Text>
         </View>
 
@@ -113,7 +115,7 @@ export default function ResultsScreen() {
           <View style={styles.scoreCard}>
             <Text style={styles.scorePercentage}>{percentage}%</Text>
             <Text style={styles.scoreText}>
-              You got {score} of {totalQuestions} questions right
+              {t('results.summary', { score, total: totalQuestions })}
             </Text>
             <View
               style={styles.scoreTrack}
@@ -128,28 +130,26 @@ export default function ResultsScreen() {
             <View style={styles.statItem}>
               <Ionicons name="checkmark-circle-outline" size={22} color={Colors.success} />
               <Text style={styles.statValue}>{score}</Text>
-              <Text style={styles.statLabel}>Correct</Text>
+              <Text style={styles.statLabel}>{t('results.correct')}</Text>
             </View>
             <View style={styles.statItem}>
               <Ionicons name="close-circle-outline" size={22} color={Colors.error} />
               <Text style={styles.statValue}>{totalQuestions - score}</Text>
-              <Text style={styles.statLabel}>Incorrect</Text>
+              <Text style={styles.statLabel}>{t('results.incorrect')}</Text>
             </View>
             <View style={styles.statItem}>
               <Ionicons name="list-outline" size={22} color={Colors.primary} />
               <Text style={styles.statValue}>{totalQuestions}</Text>
-              <Text style={styles.statLabel}>Questions</Text>
+              <Text style={styles.statLabel}>{t('results.questions')}</Text>
             </View>
           </View>
 
           {user.isGuest && (
-            <Text style={styles.guestNote}>
-              Playing as a guest, so this score is not saved.
-            </Text>
+            <Text style={styles.guestNote}>{t('results.guestNote')}</Text>
           )}
 
-          <Button label="Play again" onPress={handlePlayAgain} style={styles.primaryButton} />
-          <Button label="Back to home" variant="secondary" onPress={handleGoHome} />
+          <Button label={t('results.playAgain')} onPress={handlePlayAgain} style={styles.primaryButton} />
+          <Button label={t('results.home')} variant="secondary" onPress={handleGoHome} />
         </View>
       </ScrollView>
     </SafeAreaView>

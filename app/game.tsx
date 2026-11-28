@@ -18,8 +18,10 @@ import OptionButton from '@/components/OptionButton';
 import Button from '@/components/Button';
 import { Ionicons } from '@expo/vector-icons';
 import { APP_URl } from '@/constants/ApiConfig';
+import { useTranslation } from 'react-i18next';
 
 export default function GameScreen() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { 
     currentQuestion, 
@@ -71,11 +73,14 @@ export default function GameScreen() {
     return (
       <SafeAreaView style={styles.loadingContainer}>
         <Ionicons name="cloud-offline-outline" size={40} color={Colors.muted} />
-        <Text style={styles.emptyTitle}>No questions to show</Text>
-        <Text style={styles.loadingText}>
-          We couldn't load questions for this region. Check your connection and try again.
-        </Text>
-        <Button label="Back to quiz options" variant="secondary" onPress={() => router.replace('/play')} style={styles.emptyButton} />
+        <Text style={styles.emptyTitle}>{t('game.noQuestionsTitle')}</Text>
+        <Text style={styles.loadingText}>{t('game.noQuestionsBody')}</Text>
+        <Button
+          label={t('game.backToOptions')}
+          variant="secondary"
+          onPress={() => router.replace('/learn')}
+          style={styles.emptyButton}
+        />
       </SafeAreaView>
     );
   }
@@ -84,7 +89,7 @@ export default function GameScreen() {
     return (
       <SafeAreaView style={styles.loadingContainer}>
         <ActivityIndicator size="large" color={Colors.primary} />
-        <Text style={styles.loadingText}>Loading question...</Text>
+        <Text style={styles.loadingText}>{t('game.loading')}</Text>
       </SafeAreaView>
     );
   }
@@ -112,7 +117,7 @@ export default function GameScreen() {
           style={styles.backButton}
           onPress={() => router.back()}
           accessibilityRole="button"
-          accessibilityLabel="Leave quiz"
+          accessibilityLabel={t('game.leave')}
           hitSlop={8}
         >
           <Ionicons name="close" size={24} color={Colors.inkSoft} />
@@ -136,7 +141,7 @@ export default function GameScreen() {
         )}
 
         <Text style={styles.instructionText}>
-          {isMultiple ? 'Select all that apply.' : 'Select one answer.'}
+          {isMultiple ? t('game.selectAll') : t('game.selectOne')}
         </Text>
 
         <View style={styles.optionsContainer}>
@@ -157,7 +162,7 @@ export default function GameScreen() {
           <View style={styles.descriptionContainer}>
             <View style={styles.descriptionHeader}>
               <Ionicons name="leaf-outline" size={18} color={Colors.primary} />
-              <Text style={styles.descriptionTitle}>Did you know?</Text>
+              <Text style={styles.descriptionTitle}>{t('game.didYouKnow')}</Text>
             </View>
             <Text style={styles.descriptionText}>{currentQuestion.description}</Text>
           </View>
@@ -166,10 +171,10 @@ export default function GameScreen() {
 
       <View style={styles.footer}>
         {canGoBack && (
-          <Button label="Previous" variant="secondary" onPress={goToPreviousQuestion} style={styles.prevButton} />
+          <Button label={t('game.previous')} variant="secondary" onPress={goToPreviousQuestion} style={styles.prevButton} />
         )}
         <Button
-          label={currentQuestionIndex + 1 >= totalQuestions ? 'Finish' : 'Next question'}
+          label={currentQuestionIndex + 1 >= totalQuestions ? t('game.finish') : t('game.next')}
           onPress={submitAnswer}
           disabled={selectedAnswers.length === 0}
           style={styles.nextButton}

@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import Colors, { Fonts } from '@/constants/Colors';
 
 interface ProgressBarProps {
@@ -9,18 +10,18 @@ interface ProgressBarProps {
 }
 
 const ProgressBar: React.FC<ProgressBarProps> = ({ progress, total, current }) => {
+  const { t } = useTranslation();
   const clampedProgress = Math.min(Math.max(progress, 0), 1);
+  const label = t('game.progress', { current, total });
 
   return (
     <View
       style={styles.container}
       accessibilityRole="progressbar"
       accessibilityValue={{ min: 0, max: total, now: current }}
-      accessibilityLabel={`Question ${current} of ${total}`}
+      accessibilityLabel={label}
     >
-      <Text style={styles.progressText}>
-        Question {current} of {total}
-      </Text>
+      <Text style={styles.progressText}>{label}</Text>
       <View style={styles.track}>
         <View style={[styles.fill, { width: `${clampedProgress * 100}%` }]} />
       </View>

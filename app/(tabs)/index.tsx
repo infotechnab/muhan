@@ -8,10 +8,13 @@ import Colors, { Fonts, Radius } from '@/constants/Colors';
 import Button from '@/components/Button';
 import {BASE_API_URL} from '@/constants/ApiConfig';
 import {authHeaders} from '@/lib/session';
+import { useTranslation } from 'react-i18next';
+import ConflictOverview from '@/components/ConflictOverview';
 
 const { width } = Dimensions.get('window');
 
 export default function HomeScreen() {
+  const { t } = useTranslation();
   const { user, signOut, isLoading } = useAuth();
   const [totalGamesPlayed, setTotalGamesPlayed] = useState<number | null>(null);
   const [averageScore, setAverageScore] = useState<number | null>(null);
@@ -115,11 +118,9 @@ export default function HomeScreen() {
             <Text style={styles.brandName}>Muhan</Text>
           </View>
           <Text style={styles.greeting} accessibilityRole="header">
-            Hello, {user.displayName || 'friend'}
+            {t('home.greeting', { name: user.isGuest ? t('common.friend') : user.displayName || t('common.friend') })}
           </Text>
-          <Text style={styles.welcomeText}>
-            Learn how to stay safe around wildlife, one quiz at a time.
-          </Text>
+          <Text style={styles.welcomeText}>{t('home.intro')}</Text>
         </View>
 
         <View style={styles.content}>
@@ -134,32 +135,33 @@ export default function HomeScreen() {
             style={styles.banner}
           />
 
-          <Text style={styles.sectionTitle}>Your progress</Text>
+          <Text style={styles.sectionTitle}>{t('home.progressTitle')}</Text>
           <View style={styles.statsContainer}>
             <View style={styles.statCard}>
               <Text style={styles.statNumber}>{totalGamesPlayed ?? 0}</Text>
-              <Text style={styles.statLabel}>Games played</Text>
+              <Text style={styles.statLabel}>{t('home.gamesPlayed')}</Text>
             </View>
             <View style={styles.statCard}>
               <Text style={styles.statNumber}>{averageScore ?? 0}%</Text>
-              <Text style={styles.statLabel}>Average score</Text>
+              <Text style={styles.statLabel}>{t('home.averageScore')}</Text>
             </View>
           </View>
 
           {user.isGuest && (
             <View style={styles.guestNote}>
               <Ionicons name="information-circle-outline" size={20} color={Colors.accentInk} />
-              <Text style={styles.guestNoteText}>
-                You are playing as a guest, so your scores are not saved. Sign in with Google to keep them.
-              </Text>
+              <Text style={styles.guestNoteText}>{t('home.guestNote')}</Text>
             </View>
           )}
 
           <Button
-            label="Start a new game"
-            onPress={() => router.push('/play')}
+            label={t('home.startGame')}
+            onPress={() => router.push('/learn')}
             icon={<Ionicons name="game-controller-outline" size={22} color={Colors.onDark} />}
+            style={styles.startButton}
           />
+
+          <ConflictOverview />
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -256,6 +258,9 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 20,
     color: Colors.muted,
+  },
+  startButton: {
+    marginBottom: 24,
   },
   guestNote: {
     flexDirection: 'row',

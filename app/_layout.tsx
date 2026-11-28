@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useFrameworkReady } from '@/hooks/useFrameworkReady';
@@ -7,6 +7,7 @@ import { QuizProvider } from '@/context/QuizContext';
 import { useFonts } from 'expo-font';
 import { SplashScreen } from 'expo-router';
 import Colors from '@/constants/Colors';
+import { restoreLanguage } from '@/i18n';
 
 // Prevent the splash screen from auto-hiding before asset loading is complete
 SplashScreen.preventAutoHideAsync();
@@ -22,13 +23,21 @@ export default function RootLayout() {
     'Mukta-Bold': require('@/assets/fonts/Mukta-Bold.ttf'),
   });
 
+  // Wait for the saved language so the first screen isn't shown in the wrong one.
+  const [languageReady, setLanguageReady] = useState(false);
   useEffect(() => {
-    if (fontsLoaded) {
+    restoreLanguage().finally(() => setLanguageReady(true));
+  }, []);
+
+  const ready = fontsLoaded && languageReady;
+
+  useEffect(() => {
+    if (ready) {
       SplashScreen.hideAsync();
     }
-  }, [fontsLoaded]);
+  }, [ready]);
 
-  if (!fontsLoaded) {
+  if (!ready) {
     return null;
   }
 
