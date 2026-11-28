@@ -100,6 +100,8 @@ All settings are environment variables; `.env.example` lists them with example v
 
 Every Google client ID must also be listed in the dashboard's `GOOGLE_QUIZ_CLIENT_IDS`, or the API rejects the sign-in.
 
+On the web, Google sends the sign-in window back to `/oauthredirect`. In Google Cloud, the web client needs the web app's address as an authorised JavaScript origin (for example `https://muhan.salyani.org`) and `https://muhan.salyani.org/oauthredirect` as an authorised redirect URI.
+
 ## Web app
 
 The web app is a static site served by nginx in Docker. It listens on `PORT` and reads its settings from the container's environment when it starts, so one image works for the test and the live server.
@@ -118,6 +120,7 @@ docker run -d -p 127.0.0.1:8080:8080 --env-file .env --read-only --tmpfs /tmp --
 
 - `docker/05-muhan-env.envsh` writes `/env.js` with the `EXPO_PUBLIC_*` values when the container starts, and `constants/runtimeEnv.ts` reads it in the browser. Values not set there fall back to the defaults in `constants/ApiConfig.ts`.
 - nginx (`docker/default.conf.template`) sends the app's routes to `index.html`, caches the hashed files for a year, and adds security headers, including a Content-Security-Policy that names the dashboard and WordPress servers from the settings.
+- Every page has `Cross-Origin-Opener-Policy: same-origin-allow-popups` except `/oauthredirect`, where Google sends the sign-in window back: with the policy there, the browser cuts that window off from the app and Google sign-in can't finish. A proxy in front must not add its own opener policy.
 - The container runs as a normal user and works with a read-only file system. TLS and the domain name are handled by the server's reverse proxy.
 - The dashboard must allow the web app's address for CORS on `/api/v1`.
 

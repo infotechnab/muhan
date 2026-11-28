@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { Platform } from 'react-native';
 import { makeRedirectUri } from 'expo-auth-session';
 import * as Google from 'expo-auth-session/providers/google';
 import * as WebBrowser from 'expo-web-browser';
@@ -6,7 +7,9 @@ import {BASE_API_URL, GOOGLE_ANDROID_CLIENT_ID, GOOGLE_IOS_CLIENT_ID, GOOGLE_WEB
 import {authHeaders, clearSession, loadSession, saveSession} from '@/lib/session';
 
 
-// Complete the auth session (required for Android)
+// Complete the auth session (required for Android). On the web this runs in
+// the Google sign-in window once Google sends it back to /oauthredirect, and
+// hands the result to the app that opened the window.
 WebBrowser.maybeCompleteAuthSession();
 
 // --- User & Context Types ---
@@ -45,13 +48,23 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       .finally(() => setIsLoading(false));
   }, []);
 
-  // 👇 Handles redirect URI for Expo Go and standalone apps
-  const redirectUri = makeRedirectUri({ useProxy: true } as any);
+  // On the web Google sends the sign-in window back to /oauthredirect, the one
+  // page the web server serves without its opener policy, so the window can
+  // reach the app that opened it (app/oauthredirect.tsx). Google Cloud must
+  // list https://<web address>/oauthredirect for the web client.
+  const redirectUri =
+    Platform.OS === 'web'
+      ? makeRedirectUri({ path: 'oauthredirect' })
+      : makeRedirectUri({ useProxy: true } as any);
 
   // console.log("Redirect URI:", redirectUri);
 
   // --- Configure Google OAuth ---
-  const [request, response, promptAsync] = Google.useAuthRequest({
+  // The dashboard signs players in with a Google ID token. On Android and iOS
+  // it comes from exchanging the sign-in code; on the web Google sends it
+  // straight back (a plain useAuthRequest would only get an access token
+  // there, so web sign-in did nothing).
+  const [request, response, promptAsync] = Google.useIdTokenAuthRequest({
     // OAuth client IDs are public identifiers, not secrets, but each one is
     // tied to an app ID / web origin in Google Cloud, so they come from .env.
     clientId: GOOGLE_WEB_CLIENT_ID,
@@ -64,34 +77,36 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   // --- Handle Google Login Response ---
 
   useEffect(() => {
-    if (response?.type === 'success') {
-      const { authentication } = response;
-      if (authentication?.idToken) {
-        setIsLoading(true);
-        fetch(`${BASE_API_URL}/loginWithGoogle`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ idToken: authentication.idToken }),
-        })
-          .then(async (res) => {
-            if (!res.ok) throw new Error('Failed to login with backend');
-            const data = await res.json();
-            if (!data.access_token) throw new Error('No token from backend');
-            const signedIn: User = {
-              id: String(data.user.id),
-              email: data.user.email,
-              displayName: data.user.displayName,
-            };
-            await saveSession(data.access_token, signedIn);
-            setUser(signedIn);
-          })
-          .catch((error) => {
-            console.error('Backend login error:', error);
-            setUser(null);
-          })
-          .finally(() => setIsLoading(false));
-      }
+    if (response?.type !== 'success') return;
+    const idToken = response.params?.id_token || response.authentication?.idToken;
+    if (!idToken) {
+      console.error('Google sign-in returned no ID token');
+      setIsLoading(false);
+      return;
     }
+    setIsLoading(true);
+    fetch(`${BASE_API_URL}/loginWithGoogle`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ idToken }),
+    })
+      .then(async (res) => {
+        if (!res.ok) throw new Error('Failed to login with backend');
+        const data = await res.json();
+        if (!data.access_token) throw new Error('No token from backend');
+        const signedIn: User = {
+          id: String(data.user.id),
+          email: data.user.email,
+          displayName: data.user.displayName,
+        };
+        await saveSession(data.access_token, signedIn);
+        setUser(signedIn);
+      })
+      .catch((error) => {
+        // Whoever was signed in before (or the guest) stays signed in.
+        console.error('Backend login error:', error);
+      })
+      .finally(() => setIsLoading(false));
   }, [response]);
 
 
@@ -99,7 +114,10 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const signInWithGoogle = async () => {
     setIsLoading(true);
     try {
-      await promptAsync();
+      const result = await promptAsync();
+      // A success carries on in the effect above. Closing the Google window
+      // or an error ends here, so the buttons don't stay on "Loading".
+      if (result.type !== 'success') setIsLoading(false);
     } catch (error) {
       console.error('Google Sign-In error:', error);
       setIsLoading(false);

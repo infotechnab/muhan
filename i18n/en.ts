@@ -24,6 +24,7 @@ const en = {
     google: 'Continue with Google',
     guest: 'Continue as guest',
     footnote: 'Guests can play, but scores are only saved when you sign in.',
+    finishing: 'Finishing signing in…',
   },
   home: {
     greeting: 'Hello, {{name}}',
