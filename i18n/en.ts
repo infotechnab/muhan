@@ -149,6 +149,9 @@ const en = {
       member: 'Member',
       suspended: 'Suspended',
     },
+    myReports: 'My reports',
+    requestMembership: 'Request membership',
+    membershipApplied: 'Staff are reviewing your membership request.',
   },
   phone: {
     back: 'Back',
@@ -203,6 +206,49 @@ const en = {
     signInBody: 'Reports need your mobile number so park staff can follow up.',
     suspended:
       "Your account is suspended, so you can't send reports. Contact the park office.",
+    mineTitle: 'My reports',
+    mineBody: "Conflicts and sightings you've sent",
+  },
+  myReports: {
+    title: 'My reports',
+    all: 'All',
+    conflicts: 'Conflicts',
+    sightings: 'Sightings',
+    filter: 'Show',
+    conflict: 'Conflict',
+    sighting: 'Sighting',
+    number: 'No. {{number}}',
+    loading: 'Loading your reports…',
+    error: "Couldn't load your reports. Check your connection and try again.",
+    retry: 'Try again',
+    empty: "You haven't sent any reports yet.",
+    emptyKind: 'None of these yet.',
+    sightingsNotListed:
+      "Wildlife sightings you've sent aren't listed here yet.",
+  },
+  membership: {
+    title: 'Membership',
+    intro:
+      'Fill in your details and send your request. Park and conservation staff review it.',
+    applied:
+      'You have already asked. Staff are reviewing it. Sending again updates your details.',
+    member: 'You are a member.',
+    organization: 'Organisation',
+    organizationHint:
+      'For example a park, community forest, user committee or school.',
+    position: 'Your role there',
+    email: 'Email',
+    address: 'Your address',
+    send: 'Send request',
+    sending: 'Sending…',
+    sentTitle: 'Request sent',
+    sentBody:
+      'Staff will review it. Your status on the Profile tab changes when they do.',
+    done: 'Done',
+    fixFields: 'Some answers are missing. They are marked in red.',
+    errors: {
+      email: 'Enter a valid email address, or leave this empty.',
+    },
   },
   place: {
     locating: 'Finding your location…',

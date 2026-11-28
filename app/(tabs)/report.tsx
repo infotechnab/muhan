@@ -20,6 +20,7 @@ import { useReporter } from '@/context/ReporterContext';
 
 const SIGHTING_PATH = '/report/sighting';
 const CONFLICT_PATH = '/report/conflict';
+const MINE_PATH = '/report/mine';
 
 /** The Report tab: emergency help first, then the kinds of report. */
 export default function ReportScreen() {
@@ -126,6 +127,14 @@ export default function ReportScreen() {
           disabled={suspended}
           onPress={() => open(CONFLICT_PATH)}
         />
+        {reporter ? (
+          <ReportCard
+            icon="document-text-outline"
+            title={t('report.mineTitle')}
+            body={t('report.mineBody')}
+            onPress={() => router.push(MINE_PATH)}
+          />
+        ) : null}
       </ScrollView>
     </SafeAreaView>
   );
