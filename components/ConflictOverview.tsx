@@ -135,7 +135,7 @@ export default function ConflictOverview() {
             {tiles.length > COLLAPSED_COUNT && (
               <Pressable
                 accessibilityRole="button"
-                accessibilityState={{ expanded }}
+                aria-expanded={expanded}
                 onPress={() => setExpanded((value) => !value)}
                 style={({ pressed }) => [styles.toggle, pressed && styles.togglePressed]}
               >

@@ -55,7 +55,7 @@ export default function QuizPicker() {
               <Pressable
                 key={lang.id}
                 accessibilityRole="radio"
-                accessibilityState={{ selected }}
+                aria-checked={selected}
                 accessibilityLabel={lang.name}
                 onPress={() => setSelectedLanguage(lang.id)}
                 style={[styles.languageOption, selected && styles.selected]}
@@ -76,7 +76,7 @@ export default function QuizPicker() {
               <Pressable
                 key={category.id}
                 accessibilityRole="radio"
-                accessibilityState={{ selected }}
+                aria-checked={selected}
                 accessibilityLabel={category.name}
                 onPress={() => setSelectedCategory(category.id)}
                 style={[styles.categoryOption, selected && styles.selected]}

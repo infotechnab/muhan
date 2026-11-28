@@ -27,7 +27,7 @@ export default function LanguageToggle({ tone = 'light', style }: LanguageToggle
           <Pressable
             key={lang}
             accessibilityRole="radio"
-            accessibilityState={{ selected }}
+            aria-checked={selected}
             accessibilityLanguage={lang}
             onPress={() => setLanguage(lang)}
             style={[
