@@ -1,6 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
+  Linking,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -22,6 +24,7 @@ import LocationPicker, {
 import PhotoPicker from '@/components/report/PhotoPicker';
 import ScreenHeader from '@/components/report/ScreenHeader';
 import { useReporter } from '@/context/ReporterContext';
+import { keepSighting, waitReason } from '@/lib/outbox';
 import { ReporterError } from '@/lib/reporter';
 import { reporterErrorMessage } from '@/lib/reporterMessages';
 import {
@@ -32,7 +35,9 @@ import {
   CONDITIONS,
   ConditionValue,
   MAX_PHOTOS,
+  newSightingId,
   Photo,
+  Sighting,
   sendSighting,
   SiteValue,
   SITES,
@@ -64,7 +69,13 @@ export default function SightingScreen() {
     text: string;
     signIn?: boolean;
   } | null>(null);
-  const [sent, setSent] = useState<{ alert: boolean } | null>(null);
+  const [sent, setSent] = useState<{
+    alert: boolean;
+    /** Kept on the phone, to send once there is a connection. */
+    later: boolean;
+  } | null>(null);
+  // The same id and time for every try of this sighting.
+  const pending = useRef<{ clientId: string; seenAt: string } | null>(null);
 
   // Reporting needs the phone sign-in.
   useEffect(() => {
@@ -84,27 +95,47 @@ export default function SightingScreen() {
   };
 
   const send = async () => {
-    if (!animal || !condition || !site || !position || sending) return;
+    if (!reporter || !animal || !condition || !site || !position || sending)
+      return;
     setSending(true);
     setSendError(null);
+    pending.current ??= {
+      clientId: newSightingId(reporter.id),
+      seenAt: new Date().toISOString(),
+    };
+    const sighting: Sighting = {
+      ...pending.current,
+      animal,
+      otherAnimal,
+      condition,
+      site,
+      lat: position.lat,
+      lng: position.lng,
+      photos,
+    };
+    const alert = ALERT_ANIMALS.includes(animal);
     try {
-      await sendSighting(
-        {
-          animal,
-          otherAnimal,
-          condition,
-          site,
-          lat: position.lat,
-          lng: position.lng,
-          photos,
-        },
-        headers(),
-      );
+      await sendSighting(sighting, headers());
       setConfirming(false);
-      setSent({ alert: ALERT_ANIMALS.includes(animal) });
+      pending.current = null;
+      setSent({ alert, later: false });
     } catch (error) {
       setConfirming(false);
       const code = error instanceof ReporterError ? error.code : 'unknown';
+      const wait = waitReason(error);
+      if (wait) {
+        try {
+          // No connection, or the server is busy: send it later.
+          await keepSighting(reporter.id, sighting, wait);
+          pending.current = null;
+          setSent({ alert, later: true });
+          // Kept for when they sign in again.
+          if (code === 'unauthorized') await expire();
+          return;
+        } catch (keepError) {
+          console.warn('Could not keep the sighting', keepError);
+        }
+      }
       if (code === 'unauthorized') {
         await expire();
         setSendError({ text: t('sighting.errors.signedOut'), signIn: true });
@@ -131,6 +162,7 @@ export default function SightingScreen() {
     setErrors({});
     setSendError(null);
     setSent(null);
+    pending.current = null;
     // The map shows again and finds the phone's location on its own.
     setPosition(null);
   };
@@ -177,15 +209,55 @@ export default function SightingScreen() {
       <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
         {header}
         <View style={styles.center} accessibilityLiveRegion="polite">
-          <View style={styles.doneIcon}>
-            <Ionicons name="checkmark" size={40} color={Colors.onDark} />
+          <View style={[styles.doneIcon, sent.later && styles.keptIcon]}>
+            <Ionicons
+              name={sent.later ? 'time-outline' : 'checkmark'}
+              size={40}
+              color={Colors.onDark}
+            />
           </View>
           <Text style={styles.doneTitle} accessibilityRole="header">
-            {t('sighting.sentTitle')}
+            {sent.later ? t('outbox.keptTitle') : t('sighting.sentTitle')}
           </Text>
           <Text style={styles.doneBody}>
-            {sent.alert ? t('sighting.sentAlertBody') : t('sighting.sentBody')}
+            {sent.later
+              ? Platform.OS === 'web'
+                ? t('outbox.keptBodyWeb')
+                : t('outbox.keptBody')
+              : sent.alert
+                ? t('sighting.sentAlertBody')
+                : t('sighting.sentBody')}
           </Text>
+          {sent.later && sent.alert ? (
+            <View style={styles.urgent}>
+              <View style={styles.urgentRow}>
+                <Ionicons
+                  name="warning-outline"
+                  size={20}
+                  color={Colors.error}
+                />
+                <Text style={styles.urgentText}>
+                  {t('outbox.keptAlertBody')}
+                </Text>
+              </View>
+              <Button
+                label={t('report.callPolice')}
+                variant="danger"
+                icon={<Ionicons name="call" size={18} color={Colors.onDark} />}
+                onPress={() =>
+                  Linking.openURL('tel:100').catch(() => undefined)
+                }
+              />
+            </View>
+          ) : null}
+          {sent.later ? (
+            <Button
+              label={t('outbox.seeWaiting')}
+              variant="secondary"
+              onPress={() => router.replace('/report/mine')}
+              style={styles.doneButton}
+            />
+          ) : null}
           <Button
             label={t('sighting.another')}
             variant="secondary"
@@ -507,6 +579,24 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   doneButton: { alignSelf: 'stretch', marginTop: 8 },
+  keptIcon: { backgroundColor: Colors.accentInk },
+  urgent: {
+    gap: 12,
+    alignSelf: 'stretch',
+    padding: 14,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    borderColor: Colors.errorLine,
+    backgroundColor: Colors.errorBg,
+  },
+  urgentRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
+  urgentText: {
+    flex: 1,
+    fontFamily: Fonts.medium,
+    fontSize: 15,
+    lineHeight: 22,
+    color: Colors.error,
+  },
   backdrop: {
     flex: 1,
     backgroundColor: 'rgba(15,59,36,0.45)',

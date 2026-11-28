@@ -52,6 +52,7 @@ import {
   stepsFor,
 } from '@/lib/conflict';
 import { clearDraft, loadDraft, saveDraft } from '@/lib/conflictDraft';
+import { keepConflict, waitReason } from '@/lib/outbox';
 import { ReporterError } from '@/lib/reporter';
 import { reporterErrorMessage } from '@/lib/reporterMessages';
 
@@ -81,6 +82,8 @@ export default function ConflictReportScreen() {
     signIn?: boolean;
   } | null>(null);
   const [sentId, setSentId] = useState<string | null>(null);
+  /** Kept on the phone, to send once there is a connection. */
+  const [kept, setKept] = useState(false);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Files already on the server, so that trying again doesn't resend them.
@@ -222,10 +225,24 @@ export default function ConflictReportScreen() {
       setSentId(id);
     } catch (error) {
       const code = error instanceof ReporterError ? error.code : 'unknown';
+      const wait = waitReason(error);
+      if (reporter && wait) {
+        try {
+          // No connection, or the server is busy: send it later. The
+          // outbox now has the report, so the draft goes.
+          await keepConflict(reporter.id, draft, files, uploaded.current, wait);
+          if (saveTimer.current) clearTimeout(saveTimer.current);
+          await clearDraft().catch(() => undefined);
+          setKept(true);
+          setSentId(draft.eventId);
+          // Kept for when they sign in again.
+          if (code === 'unauthorized') await expire();
+          return;
+        } catch (keepError) {
+          console.warn('Could not keep the report', keepError);
+        }
+      }
       if (code === 'unauthorized') {
-        // Keep the report: it is saved, and sent after signing in again.
-        if (saveTimer.current) clearTimeout(saveTimer.current);
-        await saveDraft(draft).catch(() => undefined);
         setSendError({ text: t('conflict.errors.signedOut'), signIn: true });
         await expire();
       } else if (code === 'network')
@@ -254,6 +271,7 @@ export default function ConflictReportScreen() {
     setProblems({});
     setSendError(null);
     setSentId(null);
+    setKept(false);
     setConfirmDiscard(false);
     scrollTop();
   };
@@ -284,15 +302,31 @@ export default function ConflictReportScreen() {
       <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
         {header()}
         <View style={styles.center} accessibilityLiveRegion="polite">
-          <View style={styles.doneIcon}>
-            <Ionicons name="checkmark" size={40} color={Colors.onDark} />
+          <View style={[styles.doneIcon, kept && styles.keptIcon]}>
+            <Ionicons
+              name={kept ? 'time-outline' : 'checkmark'}
+              size={40}
+              color={Colors.onDark}
+            />
           </View>
           <Text style={styles.doneTitle} accessibilityRole="header">
-            {t('conflict.sent.title')}
+            {kept ? t('outbox.keptTitle') : t('conflict.sent.title')}
           </Text>
           <Text style={styles.doneBody}>
-            {t('conflict.sent.body', { id: sentId })}
+            {kept
+              ? Platform.OS === 'web'
+                ? t('outbox.keptConflictBodyWeb', { id: sentId })
+                : t('outbox.keptConflictBody', { id: sentId })
+              : t('conflict.sent.body', { id: sentId })}
           </Text>
+          {kept ? (
+            <Button
+              label={t('outbox.seeWaiting')}
+              variant="secondary"
+              onPress={() => router.replace('/report/mine')}
+              style={styles.doneButton}
+            />
+          ) : null}
           <Button
             label={t('conflict.sent.another')}
             variant="secondary"
@@ -595,6 +629,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   doneButton: { alignSelf: 'stretch', marginTop: 8 },
+  keptIcon: { backgroundColor: Colors.accentInk },
   backdrop: {
     flex: 1,
     backgroundColor: 'rgba(15,59,36,0.45)',

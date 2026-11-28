@@ -69,6 +69,14 @@ export interface Photo {
 }
 
 export interface Sighting {
+  /**
+   * The app's own id for this sighting, sent as its Idempotency-Key. The
+   * same for every try, so the server saves it once even if an answer is
+   * lost and it is sent again.
+   */
+  clientId: string;
+  /** When it was seen (ISO, UTC). It can be sent hours later. */
+  seenAt: string;
   animal: AnimalValue;
   otherAnimal: string;
   condition: ConditionValue;
@@ -76,6 +84,12 @@ export interface Sighting {
   lat: number;
   lng: number;
   photos: Photo[];
+}
+
+/** A new id for a sighting: letters, digits and dashes only. */
+export function newSightingId(reporterId: number, now = Date.now()): string {
+  const random = Math.random().toString(36).slice(2, 10).padEnd(8, '0');
+  return `s-${reporterId}-${now.toString(36)}-${random}`;
 }
 
 /**
@@ -134,6 +148,7 @@ export async function sendSighting(
   form.append('site', sighting.site);
   form.append('lat', sighting.lat.toFixed(6));
   form.append('long', sighting.lng.toFixed(6));
+  form.append('seen_at', sighting.seenAt);
   for (const [index, photo] of sighting.photos.slice(0, MAX_PHOTOS).entries()) {
     await appendPhoto(form, index, photo);
   }
@@ -143,7 +158,11 @@ export async function sendSighting(
     // No Content-Type: fetch adds the multipart boundary itself.
     response = await fetch(`${BASE_API_URL}/activity/store`, {
       method: 'POST',
-      headers: { ...headers, Accept: 'application/json' },
+      headers: {
+        ...headers,
+        Accept: 'application/json',
+        'Idempotency-Key': sighting.clientId,
+      },
       body: form,
     });
   } catch (error) {
