@@ -166,6 +166,13 @@ export default function HomeScreen() {
             icon={<Ionicons name="shield-checkmark-outline" size={22} color={Colors.primary} />}
             style={styles.guidesButton}
           />
+          <Button
+            label={t('publicProfile.findPeople')}
+            variant="secondary"
+            onPress={() => router.push('/people')}
+            icon={<Ionicons name="people-outline" size={22} color={Colors.primary} />}
+            style={styles.peopleButton}
+          />
 
           <ConflictOverview />
         </View>
@@ -258,6 +265,9 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   guidesButton: {
+    marginBottom: 12,
+  },
+  peopleButton: {
     marginBottom: 24,
   },
   guestNote: {

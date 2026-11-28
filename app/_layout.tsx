@@ -68,6 +68,9 @@ export default function RootLayout() {
                 <Stack.Screen name="report/conflict" />
                 <Stack.Screen name="report/mine" />
                 <Stack.Screen name="membership" />
+                <Stack.Screen name="profile/edit" />
+                <Stack.Screen name="people/index" />
+                <Stack.Screen name="people/[id]" />
                 <Stack.Screen name="+not-found" />
               </Stack>
               <StatusBar style="auto" />
