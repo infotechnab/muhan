@@ -1091,6 +1091,9 @@ export async function sendConflictReport(
       ...headers,
       Accept: 'application/json',
       'Content-Type': 'application/json',
+      // The same for every try of this report, so that if an answer is lost
+      // and the report is sent again, the server saves it only once.
+      'Idempotency-Key': draft.eventId,
     },
     body: JSON.stringify(reportPayload(draft, imageResponse)),
   });
