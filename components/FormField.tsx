@@ -1,4 +1,4 @@
-import React, { forwardRef, useState } from 'react';
+import React, { ComponentRef, forwardRef, useState } from 'react';
 import {
   Platform,
   StyleSheet,
@@ -20,7 +20,7 @@ interface FormFieldProps extends TextInputProps {
 }
 
 /** A labelled text input with a hint or an error under it. */
-const FormField = forwardRef<TextInput, FormFieldProps>(function FormField(
+const FormField = forwardRef<ComponentRef<typeof TextInput>, FormFieldProps>(function FormField(
   { label, hint, error, prefix, style, onFocus, onBlur, ...input },
   ref,
 ) {

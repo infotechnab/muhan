@@ -1,4 +1,10 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, {
+  ComponentRef,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import {
   ActivityIndicator,
   BackHandler,
@@ -75,7 +81,7 @@ export default function ConflictReportScreen() {
     signIn?: boolean;
   } | null>(null);
   const [sentId, setSentId] = useState<string | null>(null);
-  const scroll = useRef<ScrollView>(null);
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Files already on the server, so that trying again doesn't resend them.
   const uploaded = useRef<UploadCache>(new Map());

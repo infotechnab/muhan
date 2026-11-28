@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { View } from 'react-native';
 
 import { mapHtml, parseMapMessage } from './mapHtml';
@@ -21,9 +21,12 @@ export default function LocationMap({
   const frame = useRef<HTMLIFrameElement | null>(null);
   const ready = useRef(false);
   const latestTarget = useRef(target);
-  latestTarget.current = target;
   const callbacks = useRef({ onMove, onStatus });
-  callbacks.current = { onMove, onStatus };
+  // Kept current for the map's messages; set before other effects run.
+  useLayoutEffect(() => {
+    latestTarget.current = target;
+    callbacks.current = { onMove, onStatus };
+  });
 
   // Built once: a new page would reload the map.
   // eslint-disable-next-line react-hooks/exhaustive-deps

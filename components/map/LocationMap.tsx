@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { View } from 'react-native';
 import { WebView, WebViewMessageEvent } from 'react-native-webview';
 import type { ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes';
@@ -20,12 +20,15 @@ export default function LocationMap({
   onStatus,
   style,
 }: LocationMapProps) {
-  const webView = useRef<WebView>(null);
+  const webView = useRef<WebView<object>>(null);
   const ready = useRef(false);
   const latestTarget = useRef(target);
-  latestTarget.current = target;
   const callbacks = useRef({ onMove, onStatus });
-  callbacks.current = { onMove, onStatus };
+  // Kept current for the map's messages; set before other effects run.
+  useLayoutEffect(() => {
+    latestTarget.current = target;
+    callbacks.current = { onMove, onStatus };
+  });
 
   // Built once: a new page would reload the map.
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -64,7 +67,8 @@ export default function LocationMap({
 
   return (
     <View style={style} accessible accessibilityLabel={label}>
-      <WebView
+      {/* WebView 14 types make its props `never` without a type argument. */}
+      <WebView<object>
         ref={webView}
         source={{ html, baseUrl: BASE_URL }}
         originWhitelist={['https://*', 'about:*']}

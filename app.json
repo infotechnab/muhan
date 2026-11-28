@@ -7,7 +7,6 @@
     "icon": "./brand/app-icons/icon.png",
     "scheme": "muhan",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.salyani.muhan"
@@ -47,7 +46,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Muhan uses your location to mark where you saw wildlife in your report.",
+          "locationWhenInUsePermission": "Muhan uses your location to mark where you saw wildlife or where a conflict happened.",
           "isIosBackgroundLocationEnabled": false,
           "isAndroidBackgroundLocationEnabled": false,
           "isAndroidForegroundServiceEnabled": false
@@ -56,8 +55,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Muhan lets you add photos of the wildlife you report.",
-          "cameraPermission": "Muhan lets you take a photo of the wildlife you report.",
+          "photosPermission": "Muhan lets you add photos to your wildlife and conflict reports.",
+          "cameraPermission": "Muhan lets you take photos for your wildlife and conflict reports.",
           "microphonePermission": false
         }
       ]

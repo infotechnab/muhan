@@ -227,7 +227,7 @@ export default function ArticleList({ kind }: { kind: ArticleKind }) {
                 disabled={loadingMore}
                 style={styles.more}
               />
-            ) : null
+            ) : undefined
           }
           keyboardShouldPersistTaps="handled"
         />
