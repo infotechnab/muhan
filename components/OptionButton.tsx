@@ -22,7 +22,7 @@ const OptionButton: React.FC<OptionButtonProps> = ({
   return (
     <Pressable
       accessibilityRole={multiple ? 'checkbox' : 'radio'}
-      accessibilityState={multiple ? { checked: selected } : { selected }}
+      aria-checked={selected}
       accessibilityLabel={`${optionKey}. ${label ?? ''}`}
       onPress={onPress}
       style={({ pressed }) => [

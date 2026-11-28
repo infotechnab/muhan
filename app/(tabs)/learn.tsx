@@ -41,7 +41,7 @@ export default function LearnScreen() {
               <Pressable
                 key={name}
                 accessibilityRole="tab"
-                accessibilityState={{ selected }}
+                aria-selected={selected}
                 onPress={() => router.setParams({ tab: name })}
                 style={({ pressed }) => [styles.tab, selected && styles.tabSelected, pressed && !selected && styles.tabPressed]}
               >

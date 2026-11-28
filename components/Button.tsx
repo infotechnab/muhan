@@ -29,7 +29,7 @@ export default function Button({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled }}
+      aria-disabled={disabled}
       onPress={onPress}
       disabled={disabled}
       style={({ pressed }) => [

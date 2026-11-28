@@ -10,6 +10,7 @@ import React, {
 
 import { reporterSession } from '@/lib/session';
 import { fetchReporter, logout, Reporter, ReporterError } from '@/lib/reporter';
+import { clearDraft } from '@/lib/conflictDraft';
 
 // The phone sign-in used for reporting. It is separate from the quiz sign-in
 // (Google or guest): people can play quizzes without giving a phone number.
@@ -38,6 +39,8 @@ export function ReporterProvider({ children }: { children: ReactNode }) {
   const signOutLocally = useCallback(async () => {
     setReporter(null);
     await reporterSession.clear().catch(() => undefined);
+    // An unsent report holds other people's details: it goes too.
+    await clearDraft().catch(() => undefined);
   }, []);
 
   const refreshFrom = useCallback(
