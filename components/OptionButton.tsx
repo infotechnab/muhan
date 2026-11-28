@@ -1,12 +1,13 @@
 import React from 'react';
-import { TouchableOpacity, Text, Image, StyleSheet, View } from 'react-native';
-import Colors from '@/constants/Colors';
+import { Pressable, Text, Image, StyleSheet, View } from 'react-native';
+import Colors, { Fonts, Radius } from '@/constants/Colors';
 
 interface OptionButtonProps {
-  label: string;
+  label?: string | null;
   optionKey: string; // A, B, C, D
   selected: boolean;
-  imageUrl?: string;
+  multiple?: boolean;
+  imageUrl?: string | null;
   onPress: () => void;
 }
 
@@ -14,104 +15,106 @@ const OptionButton: React.FC<OptionButtonProps> = ({
   label,
   optionKey,
   selected,
+  multiple = false,
   imageUrl,
   onPress,
 }) => {
   return (
-    <TouchableOpacity
-      style={[
-        styles.container,
-        selected && styles.selectedContainer,
-      ]}
+    <Pressable
+      accessibilityRole={multiple ? 'checkbox' : 'radio'}
+      accessibilityState={multiple ? { checked: selected } : { selected }}
+      accessibilityLabel={`${optionKey}. ${label ?? ''}`}
       onPress={onPress}
-      activeOpacity={0.7}
+      style={({ pressed }) => [
+        styles.container,
+        pressed && !selected && styles.pressed,
+        selected && styles.selected,
+      ]}
     >
       <View style={styles.content}>
-        <View style={[
-          styles.optionKey,
-          selected && styles.selectedOptionKey,
-        ]}>
-          <Text style={[
-            styles.optionKeyText,
-            selected && styles.selectedOptionKeyText,
-          ]}>
-            {optionKey}
-          </Text>
+        <View style={[styles.key, multiple && styles.keySquare, selected && styles.keySelected]}>
+          <Text style={[styles.keyText, selected && styles.keyTextSelected]}>{optionKey}</Text>
         </View>
-        
-        <View style={styles.optionContent}>
-          {label && <Text style={styles.label}>{label}</Text>}
-          {imageUrl && (
-            <Image
-              source={{ uri: imageUrl }}
-              style={styles.image}
-              resizeMode="cover"
-            />
-          )}
+
+        <View style={styles.body}>
+          {label ? <Text style={[styles.label, selected && styles.labelSelected]}>{label}</Text> : null}
+          {imageUrl ? (
+            <Image source={{ uri: imageUrl }} style={styles.image} resizeMode="cover" />
+          ) : null}
         </View>
       </View>
-    </TouchableOpacity>
+    </Pressable>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: 'white',
-    borderRadius: 12,
-    marginBottom: 15,
-    borderWidth: 2,
-    borderColor: 'transparent',
-    overflow: 'hidden',
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 3,
-    elevation: 3,
+    backgroundColor: Colors.surface,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    borderColor: Colors.line,
+    marginBottom: 10,
   },
-  selectedContainer: {
+  pressed: {
+    backgroundColor: Colors.ground,
+  },
+  selected: {
     borderColor: Colors.primary,
+    borderWidth: 2,
+    backgroundColor: Colors.primarySoft,
   },
   content: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 15,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    minHeight: 56,
   },
-  optionKey: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    backgroundColor: '#f0f0f0',
+  key: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: Colors.lineStrong,
+    backgroundColor: Colors.surface,
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 15,
+    marginRight: 14,
   },
-  selectedOptionKey: {
+  keySquare: {
+    borderRadius: Radius.sm,
+  },
+  keySelected: {
     backgroundColor: Colors.primary,
+    borderColor: Colors.primary,
   },
-  optionKeyText: {
-    fontFamily: 'Poppins-Medium',
-    fontSize: 14,
-    color: Colors.darkGray,
+  keyText: {
+    fontFamily: Fonts.semibold,
+    fontSize: 15,
+    lineHeight: 20,
+    color: Colors.inkSoft,
   },
-  selectedOptionKeyText: {
-    color: 'white',
+  keyTextSelected: {
+    color: Colors.onDark,
   },
-  optionContent: {
+  body: {
     flex: 1,
   },
   label: {
+    fontFamily: Fonts.regular,
     fontSize: 16,
-    fontFamily: 'Poppins-Regular',
-    color: Colors.dark,
+    lineHeight: 24,
+    color: Colors.ink,
+  },
+  labelSelected: {
+    fontFamily: Fonts.medium,
+    color: Colors.primaryDark,
   },
   image: {
     width: '100%',
     height: 150,
-    borderRadius: 8,
-    marginTop: 10,
+    borderRadius: Radius.sm,
+    marginTop: 8,
   },
 });
 

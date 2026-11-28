@@ -1,9 +1,8 @@
 import React, { useEffect } from 'react';
-import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, Image, Pressable } from 'react-native';
 import { router } from 'expo-router';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useAuth } from '@/context/AuthContext';
-import Colors from '@/constants/Colors';
+import Colors, { Fonts, Radius } from '@/constants/Colors';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AntDesign } from '@expo/vector-icons';
 
@@ -30,48 +29,44 @@ export default function LoginScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <LinearGradient
-        colors={[Colors.primaryLight, Colors.primary]}
-        style={styles.gradientBackground}
-      >
-        <View style={styles.content}>
-          <View style={styles.logoContainer}>
-            <Image 
-              source={require('../assets/images/quiz-icon.png')}
-              style={styles.logo}
-            />
-          </View>
-          
-          <View style={styles.textContainer}>
-            <Text style={styles.title}>Wildlife Quiz</Text>
-            <Text style={styles.subtitle}>
-              Test your knowledge about wildlife, conservation, and national parks
-            </Text>
-          </View>
-
-          <View style={styles.buttonContainer}>
-            <TouchableOpacity 
-              style={styles.googleButton}
-              onPress={handleGoogleSignIn}
-              disabled={isLoading}
-            >
-              <AntDesign name="google" size={20} color="#DB4437" style={styles.googleIcon} />
-              <Text style={styles.googleButtonText}>
-                {isLoading ? 'Loading...' : 'Continue with Google'}
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.googleButton, styles.guestButton]}
-              onPress={handleGuestSignIn}
-              disabled={isLoading}
-            >
-              <Text style={[styles.googleButtonText, styles.guestButtonText]}>
-                Continue as Guest
-              </Text>
-            </TouchableOpacity>
-          </View>
+      <View style={styles.content}>
+        <View style={styles.logoContainer}>
+          <Image
+            source={require('../assets/images/quiz-icon.png')}
+            style={styles.logo}
+            accessibilityIgnoresInvertColors
+          />
         </View>
-      </LinearGradient>
+
+        <Text style={styles.eyebrow}>HWC Nepal</Text>
+        <Text style={styles.title} accessibilityRole="header">Wildlife Quiz</Text>
+        <Text style={styles.subtitle}>
+          Learn how to live safely alongside Nepal's wildlife, and test what you know about conservation and national parks.
+        </Text>
+      </View>
+
+      <View style={styles.buttonContainer}>
+        <Pressable
+          accessibilityRole="button"
+          style={({ pressed }) => [styles.button, styles.googleButton, pressed && styles.googlePressed]}
+          onPress={handleGoogleSignIn}
+          disabled={isLoading}
+        >
+          <AntDesign name="google" size={20} color={Colors.primaryDark} style={styles.buttonIcon} />
+          <Text style={styles.googleButtonText}>
+            {isLoading ? 'Loading…' : 'Continue with Google'}
+          </Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          style={({ pressed }) => [styles.button, styles.guestButton, pressed && styles.guestPressed]}
+          onPress={handleGuestSignIn}
+          disabled={isLoading}
+        >
+          <Text style={styles.guestButtonText}>Continue as guest</Text>
+        </Pressable>
+        <Text style={styles.footnote}>Guests can play, but scores are only saved when you sign in.</Text>
+      </View>
     </SafeAreaView>
   );
 }
@@ -79,92 +74,95 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-  },
-  gradientBackground: {
-    flex: 1,
+    backgroundColor: Colors.primaryDark,
+    paddingHorizontal: 24,
   },
   content: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 20,
   },
   logoContainer: {
-    width: 150,
-    height: 150,
-    borderRadius: 75,
-    backgroundColor: 'white',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 40,
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
-    shadowOpacity: 0.3,
-    shadowRadius: 6,
-    elevation: 8,
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    backgroundColor: Colors.surface,
     overflow: 'hidden',
+    marginBottom: 28,
   },
   logo: {
     width: '100%',
     height: '100%',
-    borderRadius: 75,
   },
-  textContainer: {
-    alignItems: 'center',
-    marginBottom: 60,
+  eyebrow: {
+    fontFamily: Fonts.semibold,
+    fontSize: 14,
+    lineHeight: 20,
+    letterSpacing: 1,
+    textTransform: 'uppercase',
+    color: Colors.primaryLine,
   },
   title: {
+    fontFamily: Fonts.bold,
     fontSize: 36,
-    fontFamily: 'Poppins-Bold',
-    color: 'white',
-    marginBottom: 10,
+    lineHeight: 44,
+    color: Colors.onDark,
     textAlign: 'center',
+    marginBottom: 10,
   },
   subtitle: {
+    fontFamily: Fonts.regular,
     fontSize: 16,
-    fontFamily: 'Poppins-Regular',
-    color: 'white',
-    opacity: 0.9,
-    textAlign: 'center',
     lineHeight: 24,
+    color: Colors.onDarkMuted,
+    textAlign: 'center',
+    maxWidth: 360,
   },
   buttonContainer: {
-    width: '100%',
-    marginBottom: 40,
+    paddingBottom: 24,
   },
-  googleButton: {
-    backgroundColor: 'white',
-    borderRadius: 30,
-    paddingVertical: 16,
-    paddingHorizontal: 20,
+  button: {
+    minHeight: 52,
+    borderRadius: Radius.md,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 5,
+    paddingHorizontal: 20,
     marginBottom: 12,
   },
-  guestButton: {
-    backgroundColor: '#444',
+  googleButton: {
+    backgroundColor: Colors.surface,
   },
-  googleIcon: {
+  googlePressed: {
+    backgroundColor: Colors.primaryTint,
+  },
+  buttonIcon: {
     marginRight: 12,
   },
   googleButtonText: {
-    color: '#444',
-    fontSize: 16,
-    fontFamily: 'Poppins-Medium',
+    fontFamily: Fonts.semibold,
+    fontSize: 17,
+    lineHeight: 24,
+    color: Colors.primaryDark,
+  },
+  guestButton: {
+    borderWidth: 1,
+    borderColor: Colors.primaryLine,
+  },
+  guestPressed: {
+    backgroundColor: Colors.primary,
   },
   guestButtonText: {
-    color: 'white',
+    fontFamily: Fonts.semibold,
+    fontSize: 17,
+    lineHeight: 24,
+    color: Colors.onDark,
+  },
+  footnote: {
+    fontFamily: Fonts.regular,
+    fontSize: 13,
+    lineHeight: 18,
+    color: Colors.onDarkMuted,
+    textAlign: 'center',
   },
 });

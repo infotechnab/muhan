@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Image, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, Pressable, Image, ScrollView } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { LinearGradient } from 'expo-linear-gradient';
+import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '@/context/AuthContext';
 import { useQuiz } from '@/context/QuizContext';
-import Colors from '@/constants/Colors';
+import Colors, { Fonts, Radius } from '@/constants/Colors';
+import Button from '@/components/Button';
 
 export default function PlayScreen() {
   const { user } = useAuth();
@@ -19,13 +20,15 @@ export default function PlayScreen() {
   }
 
   const handleStartGame = () => {
-    if (selectedCategory) {
-      startNewGame(selectedLanguage, selectedCategory);
-      router.push('/game');
-    } else {
-      alert('Please select a category to start the quiz.');
-    }
+    if (!selectedCategory) return;
+    startNewGame(selectedLanguage, selectedCategory);
+    router.push('/game');
   };
+
+  const languages = [
+    { id: '0' as const, name: 'English', image: require('../../assets/images/english-flag.jpg') },
+    { id: '1' as const, name: 'नेपाली', image: require('../../assets/images/nepal-flag.jpg') },
+  ];
 
   const categories = [
     { id: 'Tarai Arc Land', name: 'Tarai Arc Land', image: require('../../assets/images/tarai-arc-land.jpg') },
@@ -34,108 +37,68 @@ export default function PlayScreen() {
     { id: 'National', name: 'National', image: require('../../assets/images/national.png') },
   ];
 
+  const SelectedTick = () => (
+    <View style={styles.tick}>
+      <Ionicons name="checkmark" size={16} color={Colors.onDark} />
+    </View>
+  );
+
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['top']}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        <View style={styles.header}>
-          <Text style={styles.title}>Choose Quiz Options</Text>
+        <Text style={styles.title} accessibilityRole="header">Choose your quiz</Text>
+        <Text style={styles.subtitle}>10 questions. Some have more than one right answer.</Text>
+
+        <Text style={styles.sectionTitle}>Language</Text>
+        <View style={styles.row}>
+          {languages.map((lang) => {
+            const selected = selectedLanguage === lang.id;
+            return (
+              <Pressable
+                key={lang.id}
+                accessibilityRole="radio"
+                accessibilityState={{ selected }}
+                accessibilityLabel={lang.name}
+                onPress={() => setSelectedLanguage(lang.id)}
+                style={[styles.languageOption, selected && styles.selected]}
+              >
+                <Image source={lang.image} style={styles.flag} />
+                <Text style={[styles.optionText, selected && styles.selectedText]}>{lang.name}</Text>
+                {selected && <SelectedTick />}
+              </Pressable>
+            );
+          })}
         </View>
 
-        <View style={styles.content}>
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Select Language</Text>
-            <View style={styles.languageOptions}>
-              <TouchableOpacity
-                style={[
-                  styles.languageOption,
-                  selectedLanguage === '0' && styles.selectedOption,
-                ]}
-                onPress={() => setSelectedLanguage('0')}
+        <Text style={styles.sectionTitle}>Region</Text>
+        <View style={styles.grid}>
+          {categories.map((category) => {
+            const selected = selectedCategory === category.id;
+            return (
+              <Pressable
+                key={category.id}
+                accessibilityRole="radio"
+                accessibilityState={{ selected }}
+                accessibilityLabel={category.name}
+                onPress={() => setSelectedCategory(category.id)}
+                style={[styles.categoryOption, selected && styles.selected]}
               >
-                <Image
-                  source= {require('../../assets/images/english-flag.jpg')}
-                  style={styles.languageImage}
-                />
-                <Text style={styles.languageText}>English</Text>
-                {selectedLanguage === '0' && (
-                  <View style={styles.checkmark}>
-                    <Text style={styles.checkmarkText}>✓</Text>
-                  </View>
-                )}
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={[
-                  styles.languageOption,
-                  selectedLanguage === '1' && styles.selectedOption,
-                ]}
-                onPress={() => setSelectedLanguage('1')}
-              >
-                <Image
-                  source= {require('../../assets/images/nepal-flag.jpg')}
-                  style={styles.languageImage}
-                />
-                <Text style={styles.languageText}>नेपाली</Text>
-                {selectedLanguage === '1' && (
-                  <View style={styles.checkmark}>
-                    <Text style={styles.checkmarkText}>✓</Text>
-                  </View>
-                )}
-              </TouchableOpacity>
-            </View>
-          </View>
-
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Select Category</Text>
-            <View style={styles.categoryOptions}>
-              {categories.map((category) => (
-                <TouchableOpacity
-                  key={category.id}
-                  style={[
-                    styles.categoryOption,
-                    selectedCategory === category.id && styles.selectedOption,
-                  ]}
-                  onPress={() => setSelectedCategory(category.id)}
-                >
-                  <Image
-                    source={ category.image }
-                    style={styles.categoryImage}
-                  />
-                  <Text style={styles.categoryText}>{category.name}</Text>
-                  {selectedCategory === category.id && (
-                    <View style={styles.checkmark}>
-                      <Text style={styles.checkmarkText}>✓</Text>
-                    </View>
-                  )}
-                </TouchableOpacity>
-              ))}
-            </View>
-          </View>
-
-          <View style={styles.quizDetails}>
-            <View style={styles.detailItem}>
-              <Text style={styles.detailLabel}>Questions per Game:</Text>
-              <Text style={styles.detailValue}>10</Text>
-            </View>
-            <View style={styles.detailItem}>
-              <Text style={styles.detailLabel}>Question Types:</Text>
-              <Text style={styles.detailValue}>Single & Multiple Choice</Text>
-            </View>
-            <View style={styles.detailItem}>
-              <Text style={styles.detailLabel}>Categories:</Text>
-              <Text style={styles.detailValue}>{selectedCategory ? categories.find(c => c.id === selectedCategory)?.name : 'None'}</Text>
-            </View>
-          </View>
-
-          <TouchableOpacity style={styles.startButton} onPress={handleStartGame}>
-            <LinearGradient
-              colors={[Colors.primary, Colors.primaryDark]}
-              style={styles.gradientButton}
-            >
-              <Text style={styles.startButtonText}>Start Quiz</Text>
-            </LinearGradient>
-          </TouchableOpacity>
+                <Image source={category.image} style={styles.categoryImage} />
+                <Text style={[styles.categoryText, selected && styles.selectedText]} numberOfLines={2}>
+                  {category.name}
+                </Text>
+                {selected && <SelectedTick />}
+              </Pressable>
+            );
+          })}
         </View>
+
+        <Button
+          label={selectedCategory ? 'Start quiz' : 'Pick a region to start'}
+          onPress={handleStartGame}
+          disabled={!selectedCategory}
+          style={styles.startButton}
+        />
       </ScrollView>
     </SafeAreaView>
   );
@@ -144,158 +107,110 @@ export default function PlayScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: Colors.ground,
   },
   scrollContent: {
     flexGrow: 1,
-    paddingBottom: 30,
-  },
-  header: {
     paddingHorizontal: 20,
-    paddingVertical: 15,
+    paddingTop: 16,
+    paddingBottom: 32,
   },
   title: {
+    fontFamily: Fonts.bold,
     fontSize: 28,
-    fontFamily: 'Poppins-Bold',
-    color: Colors.dark,
+    lineHeight: 36,
+    color: Colors.ink,
   },
-  content: {
-    paddingHorizontal: 20,
-  },
-  section: {
-    marginBottom: 25,
+  subtitle: {
+    fontFamily: Fonts.regular,
+    fontSize: 15,
+    lineHeight: 22,
+    color: Colors.muted,
+    marginBottom: 24,
   },
   sectionTitle: {
+    fontFamily: Fonts.semibold,
     fontSize: 18,
-    fontFamily: 'Poppins-SemiBold',
-    color: Colors.dark,
-    marginBottom: 15,
+    lineHeight: 26,
+    color: Colors.ink,
+    marginBottom: 10,
   },
-  languageOptions: {
+  row: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    gap: 12,
+    marginBottom: 24,
   },
   languageOption: {
-    width: '48%',
-    height: 140,
-    backgroundColor: 'white',
-    borderRadius: 12,
-    overflow: 'hidden',
-    borderWidth: 2,
-    borderColor: 'transparent',
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.surface,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    borderColor: Colors.line,
+    padding: 12,
+    minHeight: 56,
   },
-  selectedOption: {
-    borderColor: Colors.primary,
+  flag: {
+    width: 32,
+    height: 22,
+    borderRadius: 4,
+    marginRight: 10,
   },
-  languageImage: {
-    width: '100%',
-    height: 90,
-  },
-  languageText: {
-    textAlign: 'center',
-    fontFamily: 'Poppins-Medium',
+  optionText: {
+    fontFamily: Fonts.medium,
     fontSize: 16,
-    paddingVertical: 12,
+    lineHeight: 22,
+    color: Colors.ink,
   },
-  checkmark: {
+  selected: {
+    borderColor: Colors.primary,
+    borderWidth: 2,
+    backgroundColor: Colors.primarySoft,
+  },
+  selectedText: {
+    color: Colors.primaryDark,
+    fontFamily: Fonts.semibold,
+  },
+  tick: {
     position: 'absolute',
-    top: 10,
-    right: 10,
+    top: 8,
+    right: 8,
     width: 24,
     height: 24,
     borderRadius: 12,
     backgroundColor: Colors.primary,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  checkmarkText: {
-    color: 'white',
-    fontSize: 16,
-    fontWeight: 'bold',
-  },
-  quizDetails: {
-    backgroundColor: 'white',
-    borderRadius: 12,
-    padding: 20,
-    marginBottom: 30,
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  detailItem: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 12,
-  },
-  detailLabel: {
-    fontFamily: 'Poppins-Medium',
-    fontSize: 15,
-    color: Colors.darkGray,
-  },
-  detailValue: {
-    fontFamily: 'Poppins-SemiBold',
-    fontSize: 15,
-    color: Colors.dark,
-  },
-  startButton: {
-    height: 60,
-    borderRadius: 30,
-    overflow: 'hidden',
-  },
-  gradientButton: {
     alignItems: 'center',
     justifyContent: 'center',
-    width: '100%',
-    height: '100%',
   },
-  startButtonText: {
-    color: 'white',
-    fontSize: 18,
-    fontFamily: 'Poppins-SemiBold',
-  },
-  categoryOptions: {
+  grid: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
+    rowGap: 12,
+    marginBottom: 28,
   },
   categoryOption: {
-    width: '23%',
-    height: 140,
-    backgroundColor: 'white',
-    borderRadius: 12,
+    width: '48%',
+    backgroundColor: Colors.surface,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    borderColor: Colors.line,
     overflow: 'hidden',
-    borderWidth: 2,
-    borderColor: 'transparent',
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
   },
   categoryImage: {
     width: '100%',
-    height: 90,
+    height: 96,
   },
   categoryText: {
-    textAlign: 'center',
-    fontFamily: 'Poppins-Medium',
-    fontSize: 14,
-    paddingVertical: 8,
+    fontFamily: Fonts.medium,
+    fontSize: 15,
+    lineHeight: 20,
+    color: Colors.ink,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
   },
-}
-);
+  startButton: {
+    marginTop: 4,
+  },
+});

@@ -1,20 +1,21 @@
 import React from 'react';
-import { 
-  View, 
-  Text, 
-  StyleSheet, 
-  TouchableOpacity, 
-  Image, 
+import {
+  View,
+  Text,
+  StyleSheet,
+  Pressable,
+  Image,
   ScrollView,
   ActivityIndicator
 } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useAuth } from '@/context/AuthContext';
 import { useQuiz } from '@/context/QuizContext';
-import Colors from '@/constants/Colors';
+import Colors, { Fonts, Radius } from '@/constants/Colors';
 import ProgressBar from '@/components/ProgressBar';
+import OptionButton from '@/components/OptionButton';
+import Button from '@/components/Button';
 import { Ionicons } from '@expo/vector-icons';
 import { APP_URl } from '@/constants/ApiConfig';
 
@@ -66,6 +67,19 @@ export default function GameScreen() {
     return selectedAnswers.includes(option);
   };
 
+  if (user && !loadingQuestion && !currentQuestion) {
+    return (
+      <SafeAreaView style={styles.loadingContainer}>
+        <Ionicons name="cloud-offline-outline" size={40} color={Colors.muted} />
+        <Text style={styles.emptyTitle}>No questions to show</Text>
+        <Text style={styles.loadingText}>
+          We couldn't load questions for this region. Check your connection and try again.
+        </Text>
+        <Button label="Back to quiz options" variant="secondary" onPress={() => router.replace('/play')} style={styles.emptyButton} />
+      </SafeAreaView>
+    );
+  }
+
   if (!user || !currentQuestion || loadingQuestion) {
     return (
       <SafeAreaView style={styles.loadingContainer}>
@@ -75,134 +89,91 @@ export default function GameScreen() {
     );
   }
 
+  // Uploaded quiz images are stored by file name on the dashboard.
+  const imageUrl = (path?: string | null) => {
+    if (!path) return null;
+    return path.startsWith('http') ? path : `${APP_URl}/public/image/quiz_uploads/${path.trim()}`;
+  };
+
   const options = [
     { key: 'A', value: currentQuestion.opt1, image: currentQuestion.opt1_img },
     { key: 'B', value: currentQuestion.opt2, image: currentQuestion.opt2_img },
     { key: 'C', value: currentQuestion.opt3, image: currentQuestion.opt3_img },
     { key: 'D', value: currentQuestion.opt4, image: currentQuestion.opt4_img },
-  ];
+  ].filter((option) => option.value || option.image);
+
+  const isMultiple = currentQuestion.qtn_type === 'multiple';
+  const questionImage = imageUrl(currentQuestion.qtn_img);
 
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
-          <Ionicons name="arrow-back" size={24} color={Colors.darkGray} />
-        </TouchableOpacity>
+        <Pressable
+          style={styles.backButton}
+          onPress={() => router.back()}
+          accessibilityRole="button"
+          accessibilityLabel="Leave quiz"
+          hitSlop={8}
+        >
+          <Ionicons name="close" size={24} color={Colors.inkSoft} />
+        </Pressable>
         <View style={styles.progressContainer}>
-          <ProgressBar 
-            progress={(currentQuestionIndex) / totalQuestions} 
+          <ProgressBar
+            progress={currentQuestionIndex / totalQuestions}
             total={totalQuestions}
             current={currentQuestionIndex + 1}
           />
         </View>
       </View>
 
-      <ScrollView 
+      <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.questionContainer}>
-          <Text style={styles.questionText}>{currentQuestion.qtn}</Text>
-          {currentQuestion.qtn_img && (
-            <>
-              {/* {console.log('Question image URL:', currentQuestion.qtn_img.startsWith('http') 
-                ? currentQuestion.qtn_img 
-                : `https://salyani.org/app/test/hwcnepal/public/image/quiz_uploads/${currentQuestion.qtn_img.trim()}`)} */}
-              <Image 
-                source={{ uri: currentQuestion.qtn_img.startsWith('http') 
-                  ? currentQuestion.qtn_img 
-                  : `${APP_URl}/public/image/quiz_uploads/${currentQuestion.qtn_img.trim()}` }}
-                style={styles.questionImage}
-                resizeMode="cover"
-              />
-            </>
-          )}
-          
-          <Text style={styles.instructionText}>
-            {currentQuestion.qtn_type === 'multiple' 
-              ? 'Select all that apply.' 
-              : 'Select one option.'}
-          </Text>
-        </View>
+        <Text style={styles.questionText} accessibilityRole="header">{currentQuestion.qtn}</Text>
+        {questionImage && (
+          <Image source={{ uri: questionImage }} style={styles.questionImage} resizeMode="cover" />
+        )}
+
+        <Text style={styles.instructionText}>
+          {isMultiple ? 'Select all that apply.' : 'Select one answer.'}
+        </Text>
 
         <View style={styles.optionsContainer}>
           {options.map((option) => (
-            <TouchableOpacity
+            <OptionButton
               key={option.key}
-              style={[
-                styles.optionButton,
-                isOptionSelected(option.key) && styles.selectedOption,
-              ]}
+              optionKey={option.key}
+              label={option.value}
+              imageUrl={imageUrl(option.image)}
+              multiple={isMultiple}
+              selected={isOptionSelected(option.key)}
               onPress={() => handleSelectOption(option.key)}
-            >
-              <View style={styles.optionContent}>
-                <View style={[
-                  styles.optionMarker,
-                  isOptionSelected(option.key) && styles.selectedMarker,
-                ]}>
-                  <Text style={[
-                    styles.optionMarkerText,
-                    isOptionSelected(option.key) && styles.selectedMarkerText,
-                  ]}>
-                    {option.key}
-                  </Text>
-                </View>
-                <View style={styles.optionTextContainer}>
-                  {option.value && (
-                    <Text style={styles.optionText}>{option.value}</Text>
-                  )}
-                  {option.image && (
-                    <Image 
-                      source={{ uri: option.image.startsWith('http') 
-                        ? option.image 
-                        : `${APP_URl}/public/image/quiz_uploads/${option.image.trim()}` }}
-                        
-                      style={styles.optionImage} 
-                      resizeMode="cover"
-                    />
-                  )}
-                </View>
-              </View>
-            </TouchableOpacity>
+            />
           ))}
         </View>
 
         {showDescription && currentQuestion.description && (
           <View style={styles.descriptionContainer}>
+            <View style={styles.descriptionHeader}>
+              <Ionicons name="leaf-outline" size={18} color={Colors.primary} />
+              <Text style={styles.descriptionTitle}>Did you know?</Text>
+            </View>
             <Text style={styles.descriptionText}>{currentQuestion.description}</Text>
           </View>
         )}
       </ScrollView>
 
       <View style={styles.footer}>
-        <View style={styles.navigationButtons}>
-          {canGoBack && (
-            <TouchableOpacity 
-              style={styles.prevButton}
-              onPress={goToPreviousQuestion}
-            >
-              <Text style={styles.prevButtonText}>Previous</Text>
-            </TouchableOpacity>
-          )}
-          
-          <TouchableOpacity 
-            style={[
-              styles.submitButton,
-              selectedAnswers.length === 0 && styles.disabledButton
-            ]}
-            onPress={submitAnswer}
-            disabled={selectedAnswers.length === 0}
-          >
-            <LinearGradient
-              colors={selectedAnswers.length === 0 
-                ? [Colors.lightGray, Colors.gray] 
-                : [Colors.primary, Colors.primaryDark]}
-              style={styles.gradientButton}
-            >
-              <Text style={styles.submitButtonText}>Next Question</Text>
-            </LinearGradient>
-          </TouchableOpacity>
-        </View>
+        {canGoBack && (
+          <Button label="Previous" variant="secondary" onPress={goToPreviousQuestion} style={styles.prevButton} />
+        )}
+        <Button
+          label={currentQuestionIndex + 1 >= totalQuestions ? 'Finish' : 'Next question'}
+          onPress={submitAnswer}
+          disabled={selectedAnswers.length === 0}
+          style={styles.nextButton}
+        />
       </View>
     </SafeAreaView>
   );
@@ -211,183 +182,120 @@ export default function GameScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: Colors.ground,
   },
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#f5f5f5',
+    backgroundColor: Colors.ground,
+    paddingHorizontal: 32,
+  },
+  emptyTitle: {
+    marginTop: 12,
+    fontFamily: Fonts.semibold,
+    fontSize: 18,
+    lineHeight: 26,
+    color: Colors.ink,
+  },
+  emptyButton: {
+    marginTop: 20,
+    alignSelf: 'stretch',
   },
   loadingText: {
-    marginTop: 20,
+    marginTop: 16,
+    textAlign: 'center',
+    fontFamily: Fonts.medium,
     fontSize: 16,
-    fontFamily: 'Poppins-Medium',
-    color: Colors.darkGray,
+    lineHeight: 22,
+    color: Colors.muted,
   },
   header: {
     paddingHorizontal: 20,
-    paddingVertical: 15,
+    paddingVertical: 12,
     flexDirection: 'row',
     alignItems: 'center',
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.line,
+    backgroundColor: Colors.surface,
   },
   backButton: {
-    marginRight: 15,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 12,
   },
   progressContainer: {
     flex: 1,
   },
   scrollContent: {
     paddingHorizontal: 20,
-    paddingBottom: 90,
-  },
-  questionContainer: {
-    marginBottom: 25,
+    paddingTop: 20,
+    paddingBottom: 24,
   },
   questionText: {
-    fontSize: 20,
-    fontFamily: 'Poppins-SemiBold',
-    color: Colors.dark,
+    fontFamily: Fonts.semibold,
+    fontSize: 21,
     lineHeight: 30,
-    marginBottom: 20,
+    color: Colors.ink,
+    marginBottom: 16,
   },
   questionImage: {
     width: '100%',
     height: 200,
-    borderRadius: 12,
-    marginBottom: 20,
+    borderRadius: Radius.md,
+    marginBottom: 16,
   },
   instructionText: {
+    fontFamily: Fonts.medium,
     fontSize: 14,
-    fontFamily: 'Poppins-Medium',
-    color: Colors.darkGray,
+    lineHeight: 20,
+    color: Colors.muted,
     marginBottom: 10,
   },
   optionsContainer: {
-    marginBottom: 20,
-  },
-  optionButton: {
-    backgroundColor: 'white',
-    borderRadius: 12,
     marginBottom: 12,
-    borderWidth: 2,
-    borderColor: 'transparent',
-    overflow: 'hidden',
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 3,
-    elevation: 3,
-  },
-  selectedOption: {
-    borderColor: Colors.primary,
-  },
-  optionContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 15,
-  },
-  optionMarker: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    backgroundColor: '#f0f0f0',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 15,
-  },
-  selectedMarker: {
-    backgroundColor: Colors.primary,
-  },
-  optionMarkerText: {
-    fontFamily: 'Poppins-Medium',
-    fontSize: 14,
-    color: Colors.darkGray,
-  },
-  selectedMarkerText: {
-    color: 'white',
-  },
-  optionTextContainer: {
-    flex: 1,
-  },
-  optionText: {
-    fontSize: 16,
-    fontFamily: 'Poppins-Regular',
-    color: Colors.dark,
-  },
-  optionImage: {
-    width: '100%',
-    height: 150,
-    borderRadius: 8,
-    marginTop: 10,
   },
   descriptionContainer: {
-    backgroundColor: 'white',
-    borderRadius: 12,
-    padding: 15,
-    marginBottom: 20,
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 3,
-    elevation: 3,
+    backgroundColor: Colors.primarySoft,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    borderColor: Colors.primaryLine,
+    padding: 16,
+  },
+  descriptionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 6,
+  },
+  descriptionTitle: {
+    fontFamily: Fonts.semibold,
+    fontSize: 15,
+    lineHeight: 20,
+    color: Colors.primaryDark,
   },
   descriptionText: {
-    fontSize: 14,
-    fontFamily: 'Poppins-Regular',
-    color: Colors.dark,
-    lineHeight: 22,
+    fontFamily: Fonts.regular,
+    fontSize: 15,
+    lineHeight: 23,
+    color: Colors.inkSoft,
   },
   footer: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: '#f5f5f5',
-    paddingVertical: 15,
+    flexDirection: 'row',
+    gap: 12,
+    backgroundColor: Colors.surface,
+    paddingVertical: 12,
     paddingHorizontal: 20,
     borderTopWidth: 1,
-    borderTopColor: '#e0e0e0',
-  },
-  navigationButtons: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    borderTopColor: Colors.line,
   },
   prevButton: {
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-  },
-  prevButtonText: {
-    color: Colors.primary,
-    fontSize: 16,
-    fontFamily: 'Poppins-Medium',
-  },
-  submitButton: {
     flex: 1,
-    height: 55,
-    borderRadius: 28,
-    overflow: 'hidden',
-    marginLeft: 15,
   },
-  disabledButton: {
-    opacity: 0.7,
-  },
-  gradientButton: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: '100%',
-    height: '100%',
-  },
-  submitButtonText: {
-    color: 'white',
-    fontSize: 16,
-    fontFamily: 'Poppins-SemiBold',
+  nextButton: {
+    flex: 2,
   },
 });

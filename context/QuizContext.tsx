@@ -46,6 +46,8 @@ interface QuizContextType {
   canGoBack: boolean;
 }
 
+const QUESTIONS_PER_GAME = 10;
+
 const QuizContext = createContext<QuizContextType | undefined>(undefined);
 
 interface QuizProviderProps {
@@ -63,7 +65,8 @@ export const QuizProvider: React.FC<QuizProviderProps> = ({ children }) => {
   const [category, setCategory] = useState<string>('');
   const [showDescription, setShowDescription] = useState(false);
   
-  const totalQuestions = 10;
+  // Games have up to 10 questions; fewer if the region has fewer.
+  const totalQuestions = questions.length || QUESTIONS_PER_GAME;
   const currentQuestion = questions.length > 0 ? questions[currentQuestionIndex] : null;
   const score = answeredQuestions.filter(q => q.isCorrect).length;
   const canGoBack = currentQuestionIndex > 0;
@@ -95,7 +98,7 @@ export const QuizProvider: React.FC<QuizProviderProps> = ({ children }) => {
 
       // Optionally shuffle and slice to totalQuestions
       const shuffled = [...data].sort(() => 0.5 - Math.random());
-      const selectedQuestions = shuffled.slice(0, totalQuestions);
+      const selectedQuestions = shuffled.slice(0, QUESTIONS_PER_GAME);
 
       setQuestions(selectedQuestions);
     } catch (error) {
@@ -123,7 +126,9 @@ export const QuizProvider: React.FC<QuizProviderProps> = ({ children }) => {
       isCorrect,
     };
     
-    setAnsweredQuestions([...answeredQuestions, answeredQuestion]);
+    // Replace, not append: after "Previous" the player re-answers a question
+    // that is already recorded, and it must only count once.
+    setAnsweredQuestions([...answeredQuestions.slice(0, currentQuestionIndex), answeredQuestion]);
     setSelectedAnswers([]);
     setShowDescription(false);
     
