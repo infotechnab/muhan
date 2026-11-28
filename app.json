@@ -60,6 +60,14 @@
           "cameraPermission": "Muhan lets you take photos for your wildlife and conflict reports.",
           "microphonePermission": false
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/notification-icon.png",
+          "color": "#1E5A38",
+          "defaultChannel": "alerts"
+        }
       ]
     ],
     "experiments": {
