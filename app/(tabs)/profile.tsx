@@ -10,6 +10,7 @@ import {authHeaders} from '@/lib/session';
 import { useTranslation } from 'react-i18next';
 import LanguageToggle from '@/components/LanguageToggle';
 import ReportingCard from '@/components/profile/ReportingCard';
+import AlertsCard from '@/components/profile/AlertsCard';
 
 export default function ProfileScreen() {
   const { t } = useTranslation();
@@ -167,6 +168,7 @@ export default function ProfileScreen() {
           </View>
 
           <ReportingCard />
+          <AlertsCard />
 
           <View style={styles.languageSection}>
             <Text style={styles.languageTitle}>{t('language.label')}</Text>

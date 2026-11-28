@@ -274,6 +274,33 @@ const en = {
     signOutAnyway: 'Sign out and delete',
     keepSignedIn: 'Stay signed in',
   },
+  alerts: {
+    channelName: 'Wildlife alerts',
+    channelDescription:
+      'Warnings when a dangerous animal is reported near you.',
+    title: 'Nearby wildlife alerts',
+    body: 'Get a warning when someone reports an elephant, rhino, tiger, leopard, bear, snow leopard or wolf within 5 km of you.',
+    privacy:
+      "Muhan sends the server where you are, rounded to about 1 km, and updates it when you open the app. If you don't open Muhan for 30 days, alerts stop until you open it again. Turn alerts off at any time and your location is deleted.",
+    on: 'Alerts are on.',
+    turnOn: 'Turn on alerts',
+    turnOff: 'Turn off alerts',
+    working: 'Please wait…',
+    webOnly: 'Nearby alerts come in the Muhan app for Android and iPhone.',
+    openSettings: 'Open settings',
+    errors: {
+      notifications_denied:
+        "Muhan isn't allowed to send notifications. Allow them in your phone's settings, then try again.",
+      location_denied:
+        "Muhan isn't allowed to use your location. Allow it in your phone's settings, then try again.",
+      no_location:
+        "Couldn't find where you are. Turn on location or go outside, then try again.",
+      no_token: "This phone can't get alerts right now. Try again later.",
+      network:
+        "Couldn't reach the server. Check your connection and try again.",
+      server: 'Something went wrong on the server. Try again later.',
+    },
+  },
   membership: {
     title: 'Membership',
     intro:
