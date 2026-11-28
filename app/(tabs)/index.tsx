@@ -109,14 +109,13 @@ export default function HomeScreen() {
     <SafeAreaView style={styles.container} edges={['top']}>
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
-          <View style={styles.brandRow}>
-            <Image
-              source={require('../../assets/images/quiz-icon.png')}
-              style={styles.brandMark}
-              accessibilityIgnoresInvertColors
-            />
-            <Text style={styles.brandName}>Muhan</Text>
-          </View>
+          <Image
+            source={require('../../brand/png/muhan-logo-horizontal-on-dark.png')}
+            style={styles.brandLogo}
+            accessibilityRole="image"
+            accessibilityLabel="Muhan"
+            accessibilityIgnoresInvertColors
+          />
           <Text style={styles.greeting} accessibilityRole="header">
             {t('home.greeting', { name: user.isGuest ? t('common.friend') : user.displayName || t('common.friend') })}
           </Text>
@@ -190,22 +189,11 @@ const styles = StyleSheet.create({
     paddingTop: 16,
     paddingBottom: 28,
   },
-  brandRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 20,
-  },
-  brandMark: {
-    width: 36,
-    height: 36,
-    borderRadius: Radius.sm,
-    marginRight: 10,
-  },
-  brandName: {
-    fontFamily: Fonts.semibold,
-    fontSize: 18,
-    lineHeight: 24,
-    color: Colors.onDark,
+  brandLogo: {
+    // The PNG is 759 × 360.
+    width: 118,
+    height: 56,
+    marginBottom: 16,
   },
   greeting: {
     fontFamily: Fonts.bold,

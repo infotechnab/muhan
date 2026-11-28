@@ -36,6 +36,7 @@ Expo SDK 53, React Native 0.79, React 19, expo-router (file-based routes in `app
 
 ```
 app/            screens (expo-router)
+brand/          Muhan logo kit: app icons, splash and logos (see brand/README.md)
 components/     shared UI: Button, ConflictOverview, HtmlContent, LanguageToggle, OptionButton, ProgressBar; learn/ for the Learn tab
 constants/      ApiConfig (reads .env), Colors (theme tokens)
 context/        AuthContext, QuizContext
