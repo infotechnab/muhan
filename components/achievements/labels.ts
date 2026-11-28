@@ -21,6 +21,8 @@ export const BADGE_ICONS: Record<BadgeKey, IconName> = {
   jungle_ready: 'school-outline',
   first_sighting: 'eye-outline',
   species_25: 'leaf-outline',
+  helpful_10: 'chatbubbles-outline',
+  identify_10: 'search-outline',
 };
 
 export function levelName(t: TFunction, level: Level): string {
@@ -72,6 +74,16 @@ export function badgeText(
       return {
         name: t('achievements.badges.species_25.name'),
         how: t('achievements.badges.species_25.how'),
+      };
+    case 'helpful_10':
+      return {
+        name: t('achievements.badges.helpful_10.name'),
+        how: t('achievements.badges.helpful_10.how'),
+      };
+    case 'identify_10':
+      return {
+        name: t('achievements.badges.identify_10.name'),
+        how: t('achievements.badges.identify_10.how'),
       };
   }
 }

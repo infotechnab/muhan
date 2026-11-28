@@ -262,7 +262,10 @@ const BAD_CHARACTERS = /[<>\u0000-\u0009\u000B-\u001F\u007F-\u009F‪-‮⁦-⁩
 export const cleanBio = (bio: string) =>
   bio.replace(/\r\n?/g, '\n').replace(/\t/g, ' ').trim();
 
-function textProblem(value: string, lines: boolean): ProfileProblem | null {
+export function textProblem(
+  value: string,
+  lines: boolean,
+): ProfileProblem | null {
   if (LINKS.test(value)) return 'links';
   if (PHONE_NUMBERS.test(value)) return 'phone_numbers';
   if (BAD_CHARACTERS.test(value) || (!lines && value.includes('\n')))

@@ -38,6 +38,8 @@ export class ReporterError extends Error {
     message?: string,
     /** For "invalid": the fields the server marked as wrong. */
     public fields: string[] = [],
+    /** The server's own code for the error, when it sends one. */
+    public serverCode: string | null = null,
   ) {
     super(message ?? code);
     this.name = 'ReporterError';
@@ -77,6 +79,12 @@ function toReporter(id: unknown, user: any): Reporter {
 }
 
 function errorFrom(status: number, body: any): ReporterError {
+  const error = codeFrom(status, body);
+  if (typeof body?.code === 'string') error.serverCode = body.code;
+  return error;
+}
+
+function codeFrom(status: number, body: any): ReporterError {
   const message = typeof body?.message === 'string' ? body.message : '';
   const text = message.toLowerCase();
   if (status === 429) return new ReporterError('too_many', message);
