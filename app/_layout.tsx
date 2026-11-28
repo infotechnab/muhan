@@ -49,6 +49,7 @@ export default function RootLayout() {
           <Stack.Screen name="login" />
           <Stack.Screen name="game" />
           <Stack.Screen name="results" />
+          <Stack.Screen name="article/[id]" />
           <Stack.Screen name="+not-found" />
         </Stack>
         <StatusBar style="auto" />

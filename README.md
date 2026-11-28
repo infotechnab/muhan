@@ -20,11 +20,11 @@ Today:
 - Public overview of human–wildlife conflicts by animal, on Home
 - Quizzes by region (National, Mountain, Hill, Tarai Arc Landscape), in English and Nepali, with explanations after each answer
 - Results, games played and average score
+- Safety guides and documents from the NTNC website, with search. The last ones opened can be read offline.
 
 Being moved in from the conflict app (see the merge plan):
 
 - Conflicts by type, with filters
-- Safety information and documents
 - Phone + OTP sign-in for reporting
 - Wildlife sighting reports with a map
 - Conflict reports (people, livestock, crops, property) with photos
@@ -36,16 +36,20 @@ Expo SDK 53, React Native 0.79, React 19, expo-router (file-based routes in `app
 
 ```
 app/            screens (expo-router)
-components/     shared UI: Button, ConflictOverview, LanguageToggle, OptionButton, ProgressBar
+components/     shared UI: Button, ConflictOverview, HtmlContent, LanguageToggle, OptionButton, ProgressBar; learn/ for the Learn tab
 constants/      ApiConfig (reads .env), Colors (theme tokens)
 context/        AuthContext, QuizContext
 i18n/           English (en.ts) and Nepali (ne.ts) text, language setup
-lib/            session storage, API helpers
+lib/            session storage, API helpers (dashboard, WordPress), links
 ```
 
 ### Text and translations
 
 All screen text lives in `i18n/en.ts` and `i18n/ne.ts`. Use `const { t } = useTranslation()` and `t('section.key')` in screens. TypeScript fails the build if a key is missing from `ne.ts` or a screen uses a key that doesn't exist. The Nepali text needs a review by a native speaker before release.
+
+### Articles from WordPress
+
+Safety guides and documents are WordPress posts. `components/HtmlContent.tsx` turns a post's HTML into native components and never runs it: scripts, forms and embeds are dropped, and links and images must be `http(s)` (phone and email links are allowed in text). Don't render post HTML any other way, such as in a WebView or with `dangerouslySetInnerHTML`.
 
 ## Run it locally
 
@@ -67,6 +71,9 @@ Restart `npm run dev` after changing `.env`.
 | `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` | Google OAuth web client (also used on the web build) |
 | `EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID` | Google OAuth Android client for `com.salyani.muhan` |
 | `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` | Google OAuth iOS client for `com.salyani.muhan` |
+| `EXPO_PUBLIC_WORDPRESS_API_URL` | WordPress REST API for safety guides and documents, e.g. `https://ntncbcc.org.np/wp-json/wp/v2` |
+| `EXPO_PUBLIC_WP_GUIDES_CATEGORY` | WordPress category ID of the safety guides (32) |
+| `EXPO_PUBLIC_WP_DOCUMENTS_CATEGORY` | WordPress category ID of the documents (33) |
 
 Every Google client ID must also be listed in the dashboard's `GOOGLE_QUIZ_CLIENT_IDS`, or the API rejects the sign-in.
 
