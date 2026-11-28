@@ -17,7 +17,12 @@
       "adaptiveIcon": {
         "foregroundImage": "./brand/app-icons/adaptive-icon.png",
         "backgroundColor": "#F5F7F4"
-      }
+      },
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.ACCESS_BACKGROUND_LOCATION",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
     },
     "web": {
       "bundler": "metro",
@@ -37,6 +42,23 @@
           "imageWidth": 200,
           "resizeMode": "contain",
           "backgroundColor": "#F5F7F4"
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Muhan uses your location to mark where you saw wildlife in your report.",
+          "isIosBackgroundLocationEnabled": false,
+          "isAndroidBackgroundLocationEnabled": false,
+          "isAndroidForegroundServiceEnabled": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Muhan lets you add photos of the wildlife you report.",
+          "cameraPermission": "Muhan lets you take a photo of the wildlife you report.",
+          "microphonePermission": false
         }
       ]
     ],

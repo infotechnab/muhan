@@ -17,6 +17,19 @@ const WORDPRESS_API_URL = (process.env.EXPO_PUBLIC_WORDPRESS_API_URL ?? 'https:/
 const WP_GUIDES_CATEGORY = Number(process.env.EXPO_PUBLIC_WP_GUIDES_CATEGORY) || 32;
 const WP_DOCUMENTS_CATEGORY = Number(process.env.EXPO_PUBLIC_WP_DOCUMENTS_CATEGORY) || 33;
 
+// Map tiles for picking a location. OpenStreetMap's tile servers are fine for
+// light use; switch to a paid provider (same {z}/{x}/{y} URL form) if traffic grows.
+const MAP_TILE_URL = process.env.EXPO_PUBLIC_MAP_TILE_URL || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+const MAP_ATTRIBUTION = process.env.EXPO_PUBLIC_MAP_ATTRIBUTION || '© OpenStreetMap contributors';
+const MAP_ATTRIBUTION_URL = process.env.EXPO_PUBLIC_MAP_ATTRIBUTION_URL || 'https://www.openstreetmap.org/copyright';
+
+// Muhan's web address. The phone apps' map sends it as the page address, since
+// tile servers ask apps to identify themselves.
+const WEB_URL = (process.env.EXPO_PUBLIC_WEB_URL ?? 'https://muhan.salyani.com').replace(/\/$/, '');
+
+// The WordPress post with park emergency phone numbers.
+const EMERGENCY_ARTICLE_ID = Number(process.env.EXPO_PUBLIC_EMERGENCY_ARTICLE_ID) || 796;
+
 export {
   BASE_API_URL,
   APP_URl,
@@ -26,4 +39,9 @@ export {
   WORDPRESS_API_URL,
   WP_GUIDES_CATEGORY,
   WP_DOCUMENTS_CATEGORY,
+  MAP_TILE_URL,
+  MAP_ATTRIBUTION,
+  MAP_ATTRIBUTION_URL,
+  WEB_URL,
+  EMERGENCY_ARTICLE_ID,
 };
