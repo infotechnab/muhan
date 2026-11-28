@@ -595,6 +595,19 @@ const en = {
     call: 'Call {{phone}}',
     whatsapp: 'WhatsApp',
     back: 'Back to the list',
+    report: {
+      button: 'Report this profile',
+      title: 'Why are you reporting this profile?',
+      reasons: {
+        fake: 'Fake, or not the guide they say',
+        rude: 'Rude or hateful',
+        unsafe: 'Asks for money, or unsafe',
+        spam: 'Advertising or spam',
+        other: 'Something else',
+      },
+      sent: 'Thanks. Park staff will look at this profile.',
+      already: 'You reported this profile. Park staff will look at it.',
+    },
   },
   place: {
     locating: 'Finding your location…',

@@ -24,6 +24,7 @@ import {
   KIND_ICONS,
   kindName,
   problemText,
+  reasonName,
   waitText,
 } from '@/components/community/labels';
 import ScreenHeader from '@/components/report/ScreenHeader';
@@ -37,6 +38,7 @@ import {
   getPost,
   MAX_ANSWER,
   Post,
+  REPORT_REASONS,
   reportItem,
   ReportReason,
   sendAnswer,
@@ -302,6 +304,9 @@ export default function PostScreen() {
       </View>
       {reporting === itemId ? (
         <ReportPanel
+          title={t('community.report.title')}
+          reasons={REPORT_REASONS}
+          reasonLabel={(reason) => reasonName(t, reason)}
           sending={busy === itemId}
           error={reportError}
           onCancel={() => setReporting(null)}

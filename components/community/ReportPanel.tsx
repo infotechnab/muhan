@@ -6,32 +6,40 @@ import Colors, { Fonts, Radius } from '@/constants/Colors';
 import Button from '@/components/Button';
 import ChoiceChips from '@/components/ChoiceChips';
 import FormField from '@/components/FormField';
-import { reasonName } from '@/components/community/labels';
-import { MAX_NOTE, REPORT_REASONS, ReportReason } from '@/lib/community';
+import { MAX_NOTE } from '@/lib/community';
 
-/** Asks why a post or answer is reported, then sends it to park staff. */
-export default function ReportPanel({
+/**
+ * Asks why a post, an answer or a profile is reported, then sends it to
+ * park staff.
+ */
+export default function ReportPanel<R extends string>({
+  title,
+  reasons,
+  reasonLabel,
   onSend,
   onCancel,
   sending,
   error,
 }: {
-  onSend: (reason: ReportReason, note: string) => void;
+  title: string;
+  reasons: readonly R[];
+  reasonLabel: (reason: R) => string;
+  onSend: (reason: R, note: string) => void;
   onCancel: () => void;
   sending: boolean;
   error: string | null;
 }) {
   const { t } = useTranslation();
-  const [reason, setReason] = useState<ReportReason | null>(null);
+  const [reason, setReason] = useState<R | null>(null);
   const [note, setNote] = useState('');
 
   return (
     <View style={styles.panel}>
-      <ChoiceChips<ReportReason>
-        label={t('community.report.title')}
-        options={REPORT_REASONS.map((value) => ({
+      <ChoiceChips<R>
+        label={title}
+        options={reasons.map((value) => ({
           value,
-          label: reasonName(t, value),
+          label: reasonLabel(value),
         }))}
         value={reason}
         onChange={setReason}
