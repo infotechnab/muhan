@@ -21,6 +21,8 @@ interface ReporterContextType {
   signOut: () => Promise<void>;
   /** Reloads the membership status from the server. */
   refresh: () => Promise<void>;
+  /** Signs out on this device after the server rejected the token. */
+  expire: () => Promise<void>;
   /** Headers for API calls made as the reporter. */
   headers: () => Record<string, string>;
 }
@@ -95,9 +97,10 @@ export function ReporterProvider({ children }: { children: ReactNode }) {
       signIn,
       signOut,
       refresh,
+      expire: signOutLocally,
       headers: reporterSession.headers,
     }),
-    [reporter, isLoading, signIn, signOut, refresh],
+    [reporter, isLoading, signIn, signOut, refresh, signOutLocally],
   );
 
   return (

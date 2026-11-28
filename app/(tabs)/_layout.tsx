@@ -26,7 +26,16 @@ export default function TabLayout() {
         },
         // Own Text so Mukta's tall descenders ("y", "g") are not clipped.
         tabBarLabel: ({ color, children }) => (
-          <Text style={{ fontFamily: Fonts.medium, fontSize: 12, lineHeight: 18, color }}>{children}</Text>
+          <Text
+            style={{
+              fontFamily: Fonts.medium,
+              fontSize: 12,
+              lineHeight: 18,
+              color,
+            }}
+          >
+            {children}
+          </Text>
         ),
         sceneStyle: { backgroundColor: Colors.ground },
       }}
@@ -36,7 +45,11 @@ export default function TabLayout() {
         options={{
           title: t('tabs.home'),
           tabBarIcon: ({ color, size, focused }) => (
-            <Ionicons name={focused ? 'home' : 'home-outline'} size={size} color={color} />
+            <Ionicons
+              name={focused ? 'home' : 'home-outline'}
+              size={size}
+              color={color}
+            />
           ),
         }}
       />
@@ -45,7 +58,24 @@ export default function TabLayout() {
         options={{
           title: t('tabs.learn'),
           tabBarIcon: ({ color, size, focused }) => (
-            <Ionicons name={focused ? 'book' : 'book-outline'} size={size} color={color} />
+            <Ionicons
+              name={focused ? 'book' : 'book-outline'}
+              size={size}
+              color={color}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="report"
+        options={{
+          title: t('tabs.report'),
+          tabBarIcon: ({ color, size, focused }) => (
+            <Ionicons
+              name={focused ? 'megaphone' : 'megaphone-outline'}
+              size={size}
+              color={color}
+            />
           ),
         }}
       />
@@ -54,7 +84,11 @@ export default function TabLayout() {
         options={{
           title: t('tabs.profile'),
           tabBarIcon: ({ color, size, focused }) => (
-            <Ionicons name={focused ? 'person' : 'person-outline'} size={size} color={color} />
+            <Ionicons
+              name={focused ? 'person' : 'person-outline'}
+              size={size}
+              color={color}
+            />
           ),
         }}
       />

@@ -22,11 +22,11 @@ Today:
 - Results, games played and average score
 - Safety guides and documents from the NTNC website, with search. The last ones opened can be read offline.
 - Phone + OTP sign-in for reporting, from Profile: sign in, create an account, membership status
+- Report tab: emergency numbers, and wildlife sighting reports with a map, the phone's location and up to 3 photos
 
 Being moved in from the conflict app (see the merge plan):
 
 - Conflicts by type, with filters
-- Wildlife sighting reports with a map
 - Conflict reports (people, livestock, crops, property) with photos
 - My reports, membership, notifications
 
@@ -37,7 +37,7 @@ Expo SDK 53, React Native 0.79, React 19, expo-router (file-based routes in `app
 ```
 app/            screens (expo-router)
 brand/          Muhan logo kit: app icons, splash and logos (see brand/README.md)
-components/     shared UI: Button, ConflictOverview, FormField, HtmlContent, LanguageToggle, OptionButton, ProgressBar; learn/, phone/ and profile/ for those screens
+components/     shared UI: Button, ChoiceChips, ConflictOverview, FormField, HtmlContent, LanguageToggle, OptionButton, ProgressBar; map/ (location picker); learn/, phone/ and profile/ for those screens
 constants/      ApiConfig (reads .env), Colors (theme tokens)
 context/        AuthContext (quiz sign-in), QuizContext, ReporterContext (phone sign-in for reporting)
 i18n/           English (en.ts) and Nepali (ne.ts) text, language setup
@@ -54,6 +54,14 @@ All screen text lives in `i18n/en.ts` and `i18n/ne.ts`. Use `const { t } = useTr
 - **Reporting:** mobile number + SMS code (`ReporterContext`, screens in `app/phone/`), against the dashboard's `/api/v1/login`, `register` and `validate`. Park staff need a number to follow up on a report.
 
 Each has its own token in `lib/session.ts`. On Android and iOS tokens are kept in the Keychain / Keystore (expo-secure-store). On the web they stay in memory only, because browser storage can be read by any script on the page, so reloading the page signs out.
+
+### The location map
+
+`components/map/` is a small [Leaflet](https://leafletjs.com) page with OpenStreetMap tiles. Android and iOS show it in a WebView, the web in a sandboxed iframe, so one map works everywhere without a Google Maps key. Leaflet loads from unpkg with a pinned version and Subresource Integrity hash. The page and the app only exchange checked JSON messages (`ready`, `move`, `set`).
+
+OpenStreetMap's tiles are free for light use. If Muhan gets heavy traffic, set `EXPO_PUBLIC_MAP_TILE_URL` and `EXPO_PUBLIC_MAP_ATTRIBUTION` to a tile provider's.
+
+Photos are resized to at most 1600 px and saved again as JPEG before upload, which also removes their EXIF data (the phone's GPS position and model).
 
 ### Articles from WordPress
 
