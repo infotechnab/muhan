@@ -5,8 +5,11 @@ import { useAuth } from '@/context/AuthContext';
 import Colors, { Fonts, Radius } from '@/constants/Colors';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AntDesign } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
+import LanguageToggle from '@/components/LanguageToggle';
 
 export default function LoginScreen() {
+  const { t } = useTranslation();
   const { user, signInWithGoogle, isLoading, signInAsGuest } = useAuth();
 
   useEffect(() => {
@@ -29,6 +32,9 @@ export default function LoginScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
+      <View style={styles.topBar}>
+        <LanguageToggle tone="dark" />
+      </View>
       <View style={styles.content}>
         <View style={styles.logoContainer}>
           <Image
@@ -39,10 +45,8 @@ export default function LoginScreen() {
         </View>
 
         <Text style={styles.eyebrow}>Muhan</Text>
-        <Text style={styles.title} accessibilityRole="header">Live safely with wildlife</Text>
-        <Text style={styles.subtitle}>
-          Learn how to live safely alongside Nepal's wildlife, and test what you know about conservation and national parks.
-        </Text>
+        <Text style={styles.title} accessibilityRole="header">{t('login.title')}</Text>
+        <Text style={styles.subtitle}>{t('login.subtitle')}</Text>
       </View>
 
       <View style={styles.buttonContainer}>
@@ -54,7 +58,7 @@ export default function LoginScreen() {
         >
           <AntDesign name="google" size={20} color={Colors.primaryDark} style={styles.buttonIcon} />
           <Text style={styles.googleButtonText}>
-            {isLoading ? 'Loading…' : 'Continue with Google'}
+            {isLoading ? t('common.loading') : t('login.google')}
           </Text>
         </Pressable>
         <Pressable
@@ -63,9 +67,9 @@ export default function LoginScreen() {
           onPress={handleGuestSignIn}
           disabled={isLoading}
         >
-          <Text style={styles.guestButtonText}>Continue as guest</Text>
+          <Text style={styles.guestButtonText}>{t('login.guest')}</Text>
         </Pressable>
-        <Text style={styles.footnote}>Guests can play, but scores are only saved when you sign in.</Text>
+        <Text style={styles.footnote}>{t('login.footnote')}</Text>
       </View>
     </SafeAreaView>
   );
@@ -76,6 +80,11 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.primaryDark,
     paddingHorizontal: 24,
+  },
+  topBar: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    paddingTop: 12,
   },
   content: {
     flex: 1,

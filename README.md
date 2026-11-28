@@ -16,12 +16,14 @@ Built by Salyani Technologies. The data and API come from the [HWC Nepal dashboa
 Today:
 
 - Google or guest sign-in
+- The whole app in English or Nepali (follows the phone's language; switch on the sign-in screen or in Profile)
+- Public overview of human–wildlife conflicts by animal, on Home
 - Quizzes by region (National, Mountain, Hill, Tarai Arc Landscape), in English and Nepali, with explanations after each answer
 - Results, games played and average score
 
 Being moved in from the conflict app (see the merge plan):
 
-- Public overview of conflicts by species and type
+- Conflicts by type, with filters
 - Safety information and documents
 - Phone + OTP sign-in for reporting
 - Wildlife sighting reports with a map
@@ -30,15 +32,20 @@ Being moved in from the conflict app (see the merge plan):
 
 ## Stack
 
-Expo SDK 53, React Native 0.79, React 19, expo-router (file-based routes in `app/`), TypeScript, React context for state. Fonts: Mukta (English and Nepali).
+Expo SDK 53, React Native 0.79, React 19, expo-router (file-based routes in `app/`), TypeScript, React context for state, i18next for English and Nepali text. Fonts: Mukta (English and Nepali).
 
 ```
 app/            screens (expo-router)
-components/     shared UI: Button, OptionButton, ProgressBar
+components/     shared UI: Button, ConflictOverview, LanguageToggle, OptionButton, ProgressBar
 constants/      ApiConfig (reads .env), Colors (theme tokens)
 context/        AuthContext, QuizContext
-lib/            session storage
+i18n/           English (en.ts) and Nepali (ne.ts) text, language setup
+lib/            session storage, API helpers
 ```
+
+### Text and translations
+
+All screen text lives in `i18n/en.ts` and `i18n/ne.ts`. Use `const { t } = useTranslation()` and `t('section.key')` in screens. TypeScript fails the build if a key is missing from `ne.ts` or a screen uses a key that doesn't exist. The Nepali text needs a review by a native speaker before release.
 
 ## Run it locally
 

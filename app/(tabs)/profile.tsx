@@ -7,8 +7,11 @@ import { Ionicons } from '@expo/vector-icons';
 import Colors, { Fonts, Radius } from '@/constants/Colors';
 import {BASE_API_URL, APP_URl} from '@/constants/ApiConfig';
 import {authHeaders} from '@/lib/session';
+import { useTranslation } from 'react-i18next';
+import LanguageToggle from '@/components/LanguageToggle';
 
 export default function ProfileScreen() {
+  const { t } = useTranslation();
   const { user, signOut, isLoading } = useAuth();
   const [totalGamesPlayed, setTotalGamesPlayed] = useState<number | null>(null);
   const [totalCorrectAnswers, setTotalCorrectAnswers] = useState<number | null>(null);
@@ -118,15 +121,17 @@ export default function ProfileScreen() {
     return null;
   }
 
+  const name = user.isGuest ? t('common.guest') : user.displayName || t('common.guest');
+
   const stats = [
-    { label: 'Games played', value: totalGamesPlayed ?? 0 },
-    { label: 'Correct answers', value: totalCorrectAnswers ?? 0 },
-    { label: 'Average score', value: `${averageScore ?? 0}%` },
+    { key: 'games', label: t('profile.gamesPlayed'), value: totalGamesPlayed ?? 0 },
+    { key: 'correct', label: t('profile.correctAnswers'), value: totalCorrectAnswers ?? 0 },
+    { key: 'average', label: t('profile.averageScore'), value: `${averageScore ?? 0}%` },
   ];
 
   const menu = [
-    { icon: 'help-circle-outline' as const, label: 'Help and feedback', onPress: openHelp },
-    { icon: 'information-circle-outline' as const, label: 'About Muhan', onPress: openAbout },
+    { key: 'help', icon: 'help-circle-outline' as const, label: t('profile.help'), onPress: openHelp },
+    { key: 'about', icon: 'information-circle-outline' as const, label: t('profile.about'), onPress: openAbout },
   ];
 
   return (
@@ -138,13 +143,13 @@ export default function ProfileScreen() {
           ) : (
             <View style={[styles.profileImage, styles.profilePlaceholder]}>
               <Text style={styles.profileInitial}>
-                {user.displayName ? user.displayName.charAt(0).toUpperCase() : 'G'}
+                {name.charAt(0).toUpperCase()}
               </Text>
             </View>
           )}
-          <Text style={styles.userName} accessibilityRole="header">{user.displayName || 'Guest'}</Text>
+          <Text style={styles.userName} accessibilityRole="header">{name}</Text>
           {user.isGuest ? (
-            <Text style={styles.userEmail}>Playing as a guest</Text>
+            <Text style={styles.userEmail}>{t('profile.guestSubtitle')}</Text>
           ) : user.email ? (
             <Text style={styles.userEmail}>{user.email}</Text>
           ) : null}
@@ -153,17 +158,22 @@ export default function ProfileScreen() {
         <View style={styles.body}>
           <View style={styles.statsContainer}>
             {stats.map((stat) => (
-              <View key={stat.label} style={styles.statCard}>
+              <View key={stat.key} style={styles.statCard}>
                 <Text style={styles.statValue}>{stat.value}</Text>
                 <Text style={styles.statLabel}>{stat.label}</Text>
               </View>
             ))}
           </View>
 
+          <View style={styles.languageSection}>
+            <Text style={styles.languageTitle}>{t('language.label')}</Text>
+            <LanguageToggle />
+          </View>
+
           <View style={styles.menuSection}>
             {menu.map((item, index) => (
               <Pressable
-                key={item.label}
+                key={item.key}
                 accessibilityRole="link"
                 onPress={item.onPress}
                 style={({ pressed }) => [
@@ -185,7 +195,7 @@ export default function ProfileScreen() {
             onPress={handleSignOut}
           >
             <Ionicons name="log-out-outline" size={20} color={Colors.error} />
-            <Text style={styles.signOutText}>{user.isGuest ? 'Leave guest mode' : 'Sign out'}</Text>
+            <Text style={styles.signOutText}>{user.isGuest ? t('profile.leaveGuest') : t('profile.signOut')}</Text>
           </Pressable>
         </View>
       </ScrollView>
@@ -272,6 +282,21 @@ const styles = StyleSheet.create({
     lineHeight: 16,
     color: Colors.muted,
     textAlign: 'center',
+  },
+  languageSection: {
+    backgroundColor: Colors.surface,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    borderColor: Colors.line,
+    padding: 16,
+    marginBottom: 20,
+  },
+  languageTitle: {
+    fontFamily: Fonts.semibold,
+    fontSize: 16,
+    lineHeight: 24,
+    color: Colors.ink,
+    marginBottom: 10,
   },
   menuSection: {
     backgroundColor: Colors.surface,

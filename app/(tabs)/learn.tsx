@@ -7,11 +7,17 @@ import { useAuth } from '@/context/AuthContext';
 import { useQuiz } from '@/context/QuizContext';
 import Colors, { Fonts, Radius } from '@/constants/Colors';
 import Button from '@/components/Button';
+import { useTranslation } from 'react-i18next';
+import { currentLanguage, LANGUAGE_NAMES } from '@/i18n';
 
-export default function PlayScreen() {
+export default function LearnScreen() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { startNewGame } = useQuiz();
-  const [selectedLanguage, setSelectedLanguage] = useState<'0' | '1'>('0'); // 0: English, 1: Nepali
+  // Quiz API language: 0 English, 1 Nepali. Starts as the app language.
+  const [selectedLanguage, setSelectedLanguage] = useState<'0' | '1'>(() =>
+    currentLanguage() === 'ne' ? '1' : '0',
+  );
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
 
   if (!user) {
@@ -26,15 +32,16 @@ export default function PlayScreen() {
   };
 
   const languages = [
-    { id: '0' as const, name: 'English', image: require('../../assets/images/english-flag.jpg') },
-    { id: '1' as const, name: 'नेपाली', image: require('../../assets/images/nepal-flag.jpg') },
+    { id: '0' as const, name: LANGUAGE_NAMES.en, image: require('../../assets/images/english-flag.jpg') },
+    { id: '1' as const, name: LANGUAGE_NAMES.ne, image: require('../../assets/images/nepal-flag.jpg') },
   ];
 
   const categories = [
-    { id: 'Tarai Arc Land', name: 'Tarai Arc Land', image: require('../../assets/images/tarai-arc-land.jpg') },
-    { id: 'Hill Region', name: 'Hill Region', image: require('../../assets/images/hill-region.jpg') },
-    { id: 'Mountain Region', name: 'Mountain Region', image: require('../../assets/images/mountain-region.jpg') },
-    { id: 'National', name: 'National', image: require('../../assets/images/national.png') },
+    // `id` is the category name the API expects; don't translate it.
+    { id: 'Tarai Arc Land', name: t('learn.regions.tarai'), image: require('../../assets/images/tarai-arc-land.jpg') },
+    { id: 'Hill Region', name: t('learn.regions.hill'), image: require('../../assets/images/hill-region.jpg') },
+    { id: 'Mountain Region', name: t('learn.regions.mountain'), image: require('../../assets/images/mountain-region.jpg') },
+    { id: 'National', name: t('learn.regions.national'), image: require('../../assets/images/national.png') },
   ];
 
   const SelectedTick = () => (
@@ -46,10 +53,10 @@ export default function PlayScreen() {
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        <Text style={styles.title} accessibilityRole="header">Choose your quiz</Text>
-        <Text style={styles.subtitle}>10 questions. Some have more than one right answer.</Text>
+        <Text style={styles.title} accessibilityRole="header">{t('learn.title')}</Text>
+        <Text style={styles.subtitle}>{t('learn.subtitle')}</Text>
 
-        <Text style={styles.sectionTitle}>Language</Text>
+        <Text style={styles.sectionTitle}>{t('learn.quizLanguage')}</Text>
         <View style={styles.row}>
           {languages.map((lang) => {
             const selected = selectedLanguage === lang.id;
@@ -70,7 +77,7 @@ export default function PlayScreen() {
           })}
         </View>
 
-        <Text style={styles.sectionTitle}>Region</Text>
+        <Text style={styles.sectionTitle}>{t('learn.region')}</Text>
         <View style={styles.grid}>
           {categories.map((category) => {
             const selected = selectedCategory === category.id;
@@ -94,7 +101,7 @@ export default function PlayScreen() {
         </View>
 
         <Button
-          label={selectedCategory ? 'Start quiz' : 'Pick a region to start'}
+          label={selectedCategory ? t('learn.start') : t('learn.pickRegion')}
           onPress={handleStartGame}
           disabled={!selectedCategory}
           style={styles.startButton}
