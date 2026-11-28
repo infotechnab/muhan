@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { ComponentRef, useRef, useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -27,8 +27,8 @@ export default function PhoneRegisterScreen() {
   const [error, setError] = useState<string | null>(null);
   const [exists, setExists] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
-  const lastNameRef = useRef<TextInput>(null);
-  const phoneRef = useRef<TextInput>(null);
+  const lastNameRef = useRef<ComponentRef<typeof TextInput>>(null);
+  const phoneRef = useRef<ComponentRef<typeof TextInput>>(null);
 
   const submit = async () => {
     if (sending) return;

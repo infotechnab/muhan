@@ -184,7 +184,7 @@ export default function SelectField<T extends string | number>({
                     {t('form.clear')}
                   </Text>
                 </Pressable>
-              ) : null
+              ) : undefined
             }
             ListEmptyComponent={
               <Text style={styles.empty}>{t('form.noMatches')}</Text>
