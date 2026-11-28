@@ -1,0 +1,88 @@
+#!/bin/sh
+# Runs when the container starts, before nginx (the nginx image sources
+# /docker-entrypoint.d/*.envsh files in order).
+#
+# 1. Writes /env.js for the web app from the container's EXPO_PUBLIC_*
+#    variables, so one image works on any server (constants/runtimeEnv.ts).
+#    These values are public: anyone can read them in the browser.
+# 2. Builds the Content-Security-Policy header, which has to name the
+#    dashboard and WordPress servers the app talks to.
+
+# This file is sourced by the image's entrypoint, so it doesn't change shell
+# options, and it stops the container only for a bad PORT.
+
+PORT="${PORT:-8080}"
+case "$PORT" in
+  '' | *[!0-9]*)
+    echo "muhan: PORT must be a number, got '$PORT'" >&2
+    exit 1
+    ;;
+esac
+export PORT
+
+# Only these settings are passed to the browser.
+MUHAN_PUBLIC_SETTINGS="
+EXPO_PUBLIC_APP_URL
+EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID
+EXPO_PUBLIC_WORDPRESS_API_URL
+EXPO_PUBLIC_WP_GUIDES_CATEGORY
+EXPO_PUBLIC_WP_DOCUMENTS_CATEGORY
+EXPO_PUBLIC_EMERGENCY_ARTICLE_ID
+EXPO_PUBLIC_WEB_URL
+EXPO_PUBLIC_MAP_TILE_URL
+EXPO_PUBLIC_MAP_ATTRIBUTION
+EXPO_PUBLIC_MAP_ATTRIBUTION_URL
+EXPO_PUBLIC_NEARBY_ALERTS
+"
+
+# A JSON string, escaped for use in a script.
+muhan_json_string() {
+  printf '%s' "$1" | awk '
+    BEGIN { ORS = "" }
+    {
+      gsub(/\\/, "\\\\"); gsub(/"/, "\\\""); gsub(/\t/, "\\t"); gsub(/\r/, "\\r")
+      gsub(/</, "\\u003c"); gsub(/>/, "\\u003e")
+      if (NR > 1) print "\\n"
+      print
+    }'
+}
+
+# nginx's settings are written here next (20-envsubst-on-templates.sh).
+mkdir -p /tmp/muhan "${NGINX_ENVSUBST_OUTPUT_DIR:-/tmp/nginx/conf.d}"
+{
+  printf 'window.__MUHAN_ENV__ = {'
+  muhan_sep=''
+  for muhan_name in $MUHAN_PUBLIC_SETTINGS; do
+    muhan_value="$(printenv "$muhan_name" || true)"
+    [ -n "$muhan_value" ] || continue
+    printf '%s\n  "%s": "%s"' "$muhan_sep" "$muhan_name" "$(muhan_json_string "$muhan_value")"
+    muhan_sep=','
+  done
+  printf '\n};\n'
+} > /tmp/muhan/env.js.new
+mv /tmp/muhan/env.js.new /tmp/muhan/env.js
+
+# The scheme and host of a URL, or nothing if it isn't http(s).
+muhan_origin() {
+  printf '%s' "$1" | sed -n 's#^\(https\{0,1\}://[A-Za-z0-9.:-]*\).*$#\1#p'
+}
+
+# The dashboard and WordPress servers (for their data and images).
+muhan_servers=''
+for muhan_url in \
+  "${EXPO_PUBLIC_APP_URL:-https://ntncbcc.org.np}" \
+  "${EXPO_PUBLIC_WORDPRESS_API_URL:-https://ntncbcc.org.np}"; do
+  muhan_found="$(muhan_origin "$muhan_url")"
+  [ -n "$muhan_found" ] && muhan_servers="$muhan_servers $muhan_found"
+done
+# Plus Google sign-in.
+muhan_connect="'self' blob: data:$muhan_servers https://oauth2.googleapis.com https://www.googleapis.com https://openidconnect.googleapis.com"
+
+# 'unsafe-inline' scripts and unpkg.com are for the location map: it is a
+# small inline page in a sandboxed iframe, which takes this policy too, and
+# loads Leaflet from unpkg.com (pinned, with an integrity hash).
+MUHAN_CSP="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: blob: https:$muhan_servers; font-src 'self' data:; connect-src $muhan_connect; frame-src 'self' https://accounts.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+export MUHAN_CSP
+
+unset muhan_sep muhan_name muhan_value muhan_url muhan_found muhan_servers muhan_connect
+unset -f muhan_json_string muhan_origin
