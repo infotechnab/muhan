@@ -4,6 +4,7 @@ import Constants from 'expo-constants';
 import * as Location from 'expo-location';
 import * as Notifications from 'expo-notifications';
 
+import { setting } from '@/constants/runtimeEnv';
 import { request, ReporterError } from '@/lib/reporter';
 
 // Nearby wildlife alerts: when someone reports a dangerous animal, the
@@ -28,7 +29,11 @@ const projectId: string | undefined =
   Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easConfig?.projectId;
 
 /** Whether this build offers alerts at all. */
-export const alertsEnabled = process.env.EXPO_PUBLIC_NEARBY_ALERTS === 'on';
+export const alertsEnabled =
+  setting(
+    'EXPO_PUBLIC_NEARBY_ALERTS',
+    process.env.EXPO_PUBLIC_NEARBY_ALERTS,
+  ) === 'on';
 /** Whether this phone can get them (not the web, and set up for push). */
 export const alertsSupported =
   alertsEnabled && Platform.OS !== 'web' && !!projectId;

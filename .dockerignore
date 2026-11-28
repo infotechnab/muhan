@@ -1,0 +1,12 @@
+# Keep secrets, local builds and native folders out of the image.
+.env
+.env.*
+!.env.example
+node_modules
+dist
+.expo
+.git
+.github
+android
+ios
+*.log

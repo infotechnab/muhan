@@ -21,18 +21,15 @@ Today:
 - Quizzes by region (National, Mountain, Hill, Tarai Arc Landscape), in English and Nepali, with explanations after each answer
 - Results, games played and average score
 - Safety guides and documents from the NTNC website, with search. The last ones opened can be read offline.
-- Phone + OTP sign-in for reporting, from Profile: sign in, create an account, membership status
-- Report tab: emergency numbers, and wildlife sighting reports with a map, the phone's location and up to 3 photos
-
-Being moved in from the conflict app (see the merge plan):
-
-- Conflicts by type, with filters
-- Conflict reports (people, livestock, crops, property) with photos
-- My reports, membership, notifications
+- Phone + OTP sign-in for reporting, from Profile: sign in, create an account, membership status and requests
+- Report tab: emergency numbers, wildlife sighting reports with a map, the phone's location and up to 3 photos, and conflict reports (people, livestock, crops, property) with photos
+- My reports: the reporter's sightings and conflict reports and where they stand
+- Send later: reports that can't be sent (no connection, server busy) are kept on the phone and sent when it can
+- Nearby wildlife alerts on Android and iOS: a push notification when a dangerous animal is reported within 5 km (opt-in, from Profile)
 
 ## Stack
 
-Expo SDK 53, React Native 0.79, React 19, expo-router (file-based routes in `app/`), TypeScript, React context for state, i18next for English and Nepali text. Fonts: Mukta (English and Nepali).
+Expo SDK 58, React Native 0.88, React 19, expo-router (file-based routes in `app/`), TypeScript, React context for state, i18next for English and Nepali text. Fonts: Mukta (English and Nepali).
 
 ```
 app/            screens (expo-router)
@@ -81,6 +78,8 @@ Restart `npm run dev` after changing `.env`.
 
 ## Configuration
 
+All settings are environment variables; `.env.example` lists them with example values. None of them is a secret: `EXPO_PUBLIC_*` values end up in the app, where anyone can read them.
+
 | Variable | What it is |
 | --- | --- |
 | `EXPO_PUBLIC_APP_URL` | Dashboard / API base URL, e.g. `https://hwctest.salyani.org` |
@@ -90,20 +89,57 @@ Restart `npm run dev` after changing `.env`.
 | `EXPO_PUBLIC_WORDPRESS_API_URL` | WordPress REST API for safety guides and documents, e.g. `https://ntncbcc.org.np/wp-json/wp/v2` |
 | `EXPO_PUBLIC_WP_GUIDES_CATEGORY` | WordPress category ID of the safety guides (32) |
 | `EXPO_PUBLIC_WP_DOCUMENTS_CATEGORY` | WordPress category ID of the documents (33) |
+| `EXPO_PUBLIC_EMERGENCY_ARTICLE_ID` | WordPress post with the park emergency numbers (796) |
+| `EXPO_PUBLIC_WEB_URL` | Muhan's own web address, `https://muhan.salyani.com` |
+| `EXPO_PUBLIC_MAP_TILE_URL`, `EXPO_PUBLIC_MAP_ATTRIBUTION`, `EXPO_PUBLIC_MAP_ATTRIBUTION_URL` | Map tiles and their credit line (OpenStreetMap by default) |
+| `EXPO_PUBLIC_NEARBY_ALERTS` | `on` to offer nearby wildlife alerts (needs push set up, see below); default `off` |
+| `PORT` | Port of the web app's Docker container (default 8080) |
 
 Every Google client ID must also be listed in the dashboard's `GOOGLE_QUIZ_CLIENT_IDS`, or the API rejects the sign-in.
 
-## Build
+## Web app
 
-Builds use [EAS](https://docs.expo.dev/build/introduction/) (`eas.json`). Run `npx eas init` once to link the project.
+The web app is a static site served by nginx in Docker. It listens on `PORT` and reads its settings from the container's environment when it starts, so one image works for the test and the live server.
 
 ```bash
-npx eas build --profile preview --platform android      # installable APK for testing
-npx eas build --profile production --platform all       # store builds
-npx expo export --platform web                          # static web build in dist/
+cp .env.example .env            # set the values
+docker compose up -d --build    # http://127.0.0.1:8080, health check at /healthz
 ```
 
-App ID: `com.salyani.muhan` on Android and iOS.
+Or without Compose:
+
+```bash
+docker build -t muhan-web .
+docker run -d -p 127.0.0.1:8080:8080 --env-file .env --read-only --tmpfs /tmp --cap-drop ALL muhan-web
+```
+
+- `docker/05-muhan-env.envsh` writes `/env.js` with the `EXPO_PUBLIC_*` values when the container starts, and `constants/runtimeEnv.ts` reads it in the browser. Values not set there fall back to the defaults in `constants/ApiConfig.ts`.
+- nginx (`docker/default.conf.template`) sends the app's routes to `index.html`, caches the hashed files for a year, and adds security headers, including a Content-Security-Policy that names the dashboard and WordPress servers from the settings.
+- The container runs as a normal user and works with a read-only file system. TLS and the domain name are handled by the server's reverse proxy.
+- The dashboard must allow the web app's address for CORS on `/api/v1`.
+
+## Phone apps
+
+Android and iOS builds use [EAS](https://docs.expo.dev/build/introduction/) (`eas.json`). App ID: `com.salyani.muhan`.
+
+Once, with the Expo account that owns the project (`salyanideveloper`):
+
+1. `npx eas-cli init` links the project and adds its id to `app.json` (`extra.eas.projectId`). If it can't write the file, add the id there by hand.
+2. Set the `EXPO_PUBLIC_*` values for each EAS environment (development, preview, production) on expo.dev, or with `npx eas-cli env:create`.
+3. For push notifications (nearby alerts):
+   - **Android:** add an Android app `com.salyani.muhan` to a Firebase project, download its `google-services.json` and upload it as a **file** environment variable named `GOOGLE_SERVICES_JSON` (`app.config.ts` passes it to the build). Then upload the Firebase service account key for FCM V1 with `npx eas-cli credentials` (Android > push notifications).
+   - **iOS:** `npx eas-cli credentials` creates the push key (APNs) with the Apple developer account.
+   - Then set `EXPO_PUBLIC_NEARBY_ALERTS=on` for the environments that should offer alerts.
+
+Then:
+
+```bash
+npx eas-cli build --profile development --platform android   # development build, for testing with `npm run dev`
+npx eas-cli build --profile preview --platform android       # installable APK for testers
+npx eas-cli build --profile production --platform all        # store builds (version numbers go up on their own)
+```
+
+Signing keys and push credentials stay in EAS; `.gitignore` keeps them out of the repository.
 
 ## Checks
 

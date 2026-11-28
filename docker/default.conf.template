@@ -1,0 +1,49 @@
+# The Muhan web app: static files, with the app's own routes sent to
+# index.html. TLS and the domain name are handled by the server's proxy.
+
+server {
+    listen ${PORT};
+    server_name _;
+    root /usr/share/nginx/html;
+    server_tokens off;
+
+    gzip on;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+    gzip_min_length 1024;
+
+    include /tmp/nginx/conf.d/muhan-headers.inc;
+
+    # For the server's health check.
+    location = /healthz {
+        access_log off;
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+
+    # Settings written when the container starts (05-muhan-env.envsh).
+    location = /env.js {
+        alias /tmp/muhan/env.js;
+        default_type application/javascript;
+        include /tmp/nginx/conf.d/muhan-headers.inc;
+        add_header Cache-Control "no-store" always;
+    }
+
+    # File names here change when their contents do.
+    location /_expo/static/ {
+        try_files $uri =404;
+        include /tmp/nginx/conf.d/muhan-headers.inc;
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
+    }
+
+    location /assets/ {
+        try_files $uri =404;
+        include /tmp/nginx/conf.d/muhan-headers.inc;
+        add_header Cache-Control "public, max-age=604800" always;
+    }
+
+    location / {
+        try_files $uri /index.html;
+        include /tmp/nginx/conf.d/muhan-headers.inc;
+        add_header Cache-Control "no-cache" always;
+    }
+}
