@@ -72,7 +72,7 @@ const MAP_ATTRIBUTION_URL =
 // tile servers ask apps to identify themselves.
 const WEB_URL = (
   setting('EXPO_PUBLIC_WEB_URL', process.env.EXPO_PUBLIC_WEB_URL) ??
-  'https://muhan.salyani.com'
+  'https://muhan.salyani.org'
 ).replace(/\/$/, '');
 
 // The WordPress post with park emergency phone numbers.

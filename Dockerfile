@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-# The Muhan web app (muhan.salyani.com). The Android and iOS apps are built
+# The Muhan web app (muhan.salyani.org). The Android and iOS apps are built
 # with EAS instead (see eas.json).
 #
 #   docker build -t muhan-web .

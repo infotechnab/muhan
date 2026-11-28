@@ -90,7 +90,7 @@ All settings are environment variables; `.env.example` lists them with example v
 | `EXPO_PUBLIC_WP_GUIDES_CATEGORY` | WordPress category ID of the safety guides (32) |
 | `EXPO_PUBLIC_WP_DOCUMENTS_CATEGORY` | WordPress category ID of the documents (33) |
 | `EXPO_PUBLIC_EMERGENCY_ARTICLE_ID` | WordPress post with the park emergency numbers (796) |
-| `EXPO_PUBLIC_WEB_URL` | Muhan's own web address, `https://muhan.salyani.com` |
+| `EXPO_PUBLIC_WEB_URL` | Muhan's own web address, `https://muhan.salyani.org` |
 | `EXPO_PUBLIC_MAP_TILE_URL`, `EXPO_PUBLIC_MAP_ATTRIBUTION`, `EXPO_PUBLIC_MAP_ATTRIBUTION_URL` | Map tiles and their credit line (OpenStreetMap by default) |
 | `EXPO_PUBLIC_NEARBY_ALERTS` | `on` to offer nearby wildlife alerts (needs push set up, see below); default `off` |
 | `PORT` | Port of the web app's Docker container (default 8080) |
