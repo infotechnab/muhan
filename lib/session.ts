@@ -1,49 +1,81 @@
 import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 
-// The player's API token from the dashboard's loginWithGoogle.
+// API tokens from the dashboard. Muhan has two:
+// - the quiz token from loginWithGoogle (quizSession)
+// - the reporting token from phone + OTP sign-in (reporterSession)
 //
-// On Android and iOS it is kept in the device's secure storage
+// On Android and iOS a token is kept in the device's secure storage
 // (Keychain / Keystore), never in plain storage.
 //
 // expo-secure-store does not exist on the web, and browser storage
 // (localStorage / sessionStorage) can be read by any script that runs on the
-// page, so on the web the token is only kept in memory: reloading the page
-// signs the player out. Remembering web sign-ins safely needs the dashboard
+// page, so on the web tokens are only kept in memory: reloading the page
+// signs the person out. Remembering web sign-ins safely needs the dashboard
 // to issue an httpOnly session cookie instead of a bearer token.
-const TOKEN_KEY = 'hwc_quiz_token';
-const USER_KEY = 'hwc_quiz_user';
 
 const persistent = Platform.OS !== 'web';
 
-let token: string | null = null;
-
-export async function saveSession(newToken: string, user: object): Promise<void> {
-  token = newToken;
-  if (!persistent) return;
-  await SecureStore.setItemAsync(TOKEN_KEY, newToken);
-  await SecureStore.setItemAsync(USER_KEY, JSON.stringify(user));
+export interface SecureSession {
+  save(token: string, user: object): Promise<void>;
+  /** Updates the saved account details, keeping the token. */
+  saveUser(user: object): Promise<void>;
+  load<T>(): Promise<T | null>;
+  clear(): Promise<void>;
+  /** Headers for API calls made as this account. */
+  headers(): Record<string, string>;
+  hasToken(): boolean;
 }
 
-export async function loadSession<T>(): Promise<T | null> {
-  if (!persistent) return null;
-  const [savedToken, savedUser] = await Promise.all([
-    SecureStore.getItemAsync(TOKEN_KEY),
-    SecureStore.getItemAsync(USER_KEY),
-  ]);
-  if (!savedToken || !savedUser) return null;
-  token = savedToken;
-  return JSON.parse(savedUser) as T;
+function createSession(tokenKey: string, userKey: string): SecureSession {
+  let token: string | null = null;
+
+  return {
+    async save(newToken, user) {
+      token = newToken;
+      if (!persistent) return;
+      await SecureStore.setItemAsync(tokenKey, newToken);
+      await SecureStore.setItemAsync(userKey, JSON.stringify(user));
+    },
+    async saveUser(user) {
+      if (!persistent || token === null) return;
+      await SecureStore.setItemAsync(userKey, JSON.stringify(user));
+    },
+    async load<T>() {
+      if (!persistent) return null;
+      const [savedToken, savedUser] = await Promise.all([
+        SecureStore.getItemAsync(tokenKey),
+        SecureStore.getItemAsync(userKey),
+      ]);
+      if (!savedToken || !savedUser) return null;
+      token = savedToken;
+      return JSON.parse(savedUser) as T;
+    },
+    async clear() {
+      token = null;
+      if (!persistent) return;
+      await SecureStore.deleteItemAsync(tokenKey);
+      await SecureStore.deleteItemAsync(userKey);
+    },
+    headers() {
+      const headers: Record<string, string> = { Accept: 'application/json' };
+      if (token) headers.Authorization = `Bearer ${token}`;
+      return headers;
+    },
+    hasToken() {
+      return token !== null;
+    },
+  };
 }
 
-export async function clearSession(): Promise<void> {
-  token = null;
-  if (!persistent) return;
-  await SecureStore.deleteItemAsync(TOKEN_KEY);
-  await SecureStore.deleteItemAsync(USER_KEY);
-}
+export const quizSession = createSession('hwc_quiz_token', 'hwc_quiz_user');
+export const reporterSession = createSession(
+  'muhan_reporter_token',
+  'muhan_reporter_user',
+);
 
-/** Headers for API calls that belong to the signed-in player. */
-export function authHeaders(): Record<string, string> {
-  return token ? { Authorization: `Bearer ${token}`, Accept: 'application/json' } : { Accept: 'application/json' };
-}
+// The quiz code uses these names.
+export const saveSession = quizSession.save;
+export const loadSession = quizSession.load;
+export const clearSession = quizSession.clear;
+export const authHeaders = quizSession.headers;

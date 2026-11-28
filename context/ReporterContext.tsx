@@ -1,0 +1,115 @@
+import React, {
+  createContext,
+  ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
+
+import { reporterSession } from '@/lib/session';
+import { fetchReporter, logout, Reporter, ReporterError } from '@/lib/reporter';
+
+// The phone sign-in used for reporting. It is separate from the quiz sign-in
+// (Google or guest): people can play quizzes without giving a phone number.
+
+interface ReporterContextType {
+  reporter: Reporter | null;
+  isLoading: boolean;
+  signIn: (token: string, reporter: Reporter) => Promise<void>;
+  signOut: () => Promise<void>;
+  /** Reloads the membership status from the server. */
+  refresh: () => Promise<void>;
+  /** Headers for API calls made as the reporter. */
+  headers: () => Record<string, string>;
+}
+
+const ReporterContext = createContext<ReporterContextType | undefined>(
+  undefined,
+);
+
+export function ReporterProvider({ children }: { children: ReactNode }) {
+  const [reporter, setReporter] = useState<Reporter | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  const signOutLocally = useCallback(async () => {
+    setReporter(null);
+    await reporterSession.clear().catch(() => undefined);
+  }, []);
+
+  const refreshFrom = useCallback(
+    async (current: Reporter) => {
+      try {
+        const latest = await fetchReporter(
+          current.id,
+          reporterSession.headers(),
+        );
+        // Signed out while the request was on its way.
+        if (!reporterSession.hasToken()) return;
+        setReporter(latest);
+        await reporterSession.saveUser(latest);
+      } catch (error) {
+        // A revoked token signs the reporter out; being offline doesn't.
+        if (error instanceof ReporterError && error.code === 'unauthorized') {
+          await signOutLocally();
+        }
+      }
+    },
+    [signOutLocally],
+  );
+
+  useEffect(() => {
+    reporterSession
+      .load<Reporter>()
+      .then((saved) => {
+        setReporter(saved);
+        if (saved) refreshFrom(saved);
+      })
+      .catch(() => setReporter(null))
+      .finally(() => setIsLoading(false));
+  }, [refreshFrom]);
+
+  const signIn = useCallback(async (token: string, next: Reporter) => {
+    await reporterSession.save(token, next);
+    setReporter(next);
+  }, []);
+
+  const signOut = useCallback(async () => {
+    try {
+      await logout(reporterSession.headers());
+    } catch {
+      // Still sign out on this device if the server can't be reached.
+    }
+    await signOutLocally();
+  }, [signOutLocally]);
+
+  const refresh = useCallback(async () => {
+    if (reporter) await refreshFrom(reporter);
+  }, [reporter, refreshFrom]);
+
+  const value = useMemo(
+    () => ({
+      reporter,
+      isLoading,
+      signIn,
+      signOut,
+      refresh,
+      headers: reporterSession.headers,
+    }),
+    [reporter, isLoading, signIn, signOut, refresh],
+  );
+
+  return (
+    <ReporterContext.Provider value={value}>
+      {children}
+    </ReporterContext.Provider>
+  );
+}
+
+export function useReporter(): ReporterContextType {
+  const context = useContext(ReporterContext);
+  if (!context)
+    throw new Error('useReporter must be used inside ReporterProvider');
+  return context;
+}

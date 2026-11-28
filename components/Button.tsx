@@ -1,5 +1,12 @@
 import React from 'react';
-import { Pressable, Text, StyleSheet, View, ViewStyle, StyleProp } from 'react-native';
+import {
+  Pressable,
+  Text,
+  StyleSheet,
+  View,
+  ViewStyle,
+  StyleProp,
+} from 'react-native';
 import Colors, { Fonts, Radius } from '@/constants/Colors';
 
 interface ButtonProps {
@@ -29,13 +36,23 @@ export default function Button({
         styles.base,
         styles[variant],
         pressed && !disabled && styles[`${variant}Pressed` as const],
-        disabled && styles.disabled,
+        disabled &&
+          (variant === 'ghost' ? styles.ghostDisabled : styles.disabled),
         style,
       ]}
     >
       <View style={styles.row}>
         {icon ? <View style={styles.icon}>{icon}</View> : null}
-        <Text style={[styles.label, styles[`${variant}Label` as const], disabled && styles.disabledLabel]}>
+        <Text
+          style={[
+            styles.label,
+            styles[`${variant}Label` as const],
+            disabled &&
+              (variant === 'ghost'
+                ? styles.ghostDisabledLabel
+                : styles.disabledLabel),
+          ]}
+        >
           {label}
         </Text>
       </View>
@@ -98,5 +115,11 @@ const styles = StyleSheet.create({
   },
   disabledLabel: {
     color: Colors.surface,
+  },
+  ghostDisabled: {
+    backgroundColor: 'transparent',
+  },
+  ghostDisabledLabel: {
+    color: Colors.muted,
   },
 });
