@@ -11,10 +11,14 @@ export interface ChoiceOption<T extends string> {
 
 interface ChoiceChipsProps<T extends string> {
   label: string;
+  /** Small text under the label, such as "Optional". */
+  hint?: string;
   options: readonly ChoiceOption<T>[];
   value: T | null;
   onChange: (value: T) => void;
   error?: string | null;
+  /** When given, tapping the chosen chip again clears the choice. */
+  onClear?: () => void;
   /** Extra content after the chips, such as a "More" chip. */
   children?: React.ReactNode;
 }
@@ -22,15 +26,18 @@ interface ChoiceChipsProps<T extends string> {
 /** A labelled group of chips where one can be chosen. */
 export default function ChoiceChips<T extends string>({
   label,
+  hint,
   options,
   value,
   onChange,
   error,
+  onClear,
   children,
 }: ChoiceChipsProps<T>) {
   return (
     <View style={styles.group}>
       <Text style={styles.label}>{label}</Text>
+      {hint ? <Text style={styles.hint}>{hint}</Text> : null}
       <View
         style={styles.chips}
         accessibilityRole="radiogroup"
@@ -42,8 +49,11 @@ export default function ChoiceChips<T extends string>({
             <Pressable
               key={option.value}
               accessibilityRole="radio"
-              accessibilityState={{ checked: selected }}
-              onPress={() => onChange(option.value)}
+              aria-checked={selected}
+              accessibilityLabel={option.label}
+              onPress={() =>
+                selected && onClear ? onClear() : onChange(option.value)
+              }
               style={({ pressed }) => [
                 styles.chip,
                 selected && styles.chipSelected,
@@ -105,6 +115,14 @@ const styles = StyleSheet.create({
     fontSize: 17,
     lineHeight: 24,
     color: Colors.ink,
+    marginBottom: 10,
+  },
+  hint: {
+    fontFamily: Fonts.regular,
+    fontSize: 14,
+    lineHeight: 20,
+    color: Colors.muted,
+    marginTop: -6,
     marginBottom: 10,
   },
   chips: {

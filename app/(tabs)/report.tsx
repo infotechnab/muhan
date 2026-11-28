@@ -19,6 +19,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useReporter } from '@/context/ReporterContext';
 
 const SIGHTING_PATH = '/report/sighting';
+const CONFLICT_PATH = '/report/conflict';
 
 /** The Report tab: emergency help first, then the kinds of report. */
 export default function ReportScreen() {
@@ -122,8 +123,8 @@ export default function ReportScreen() {
           icon="alert-circle-outline"
           title={t('report.conflictTitle')}
           body={t('report.conflictBody')}
-          badge={t('report.comingSoon')}
-          disabled
+          disabled={suspended}
+          onPress={() => open(CONFLICT_PATH)}
         />
       </ScrollView>
     </SafeAreaView>
@@ -148,7 +149,7 @@ function ReportCard({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled: !!disabled }}
+      aria-disabled={!!disabled}
       accessibilityHint={badge}
       disabled={disabled}
       onPress={onPress}

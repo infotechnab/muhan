@@ -26,6 +26,7 @@ export type ReporterErrorCode =
   | 'expired'
   | 'suspended'
   | 'too_many'
+  | 'too_large'
   | 'invalid'
   | 'unauthorized'
   | 'network'

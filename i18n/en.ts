@@ -1,3 +1,5 @@
+import conflictEn from './conflict.en';
+
 // English text. Every key here must also exist in ne.ts (TypeScript checks this).
 const en = {
   common: {
@@ -99,7 +101,8 @@ const en = {
     leave: 'Leave quiz',
     progress: 'Question {{current}} of {{total}}',
     noQuestionsTitle: 'No questions to show',
-    noQuestionsBody: "We couldn't load questions for this region. Check your connection and try again.",
+    noQuestionsBody:
+      "We couldn't load questions for this region. Check your connection and try again.",
     backToOptions: 'Back to quiz options',
     loading: 'Loading question…',
     selectAll: 'Select all that apply.',
@@ -135,7 +138,8 @@ const en = {
   },
   reporting: {
     title: 'Report conflicts and sightings',
-    signedOutBody: 'Sign in with your mobile number to send reports. Park staff use it to follow up on what you report.',
+    signedOutBody:
+      'Sign in with your mobile number to send reports. Park staff use it to follow up on what you report.',
     signIn: 'Sign in with phone',
     signOut: 'Sign out of reporting',
     statusLabel: 'Status: {{status}}',
@@ -157,7 +161,8 @@ const en = {
     createAccount: 'Create an account',
     noAccountYet: 'New to reporting?',
     registerTitle: 'Create your account',
-    registerIntro: 'Your name and number are shared only with park and conservation staff.',
+    registerIntro:
+      'Your name and number are shared only with park and conservation staff.',
     firstName: 'First name',
     lastName: 'Last name',
     alreadyRegistered: 'This number already has an account.',
@@ -186,32 +191,48 @@ const en = {
     title: 'Report',
     intro: 'Your reports reach park and municipality staff.',
     emergencyTitle: 'Someone hurt or in danger now?',
-    emergencyBody: 'Call the police on 100, or the park emergency line, before you report.',
+    emergencyBody:
+      'Call the police on 100, or the park emergency line, before you report.',
     callPolice: 'Call 100',
     parkNumbers: 'Park emergency numbers',
     conflictTitle: 'Report a conflict',
     conflictBody: 'Injury, livestock, crop or property damage',
-    comingSoon: 'Coming soon',
     sightingTitle: 'Log a wildlife sighting',
     sightingBody: 'Warn people nearby and help research',
     signInTitle: 'Sign in to report',
     signInBody: 'Reports need your mobile number so park staff can follow up.',
-    suspended: "Your account is suspended, so you can't send reports. Contact the park office.",
+    suspended:
+      "Your account is suspended, so you can't send reports. Contact the park office.",
+  },
+  place: {
+    locating: 'Finding your location…',
+    locationGps: 'Your location, accurate to about {{meters}} m',
+    locationGpsNoAccuracy: 'Your location',
+    locationMap: 'Pin set on the map',
+    allowLocation: 'Allow location',
+    useMyLocation: 'Use my location',
+    mapError:
+      "The map can't load right now. Your phone's location can still be sent.",
+  },
+  photos: {
+    takePhoto: 'Take photo',
+    choosePhoto: 'Choose photo',
+    removePhoto: 'Remove photo {{number}}',
+    photoLabel: 'Photo {{number}}',
+    preparing: 'Preparing photo…',
+    cameraDenied:
+      'Camera access is off for Muhan. You can allow it in your phone settings.',
+    photoError: "Couldn't add that photo. Try another one.",
   },
   sighting: {
     title: 'Log a wildlife sighting',
     mapLabel: 'Map. Tap where you saw the animal, or drag the pin.',
     pinLabel: 'Sighting location',
-    locating: 'Finding your location…',
-    locationGps: 'Your location, accurate to about {{meters}} m',
-    locationGpsNoAccuracy: 'Your location',
-    locationMap: 'Pin set on the map',
     locationNone: 'Tap the map where you saw the animal',
-    locationDenied: 'Location is off for Muhan. Tap the map where you saw the animal, or allow location.',
-    locationUnavailable: "Couldn't find your location. Tap the map where you saw the animal.",
-    allowLocation: 'Allow location',
-    useMyLocation: 'Use my location',
-    mapError: "The map can't load right now. Your phone's location can still be sent.",
+    locationDenied:
+      'Location is off for Muhan. Tap the map where you saw the animal, or allow location.',
+    locationUnavailable:
+      "Couldn't find your location. Tap the map where you saw the animal.",
     animal: 'What did you see?',
     more: 'More animals',
     fewer: 'Fewer animals',
@@ -221,15 +242,10 @@ const en = {
     site: 'Where was it?',
     photos: 'Add a photo (optional)',
     photosHint: 'Up to 3 photos. Only take one if it is safe to.',
-    takePhoto: 'Take photo',
-    choosePhoto: 'Choose photo',
-    removePhoto: 'Remove photo {{number}}',
-    photoLabel: 'Photo {{number}}',
-    preparing: 'Preparing photo…',
-    cameraDenied: 'Camera access is off for Muhan. You can allow it in your phone settings.',
-    photoError: "Couldn't add that photo. Try another one.",
-    privacy: 'Park staff see your name and the exact location. Public alerts show only the area and your first name.',
-    alertNote: 'Park officials and people within 5 km will get an alert by SMS or email, with the location and your name.',
+    privacy:
+      'Park staff see your name and the exact location. Public alerts show only the area and your first name.',
+    alertNote:
+      'Park officials and people within 5 km will get an alert by SMS or email, with the location and your name.',
     send: 'Send sighting',
     required: {
       animal: 'Choose the animal.',
@@ -248,12 +264,15 @@ const en = {
     sending: 'Sending…',
     sentTitle: 'Thank you. Your sighting was sent.',
     sentBody: 'Park staff can see it now.',
-    sentAlertBody: 'Park staff can see it now, and people nearby are being warned.',
+    sentAlertBody:
+      'Park staff can see it now, and people nearby are being warned.',
     another: 'Log another sighting',
     done: 'Done',
     errors: {
-      network: "Couldn't send. Check your connection and try again. Your report is still here.",
-      tooMany: "You've sent several sightings in a short time. Wait 10 minutes and try again.",
+      network:
+        "Couldn't send. Check your connection and try again. Your report is still here.",
+      tooMany:
+        "You've sent several sightings in a short time. Wait 10 minutes and try again.",
       invalid: "Some details weren't accepted. Check the form and try again.",
       signedOut: 'Your sign-in has ended. Sign in again to send this sighting.',
       signIn: 'Sign in again',
@@ -274,6 +293,9 @@ const en = {
     monkey: 'Monkey',
     blueBull: 'Blue bull',
     birds: 'Birds',
+    wildBoar: 'Wild boar',
+    wildBuffalo: 'Wild water buffalo',
+    cloudedLeopard: 'Clouded leopard',
     other: 'Other',
   },
   conditions: {
@@ -290,6 +312,29 @@ const en = {
     forest: 'Forest',
     cropLand: 'Farmland',
   },
+  form: {
+    close: 'Close',
+    search: 'Search',
+    clear: 'No answer',
+    noMatches: 'Nothing matches. Check the spelling.',
+    chooseDate: 'Choose the date and time',
+    now: 'Now',
+    done: 'Done',
+    cancel: 'Cancel',
+    optional: 'Optional',
+    documents: {
+      add: 'Add',
+      remove: 'Remove',
+      none: 'Not added',
+      photoAdded: 'Photo added',
+      choosePdf: 'Choose a PDF',
+      notPdf: 'That file is not a PDF. Choose a PDF or a photo.',
+      tooBig:
+        'That PDF is bigger than {{mb}} MB. Add a photo of the paper instead.',
+      error: "Couldn't add that file. Try another one.",
+    },
+  },
+  conflict: conflictEn,
   notFound: {
     title: 'Not found',
     body: "This screen doesn't exist.",
