@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, Pressable, Image, ScrollView, Linking } from 'react-native';
+import { View, Text, StyleSheet, Pressable, Image, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { useAuth } from '@/context/AuthContext';
 import { Ionicons } from '@expo/vector-icons';
 import Colors, { Fonts, Radius } from '@/constants/Colors';
-import {BASE_API_URL, APP_URl} from '@/constants/ApiConfig';
+import { ABOUT_URL, BASE_API_URL, HELP_URL, PRIVACY_URL } from '@/constants/ApiConfig';
+import { openLink } from '@/lib/links';
 import {authHeaders} from '@/lib/session';
 import { useTranslation } from 'react-i18next';
 import LanguageToggle from '@/components/LanguageToggle';
@@ -112,14 +113,6 @@ export default function ProfileScreen() {
     router.replace('/login');
   };
 
-  const openHelp = () => {
-    Linking.openURL(`${APP_URl}/contact`);
-  };
-
-  const openAbout = () => {
-    Linking.openURL(APP_URl);
-  };
-
   if (!user) {
     return null;
   }
@@ -132,10 +125,13 @@ export default function ProfileScreen() {
     { key: 'average', label: t('profile.averageScore'), value: `${averageScore ?? 0}%` },
   ];
 
+  // Each page's address is a setting (constants/ApiConfig.ts); a page
+  // without one is left out.
   const menu = [
-    { key: 'help', icon: 'help-circle-outline' as const, label: t('profile.help'), onPress: openHelp },
-    { key: 'about', icon: 'information-circle-outline' as const, label: t('profile.about'), onPress: openAbout },
-  ];
+    { key: 'help', icon: 'help-circle-outline' as const, label: t('profile.help'), url: HELP_URL },
+    { key: 'about', icon: 'information-circle-outline' as const, label: t('profile.about'), url: ABOUT_URL },
+    { key: 'privacy', icon: 'lock-closed-outline' as const, label: t('profile.privacy'), url: PRIVACY_URL },
+  ].filter((item) => item.url !== '');
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
@@ -177,24 +173,26 @@ export default function ProfileScreen() {
             <LanguageToggle />
           </View>
 
-          <View style={styles.menuSection}>
-            {menu.map((item, index) => (
-              <Pressable
-                key={item.key}
-                accessibilityRole="link"
-                onPress={item.onPress}
-                style={({ pressed }) => [
-                  styles.menuItem,
-                  index < menu.length - 1 && styles.menuDivider,
-                  pressed && styles.menuPressed,
-                ]}
-              >
-                <Ionicons name={item.icon} size={22} color={Colors.primary} />
-                <Text style={styles.menuText}>{item.label}</Text>
-                <Ionicons name="open-outline" size={18} color={Colors.muted} />
-              </Pressable>
-            ))}
-          </View>
+          {menu.length > 0 ? (
+            <View style={styles.menuSection}>
+              {menu.map((item, index) => (
+                <Pressable
+                  key={item.key}
+                  accessibilityRole="link"
+                  onPress={() => openLink(item.url)}
+                  style={({ pressed }) => [
+                    styles.menuItem,
+                    index < menu.length - 1 && styles.menuDivider,
+                    pressed && styles.menuPressed,
+                  ]}
+                >
+                  <Ionicons name={item.icon} size={22} color={Colors.primary} />
+                  <Text style={styles.menuText}>{item.label}</Text>
+                  <Ionicons name="open-outline" size={18} color={Colors.muted} />
+                </Pressable>
+              ))}
+            </View>
+          ) : null}
 
           <Pressable
             accessibilityRole="button"

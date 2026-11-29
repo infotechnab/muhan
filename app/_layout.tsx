@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Stack } from 'expo-router';
+import { SplashScreen, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useFrameworkReady } from '@/hooks/useFrameworkReady';
 import { AuthProvider } from '@/context/AuthContext';
@@ -8,8 +8,9 @@ import { ReporterProvider } from '@/context/ReporterContext';
 import { OutboxProvider } from '@/context/OutboxContext';
 import { AlertsProvider } from '@/context/AlertsContext';
 import { useFonts } from 'expo-font';
-import { SplashScreen } from 'expo-router';
 import Colors from '@/constants/Colors';
+import { HAS_SERVER } from '@/constants/ApiConfig';
+import SetupNeeded from '@/components/SetupNeeded';
 import { restoreLanguage } from '@/i18n';
 
 // Prevent the splash screen from auto-hiding before asset loading is complete
@@ -42,6 +43,17 @@ export default function RootLayout() {
 
   if (!ready) {
     return null;
+  }
+
+  // Without the dashboard's address there is nothing to sign in to or send
+  // reports to, so none of the app (or its requests) starts.
+  if (!HAS_SERVER) {
+    return (
+      <>
+        <SetupNeeded />
+        <StatusBar style="dark" />
+      </>
+    );
   }
 
   return (

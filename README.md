@@ -7,7 +7,7 @@ One Expo app runs on **Android, iOS and the web**. It replaces two older apps:
 - [hwc_nepal_quiz_react_native_expo](https://github.com/infotechnab/hwc_nepal_quiz_react_native_expo): the HWC quiz app. Its code and Git history are the starting point of this repository.
 - [hwc_nepal_mobile_react_native](https://github.com/infotechnab/hwc_nepal_mobile_react_native): the HWC conflict reporting app. Its screens are being rebuilt here.
 
-Built by Salyani Technologies. The data and API come from the [HWC Nepal dashboard](https://github.com/infotechnab/hwc_nepal_webdashboard_laravel).
+Built by Salyani Technologies. The data and API come from the Muhan dashboard ([infotechnab/muhan-dashboard](https://github.com/infotechnab/muhan-dashboard), a private repository). The app has no built-in server: every build is told which dashboard to use (`EXPO_PUBLIC_APP_URL`).
 
 **Status:** in development. Not on the app stores yet.
 
@@ -17,10 +17,11 @@ Today:
 
 - Google or guest sign-in
 - The whole app in English or Nepali (follows the phone's language; switch on the sign-in screen or in Profile)
-- Public overview of human–wildlife conflicts by animal, on Home
+- Home: banners that open Learn, Report and Community, and a public overview of human–wildlife conflicts by animal
+- Help, About and the privacy policy, from Profile (the privacy policy also from the sign-in screen). They open the dashboard's contact form, homepage and privacy page unless set otherwise
 - Quizzes by region (National, Mountain, Hill, Tarai Arc Landscape), in English and Nepali, with explanations after each answer
 - Results, games played and average score
-- Safety guides and documents from the NTNC website, with search. The last ones opened can be read offline.
+- Safety guides and documents from a WordPress site (NTNC's for now), with search. The last ones opened can be read offline.
 - Phone + OTP sign-in for reporting, from Profile: sign in, create an account, membership status and requests
 - Report tab: emergency numbers, wildlife sighting reports with a map, the phone's location and up to 3 photos, and conflict reports (people, livestock, crops, property) with photos
 - My reports: the reporter's sightings and conflict reports and where they stand, including whether park staff have checked each sighting (and why, if they didn't accept it)
@@ -39,8 +40,8 @@ Expo SDK 58, React Native 0.88, React 19, expo-router (file-based routes in `app
 ```
 app/            screens (expo-router)
 brand/          Muhan logo kit: app icons, splash and logos (see brand/README.md)
-components/     shared UI: Button, ChoiceChips, ConflictOverview, FormField, HtmlContent, LanguageToggle, OptionButton, ProgressBar; map/ (location picker); achievements/ (level card, badges); community/ (author line, report panel, small actions); learn/, phone/ and profile/ for those screens
-constants/      ApiConfig (reads .env), Colors (theme tokens)
+components/     shared UI: Button, ChoiceChips, ConflictOverview, FormField, HtmlContent, LanguageToggle, OptionButton, ProgressBar, SetupNeeded (shown when no dashboard is set); map/ (location picker); achievements/ (level card, badges); community/ (author line, report panel, small actions); home/ (banners); learn/, phone/ and profile/ for those screens
+constants/      ApiConfig (reads .env), Colors (the Muhan kit's colours, the same tokens as the dashboard)
 context/        AuthContext (quiz sign-in), QuizContext, ReporterContext (phone sign-in for reporting)
 i18n/           English (en.ts) and Nepali (ne.ts) text, language setup
 lib/            session storage, API helpers (dashboard, WordPress), links
@@ -89,15 +90,16 @@ All settings are environment variables; `.env.example` lists them with example v
 
 | Variable | What it is |
 | --- | --- |
-| `EXPO_PUBLIC_APP_URL` | Dashboard / API base URL, e.g. `https://hwctest.salyani.org` |
+| `EXPO_PUBLIC_APP_URL` | The Muhan dashboard's address, e.g. `https://muhan-dashboard.salyani.org`, or `http://localhost:8000` for a dashboard on your computer (from the Android emulator, `http://10.0.2.2:8000`, or run `adb reverse tcp:8000 tcp:8000` and keep localhost). **Required:** without it the app shows a "not set up" screen and sends nothing, preview and store builds on EAS stop, and the web container doesn't start |
 | `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` | Google OAuth web client (also used on the web build) |
 | `EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID` | Google OAuth Android client for `com.salyani.muhan` |
 | `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` | Google OAuth iOS client for `com.salyani.muhan` |
-| `EXPO_PUBLIC_WORDPRESS_API_URL` | WordPress REST API for safety guides and documents, e.g. `https://ntncbcc.org.np/wp-json/wp/v2` |
+| `EXPO_PUBLIC_WORDPRESS_API_URL` | WordPress REST API for safety guides and documents, e.g. NTNC's `https://ntncbcc.org.np/wp-json/wp/v2`. Empty turns them off: Learn has quizzes only, Home loses its guides button, and the Report tab loses its park emergency numbers link (that post is on the same site) |
 | `EXPO_PUBLIC_WP_GUIDES_CATEGORY` | WordPress category ID of the safety guides (32) |
 | `EXPO_PUBLIC_WP_DOCUMENTS_CATEGORY` | WordPress category ID of the documents (33) |
-| `EXPO_PUBLIC_EMERGENCY_ARTICLE_ID` | WordPress post with the park emergency numbers (796) |
+| `EXPO_PUBLIC_EMERGENCY_ARTICLE_ID` | WordPress post with the park emergency numbers (796), on the site above |
 | `EXPO_PUBLIC_WEB_URL` | Muhan's own web address, `https://muhan.salyani.com` |
+| `EXPO_PUBLIC_ABOUT_URL`, `EXPO_PUBLIC_HELP_URL`, `EXPO_PUBLIC_PRIVACY_URL` | Pages for About, Help and the privacy policy. Empty: the dashboard's homepage, `/contact` and `/privacy` |
 | `EXPO_PUBLIC_MAP_TILE_URL`, `EXPO_PUBLIC_MAP_ATTRIBUTION`, `EXPO_PUBLIC_MAP_ATTRIBUTION_URL` | Map tiles and their credit line (OpenStreetMap by default) |
 | `EXPO_PUBLIC_NEARBY_ALERTS` | `on` to offer nearby wildlife alerts (needs push set up, see below); default `off` |
 | `PORT` | Port of the web app's Docker container (default 8080) |
@@ -123,6 +125,7 @@ docker run -d -p 127.0.0.1:8080:8080 --env-file .env --read-only --tmpfs /tmp --
 ```
 
 - `docker/05-muhan-env.envsh` writes `/env.js` with the `EXPO_PUBLIC_*` values when the container starts, and `constants/runtimeEnv.ts` reads it in the browser. Values not set there fall back to the defaults in `constants/ApiConfig.ts`.
+- The image has no dashboard address built in, so the container stops when it starts if `EXPO_PUBLIC_APP_URL` is missing or isn't an `https://` address (`http://localhost` is allowed for testing on one computer). `EXPO_PUBLIC_WORDPRESS_API_URL` must be `https://` too when it is set.
 - nginx (`docker/default.conf.template`) sends the app's routes to `index.html`, caches the hashed files for a year, and adds security headers, including a Content-Security-Policy that names the dashboard and WordPress servers from the settings.
 - Every page has `Cross-Origin-Opener-Policy: same-origin-allow-popups` except `/oauthredirect`, where Google sends the sign-in window back: with the policy there, the browser cuts that window off from the app and Google sign-in can't finish. A proxy in front must not add its own opener policy.
 - The container runs as a normal user and works with a read-only file system. TLS and the domain name are handled by the server's reverse proxy.
@@ -135,7 +138,7 @@ Android and iOS builds use [EAS](https://docs.expo.dev/build/introduction/) (`ea
 Once, with the Expo account that owns the project (`salyanideveloper`):
 
 1. `npx eas-cli init` links the project and adds its id to `app.json` (`extra.eas.projectId`). If it can't write the file, add the id there by hand.
-2. Set the `EXPO_PUBLIC_*` values for each EAS environment (development, preview, production) on expo.dev, or with `npx eas-cli env:create`.
+2. Set the `EXPO_PUBLIC_*` values for each EAS environment (development, preview, production) on expo.dev, or with `npx eas-cli env:create`. Preview and production builds stop if `EXPO_PUBLIC_APP_URL` isn't the dashboard's `https://` address (`app.config.ts`); development builds take it from your `.env`.
    - **Google sign-in** needs an OAuth client per platform in Google Cloud (Credentials):
      - **Android:** package name `com.salyani.muhan` and the SHA-1 of the signing key EAS uses (expo.dev > Credentials > Android; add Google Play's app signing SHA-1 too once the app is on Play). Under the client's **Advanced settings**, turn on **Enable custom URI scheme**: the app gets the result back at `com.salyani.muhan:/oauthredirect`.
      - **iOS:** bundle ID `com.salyani.muhan`.

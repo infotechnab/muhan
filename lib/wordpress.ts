@@ -4,9 +4,11 @@ import { Parser } from 'htmlparser2';
 import { WORDPRESS_API_URL, WP_DOCUMENTS_CATEGORY, WP_GUIDES_CATEGORY } from '@/constants/ApiConfig';
 import { originOf, safeUrl } from '@/lib/links';
 
-// Safety guides and documents from the NTNC WordPress site (public REST API).
-// The first page of each list and the last articles opened are kept on the
-// device, so they can still be read without a connection.
+// Safety guides and documents from a WordPress site's public REST API
+// (EXPO_PUBLIC_WORDPRESS_API_URL). The first page of each list and the last
+// articles opened are kept on the device, so they can still be read without a
+// connection. Without the address they are off, and copies saved by a build
+// that had them are not shown.
 
 export type ArticleKind = 'guides' | 'documents';
 
@@ -108,6 +110,14 @@ async function writeJson(key: string, value: unknown): Promise<void> {
   }
 }
 
+/** The address of a REST API path, such as /posts. */
+function wordpressUrl(path: string): string {
+  if (!WORDPRESS_API_URL) {
+    throw new Error('Guides and documents are off: EXPO_PUBLIC_WORDPRESS_API_URL is not set');
+  }
+  return `${WORDPRESS_API_URL}${path}`;
+}
+
 async function getJson(url: string, signal?: AbortSignal): Promise<{ body: unknown; headers: Headers }> {
   const response = await fetch(url, { headers: { Accept: 'application/json' }, signal });
   if (!response.ok) {
@@ -136,7 +146,7 @@ export async function fetchArticles(
   ];
   if (search) params.push(`search=${encodeURIComponent(search)}`);
 
-  const { body, headers } = await getJson(`${WORDPRESS_API_URL}/posts?${params.join('&')}`, options.signal);
+  const { body, headers } = await getJson(wordpressUrl(`/posts?${params.join('&')}`), options.signal);
   const items = (Array.isArray(body) ? body : [])
     .map(toSummary)
     .filter((item): item is ArticleSummary => item !== null);
@@ -148,7 +158,8 @@ export async function fetchArticles(
   return { items, page, totalPages };
 }
 
-export function getSavedArticles(kind: ArticleKind): Promise<ArticleSummary[] | null> {
+export async function getSavedArticles(kind: ArticleKind): Promise<ArticleSummary[] | null> {
+  if (!WORDPRESS_API_URL) return null;
   return readJson<ArticleSummary[]>(listKey(kind));
 }
 
@@ -168,7 +179,7 @@ async function saveArticle(article: Article): Promise<void> {
 }
 
 export async function fetchArticle(id: number, signal?: AbortSignal): Promise<Article> {
-  const url = `${WORDPRESS_API_URL}/posts/${id}?_embed=wp:featuredmedia&acf_format=standard&_fields=${ARTICLE_FIELDS}`;
+  const url = wordpressUrl(`/posts/${id}?_embed=wp:featuredmedia&acf_format=standard&_fields=${ARTICLE_FIELDS}`);
   const { body } = await getJson(url, signal);
   const article = toArticle(body as Json);
   if (!article) throw new Error('WordPress returned an unexpected post');
@@ -176,6 +187,7 @@ export async function fetchArticle(id: number, signal?: AbortSignal): Promise<Ar
   return article;
 }
 
-export function getSavedArticle(id: number): Promise<Article | null> {
+export async function getSavedArticle(id: number): Promise<Article | null> {
+  if (!WORDPRESS_API_URL) return null;
   return readJson<Article>(articleKey(id));
 }

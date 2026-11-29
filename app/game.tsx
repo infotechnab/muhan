@@ -17,7 +17,7 @@ import ProgressBar from '@/components/ProgressBar';
 import OptionButton from '@/components/OptionButton';
 import Button from '@/components/Button';
 import { Ionicons } from '@expo/vector-icons';
-import { APP_URl } from '@/constants/ApiConfig';
+import { APP_URL } from '@/constants/ApiConfig';
 import { useTranslation } from 'react-i18next';
 
 export default function GameScreen() {
@@ -94,10 +94,17 @@ export default function GameScreen() {
     );
   }
 
-  // Uploaded quiz images are stored by file name on the dashboard.
+  // Uploaded quiz images are stored by file name on the dashboard, which
+  // serves them from /image/quiz_uploads/. Names can hold spaces and other
+  // characters, so each part is encoded; a name that climbs out of the folder
+  // ("..") is not shown. Full addresses must be https.
   const imageUrl = (path?: string | null) => {
-    if (!path) return null;
-    return path.startsWith('http') ? path : `${APP_URl}/public/image/quiz_uploads/${path.trim()}`;
+    const name = path?.trim();
+    if (!name) return null;
+    if (/^https?:\/\//i.test(name)) return /^https:\/\//i.test(name) ? name : null;
+    const parts = name.split('/');
+    if (parts.some((part) => part === '' || part === '.' || part === '..')) return null;
+    return `${APP_URL}/image/quiz_uploads/${parts.map(encodeURIComponent).join('/')}`;
   };
 
   const options = [

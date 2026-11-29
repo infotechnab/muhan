@@ -1,25 +1,35 @@
-// Muhan palette, the same tokens as the web dashboard and web quiz.
-// Text colours meet WCAG AA on `ground` and `surface`.
+// The Muhan kit's colours (brand/README.md), the same tokens as the Muhan
+// dashboard (its tailwind.config.js). Text colours meet WCAG AA (4.5:1) on
+// `ground`, `surface` and `primarySoft`, and `onDark` on every dark colour
+// here. The kit's river blue #1F7FC4 is too light for white text, so buttons
+// and links use the darker river-700.
 const Colors = {
-  // Forest greens
-  primary: '#1E5A38',     // forest-700: buttons, links, selected states
-  primaryDark: '#0F3B24', // forest-900: headers, pressed states
-  primaryLine: '#BFD8C7', // forest-200: borders on green tints
-  primaryTint: '#D7E6DC', // forest-100
-  primarySoft: '#EEF5F0', // forest-50: selected option background
+  // River blues
+  primary: '#165D91',     // river-700: buttons, links, selected states
+  primaryDark: '#12333F', // the kit's ink: headers, pressed states
+  primaryLine: '#B0D8F2', // river-200: borders on blue tints
+  primaryTint: '#D6EBF9', // river-100
+  primarySoft: '#EEF7FD', // river-50: selected option background
 
-  // Text
-  ink: '#17201A',
-  inkSoft: '#33403A',
-  muted: '#55625A',
+  // Text: ink, Himal slate and the tagline grey
+  ink: '#12333F',
+  inkSoft: '#3E5C70',
+  muted: '#4A6470',
   onDark: '#FFFFFF',
-  onDarkMuted: '#D7E6DC',
+  onDarkMuted: '#D7E3EA',
 
   // Surfaces and borders
-  ground: '#FAFAF7',
+  ground: '#F5F7F4',
   surface: '#FFFFFF',
-  line: '#DCE3DD',
-  lineStrong: '#C9D3CC',
+  line: '#D4E1EA',
+  lineStrong: '#B9CBD8',
+
+  // The kit's dark hill green, for the home screen's banners
+  hill: '#1F5C34',
+
+  // Behind dialogs and on photos: the ink, see-through
+  scrim: 'rgba(18,51,63,0.45)',
+  scrimStrong: 'rgba(18,51,63,0.75)',
 
   // Accent (safety / attention)
   accent: '#B45309',
@@ -28,11 +38,11 @@ const Colors = {
   accentLine: '#F3D3B3',
 
   // Feedback
-  success: '#1E7A46',
+  success: '#2E7D46',     // the kit's hill green
   error: '#B42318',
   errorBg: '#FEF3F2',
   errorLine: '#FBD5D0',
-  disabled: '#C9D3CC',
+  disabled: '#B9CBD8',
 };
 
 export const Fonts = {

@@ -6,6 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 
 import Colors, { Fonts, Radius } from '@/constants/Colors';
+import { HAS_WORDPRESS } from '@/constants/ApiConfig';
 import Button from '@/components/Button';
 import HtmlContent from '@/components/HtmlContent';
 import { currentLanguage } from '@/i18n';
@@ -16,19 +17,22 @@ import { Article, WORDPRESS_ORIGIN, fetchArticle, getSavedArticle } from '@/lib/
 type State =
   | { status: 'loading' }
   | { status: 'error' }
+  | { status: 'off' }
   | { status: 'ready'; article: Article; offline: boolean };
 
 export default function ArticleScreen() {
   const { t } = useTranslation();
   const params = useLocalSearchParams<{ id?: string }>();
   const id = Number(params.id);
-  const [state, setState] = useState<State>({ status: 'loading' });
+  const [state, setState] = useState<State>(HAS_WORDPRESS ? { status: 'loading' } : { status: 'off' });
   const controller = useRef<AbortController | null>(null);
 
   const load = useCallback(async () => {
     controller.current?.abort();
     const current = new AbortController();
     controller.current = current;
+    // A link can still open this screen in a build without guides: it stays 'off'.
+    if (!HAS_WORDPRESS) return;
     if (!Number.isInteger(id) || id <= 0) {
       setState({ status: 'error' });
       return;
@@ -53,7 +57,8 @@ export default function ArticleScreen() {
     return () => controller.current?.abort();
   }, [load]);
 
-  const goBack = () => (router.canGoBack() ? router.back() : router.replace('/learn?tab=guides'));
+  const goBack = () =>
+    router.canGoBack() ? router.back() : router.replace(HAS_WORDPRESS ? '/learn?tab=guides' : '/learn');
 
   let body: React.ReactNode;
   if (state.status === 'loading') {
@@ -61,6 +66,13 @@ export default function ArticleScreen() {
       <View style={styles.center}>
         <ActivityIndicator size="large" color={Colors.primary} />
         <Text style={styles.message}>{t('article.loading')}</Text>
+      </View>
+    );
+  } else if (state.status === 'off') {
+    body = (
+      <View style={styles.center}>
+        <Ionicons name="document-text-outline" size={36} color={Colors.muted} />
+        <Text style={styles.message}>{t('article.off')}</Text>
       </View>
     );
   } else if (state.status === 'error') {

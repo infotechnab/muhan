@@ -6,7 +6,7 @@ import Colors, { Fonts, Radius } from '@/constants/Colors';
 import { LANGUAGES, LANGUAGE_NAMES, setLanguage } from '@/i18n';
 
 interface LanguageToggleProps {
-  /** `dark` for use on the green header backgrounds. */
+  /** `dark` for use on the dark (ink) header backgrounds. */
   tone?: 'light' | 'dark';
   style?: StyleProp<ViewStyle>;
 }

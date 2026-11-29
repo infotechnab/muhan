@@ -25,6 +25,7 @@ const en = {
     google: 'Continue with Google',
     guest: 'Continue as guest',
     footnote: 'Guests can play, but scores are only saved when you sign in.',
+    privacy: 'Privacy policy',
     finishing: 'Finishing signing in…',
   },
   home: {
@@ -37,6 +38,31 @@ const en = {
       'You are playing as a guest, so your scores are not saved. Sign in with Google to keep them.',
     startGame: 'Start a new game',
     safetyGuides: 'Read safety guides',
+    banners: {
+      label: 'What you can do in Muhan',
+      show: 'Show card {{number}} of {{count}}',
+      learn: {
+        eyebrow: 'Learn',
+        title: 'Know what to do around wildlife',
+        body: 'Play quizzes and read safety guides, in English or Nepali.',
+        bodyQuizzes: 'Play quizzes on staying safe, in English or Nepali.',
+        action: 'Play a quiz',
+      },
+      report: {
+        eyebrow: 'Report',
+        title: 'Seen wildlife? Report it',
+        body: "Reports reach park and municipality staff, and wait on your phone until you're back in signal.",
+        bodyWeb:
+          "Reports reach park and municipality staff. Offline, keep this page open and Muhan sends them when you're back online.",
+        action: 'Make a report',
+      },
+      community: {
+        eyebrow: 'Community',
+        title: 'Ask and share with others',
+        body: 'Share tips and questions with visitors, guides and local people.',
+        action: 'Open the community',
+      },
+    },
   },
   overview: {
     title: 'Human–wildlife conflict',
@@ -55,6 +81,7 @@ const en = {
   learn: {
     title: 'Learn',
     subtitle: 'Quizzes, safety guides and documents',
+    subtitleQuizzes: 'Quizzes on staying safe around wildlife',
     tabs: {
       quizzes: 'Quizzes',
       guides: 'Guides',
@@ -84,6 +111,7 @@ const en = {
     loading: 'Loading…',
     error: "Couldn't load this article. Check your connection.",
     offline: 'No connection. Showing the copy saved on this phone.',
+    off: "Safety guides aren't available in this version of Muhan.",
   },
   quiz: {
     title: 'Choose your quiz',
@@ -135,6 +163,7 @@ const en = {
     averageScore: 'Average score',
     help: 'Help and feedback',
     about: 'About Muhan',
+    privacy: 'Privacy policy',
     signOut: 'Sign out',
     leaveGuest: 'Leave guest mode',
   },
@@ -898,6 +927,12 @@ const en = {
     title: 'Not found',
     body: "This screen doesn't exist.",
     home: 'Go to the home screen',
+  },
+  setup: {
+    title: "Muhan can't start",
+    body: "This copy of the app has no server address, so it can't sign you in or send reports. Please try again later.",
+    detail:
+      "For the team: set EXPO_PUBLIC_APP_URL to the Muhan dashboard's address (see .env.example), then build the app again or restart the web container.",
   },
 };
 

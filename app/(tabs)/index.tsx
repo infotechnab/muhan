@@ -1,31 +1,25 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, Image, FlatList, Dimensions, ScrollView } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, Text, StyleSheet, Image, ScrollView } from 'react-native';
 import { router } from 'expo-router';
 import { useAuth } from '@/context/AuthContext';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import Colors, { Fonts, Radius } from '@/constants/Colors';
 import Button from '@/components/Button';
-import {BASE_API_URL} from '@/constants/ApiConfig';
+import {BASE_API_URL, HAS_WORDPRESS} from '@/constants/ApiConfig';
 import {authHeaders} from '@/lib/session';
 import { useTranslation } from 'react-i18next';
 import ConflictOverview from '@/components/ConflictOverview';
+import HomeBanners from '@/components/home/HomeBanners';
 
-const { width } = Dimensions.get('window');
+// The screen's side padding. The banners run under it on phones.
+const SIDE = 20;
 
 export default function HomeScreen() {
   const { t } = useTranslation();
-  const { user, signOut, isLoading } = useAuth();
+  const { user, isLoading } = useAuth();
   const [totalGamesPlayed, setTotalGamesPlayed] = useState<number | null>(null);
   const [averageScore, setAverageScore] = useState<number | null>(null);
-  const flatListRef = useRef<FlatList<string>>(null);
-  const [currentIndex, setCurrentIndex] = useState(0);
-
-  const images = [
-    require('../../assets/images/HWC_Banner1.png'),
-    require('../../assets/images/HWC_Banner2.png'),
-  ];
-
 
   React.useEffect(() => {
     if (!isLoading && !user) {
@@ -87,23 +81,9 @@ export default function HomeScreen() {
     fetchAverageScore();
   }, [user]);
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      const nextIndex = (currentIndex + 1) % images.length;
-      setCurrentIndex(nextIndex);
-      flatListRef.current?.scrollToIndex({ index: nextIndex, animated: true });
-    }, 5000);
-
-    return () => clearInterval(interval);
-  }, [currentIndex]);
-
   if (!user) {
     return null;
   }
-
-  const renderItem = ({ item }: { item: any }) => (
-    <Image source={item} style={styles.bannerImage} accessibilityIgnoresInvertColors />
-  );
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
@@ -123,16 +103,7 @@ export default function HomeScreen() {
         </View>
 
         <View style={styles.content}>
-          <FlatList
-            ref={flatListRef}
-            data={images}
-            renderItem={renderItem}
-            keyExtractor={(item, index) => index.toString()}
-            horizontal
-            pagingEnabled
-            showsHorizontalScrollIndicator={false}
-            style={styles.banner}
-          />
+          <HomeBanners bleed={SIDE} />
 
           <Text style={styles.sectionTitle}>{t('home.progressTitle')}</Text>
           <View style={styles.statsContainer}>
@@ -159,13 +130,15 @@ export default function HomeScreen() {
             icon={<Ionicons name="game-controller-outline" size={22} color={Colors.onDark} />}
             style={styles.startButton}
           />
-          <Button
-            label={t('home.safetyGuides')}
-            variant="secondary"
-            onPress={() => router.push('/learn?tab=guides')}
-            icon={<Ionicons name="shield-checkmark-outline" size={22} color={Colors.primary} />}
-            style={styles.guidesButton}
-          />
+          {HAS_WORDPRESS && (
+            <Button
+              label={t('home.safetyGuides')}
+              variant="secondary"
+              onPress={() => router.push('/learn?tab=guides')}
+              icon={<Ionicons name="shield-checkmark-outline" size={22} color={Colors.primary} />}
+              style={styles.guidesButton}
+            />
+          )}
           <Button
             label={t('publicProfile.findPeople')}
             variant="secondary"
@@ -192,7 +165,7 @@ const styles = StyleSheet.create({
   },
   header: {
     backgroundColor: Colors.primaryDark,
-    paddingHorizontal: 20,
+    paddingHorizontal: SIDE,
     paddingTop: 16,
     paddingBottom: 28,
   },
@@ -216,17 +189,9 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   content: {
-    paddingHorizontal: 20,
+    paddingHorizontal: SIDE,
     paddingTop: 20,
     paddingBottom: 32,
-  },
-  banner: {
-    marginBottom: 24,
-  },
-  bannerImage: {
-    width: width - 40,
-    height: 180,
-    borderRadius: Radius.lg,
   },
   sectionTitle: {
     fontFamily: Fonts.semibold,
