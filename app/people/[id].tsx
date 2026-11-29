@@ -9,16 +9,24 @@ import Colors, { Fonts, Radius } from '@/constants/Colors';
 import Button from '@/components/Button';
 import { EarnedBadges } from '@/components/achievements/Badges';
 import LevelChip from '@/components/achievements/LevelChip';
+import ReportPanel from '@/components/community/ReportPanel';
+import SmallAction from '@/components/community/SmallAction';
 import ScreenHeader from '@/components/report/ScreenHeader';
+import { useReporter } from '@/context/ReporterContext';
 import { currentLanguage } from '@/i18n';
 import { formatDate, formatMonth } from '@/lib/format';
 import {
   CHECKED_ROLES,
   getProfile,
   parkName,
+  PROFILE_REPORT_REASONS,
+  ProfileReportReason,
+  ProfileViewer,
   PublicProfileDetail,
+  reportProfile,
   whatsappNumber,
 } from '@/lib/profile';
+import { ReporterError } from '@/lib/reporter';
 
 /** "+977 98XXXXXXXX" for +97798XXXXXXXX. */
 const showNumber = (phone: string) =>
@@ -36,16 +44,26 @@ export default function PersonScreen() {
   >('loading');
   const [profile, setProfile] = useState<PublicProfileDetail | null>(null);
   const state = validId ? loaded : 'missing';
+  const { reporter, headers, expire } = useReporter();
+  /** Only with the reporting sign-in. */
+  const [viewer, setViewer] = useState<ProfileViewer | null>(null);
+  const [reporting, setReporting] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [reportError, setReportError] = useState<string | null>(null);
+  const [reportSent, setReportSent] = useState(false);
 
-  // The caller shows "loading" first.
+  // The caller shows "loading" first. Signed in, the answer also says
+  // whether this is the reporter's own profile and whether they reported it.
+  const reporterId = reporter?.id ?? null;
   const load = useCallback(() => {
-    getProfile(profileId)
+    getProfile(profileId, reporterId !== null ? headers() : undefined)
       .then((found) => {
-        setProfile(found);
+        setProfile(found?.profile ?? null);
+        setViewer(found?.viewer ?? null);
         setLoaded(found ? 'ready' : 'missing');
       })
       .catch(() => setLoaded('failed'));
-  }, [profileId]);
+  }, [profileId, reporterId, headers]);
 
   useEffect(() => {
     if (validId) load();
@@ -58,6 +76,42 @@ export default function PersonScreen() {
 
   const leave = () =>
     router.canGoBack() ? router.back() : router.replace('/people');
+
+  const sendReport = async (reason: ProfileReportReason, note: string) => {
+    setSending(true);
+    setReportError(null);
+    try {
+      await reportProfile(profileId, reason, note, headers());
+      setReporting(false);
+      setReportSent(true);
+      setViewer((current) =>
+        current ? { ...current, reported: true } : current,
+      );
+    } catch (failure) {
+      if (failure instanceof ReporterError && failure.code === 'unauthorized') {
+        expire();
+        router.push({
+          pathname: '/phone',
+          params: { next: `/people/${profileId}` },
+        });
+        return;
+      }
+      if (failure instanceof ReporterError && failure.code === 'not_found') {
+        setReportError(t('people.notFound'));
+        return;
+      }
+      const code = failure instanceof ReporterError ? failure.code : 'unknown';
+      const key =
+        failure instanceof ReporterError && failure.serverCode === 'daily_limit'
+          ? 'daily_limit'
+          : code === 'suspended' || code === 'too_many' || code === 'network'
+            ? code
+            : 'unknown';
+      setReportError(t(`community.errors.${key}`));
+    } finally {
+      setSending(false);
+    }
+  };
 
   let body: React.ReactNode;
   if (state !== 'ready' || !profile) {
@@ -189,6 +243,44 @@ export default function PersonScreen() {
           <Section title={t('people.speaks')}>
             <Text style={styles.bio}>{languages.join(', ')}</Text>
           </Section>
+        ) : null}
+
+        {viewer && !viewer.isSelf ? (
+          <View style={styles.report}>
+            {viewer.reported ? (
+              <Text style={styles.reported} accessibilityLiveRegion="polite">
+                {reportSent
+                  ? t('people.report.sent')
+                  : t('people.report.already')}
+              </Text>
+            ) : (
+              <>
+                <View style={styles.reportRow}>
+                  <SmallAction
+                    icon="flag-outline"
+                    label={t('people.report.button')}
+                    onPress={() => {
+                      setReportError(null);
+                      setReporting(!reporting);
+                    }}
+                  />
+                </View>
+                {reporting ? (
+                  <ReportPanel
+                    title={t('people.report.title')}
+                    reasons={PROFILE_REPORT_REASONS}
+                    reasonLabel={(reason) =>
+                      t(`people.report.reasons.${reason}`)
+                    }
+                    sending={sending}
+                    error={reportError}
+                    onCancel={() => setReporting(false)}
+                    onSend={sendReport}
+                  />
+                ) : null}
+              </>
+            )}
+          </View>
         ) : null}
       </ScrollView>
     );
@@ -369,5 +461,18 @@ const styles = StyleSheet.create({
     fontSize: 16,
     lineHeight: 24,
     color: Colors.ink,
+  },
+  report: {
+    marginTop: 8,
+    paddingTop: 16,
+    borderTopWidth: 1,
+    borderTopColor: Colors.line,
+  },
+  reportRow: { flexDirection: 'row' },
+  reported: {
+    fontFamily: Fonts.medium,
+    fontSize: 15,
+    lineHeight: 22,
+    color: Colors.inkSoft,
   },
 });

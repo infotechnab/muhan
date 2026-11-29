@@ -30,6 +30,8 @@ export default function Button({
   return (
     <Pressable
       accessibilityRole="button"
+      // The label alone: an icon beside it is decoration.
+      accessibilityLabel={label}
       aria-disabled={disabled}
       onPress={onPress}
       disabled={disabled}

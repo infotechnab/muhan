@@ -262,7 +262,10 @@ const BAD_CHARACTERS = /[<>\u0000-\u0009\u000B-\u001F\u007F-\u009F‪-‮⁦-⁩
 export const cleanBio = (bio: string) =>
   bio.replace(/\r\n?/g, '\n').replace(/\t/g, ' ').trim();
 
-function textProblem(value: string, lines: boolean): ProfileProblem | null {
+export function textProblem(
+  value: string,
+  lines: boolean,
+): ProfileProblem | null {
   if (LINKS.test(value)) return 'links';
   if (PHONE_NUMBERS.test(value)) return 'phone_numbers';
   if (BAD_CHARACTERS.test(value) || (!lines && value.includes('\n')))
@@ -343,17 +346,70 @@ export async function listProfiles(
 }
 
 /** A public profile, or null if it isn't public (any more). */
+/** What a signed-in reporter has to do with a profile they look at. */
+export interface ProfileViewer {
+  isSelf: boolean;
+  reported: boolean;
+}
+
+export interface ProfileView {
+  profile: PublicProfileDetail;
+  /** Only with the reporting sign-in. */
+  viewer: ProfileViewer | null;
+}
+
+/**
+ * A public profile, or null if it isn't public. With the reporting sign-in's
+ * headers, it also says whether it is the reporter's own and whether they
+ * reported it.
+ */
 export async function getProfile(
   id: number,
-): Promise<PublicProfileDetail | null> {
+  headers?: Record<string, string>,
+): Promise<ProfileView | null> {
   try {
-    const body = await request(`profiles/${id}`, { method: 'GET' });
-    return toDetail(body?.profile);
+    const body = await request(`profiles/${id}`, { method: 'GET', headers });
+    const profile = toDetail(body?.profile);
+    if (!profile) return null;
+    const viewer =
+      body?.viewer && typeof body.viewer === 'object'
+        ? {
+            isSelf: body.viewer.is_self === true,
+            reported: body.viewer.reported === true,
+          }
+        : null;
+    return { profile, viewer };
   } catch (error) {
     if (error instanceof ReporterError && error.code === 'not_found')
       return null;
     throw error;
   }
+}
+
+/** Why someone can report a profile, as the dashboard takes them. */
+export const PROFILE_REPORT_REASONS = [
+  'fake',
+  'rude',
+  'unsafe',
+  'spam',
+  'other',
+] as const;
+export type ProfileReportReason = (typeof PROFILE_REPORT_REASONS)[number];
+export const MAX_REPORT_NOTE = 300;
+
+/** Reports someone else's public profile to park staff. */
+export async function reportProfile(
+  id: number,
+  reason: ProfileReportReason,
+  note: string,
+  headers: Record<string, string>,
+): Promise<void> {
+  const cleaned = cleanBio(note).slice(0, MAX_REPORT_NOTE);
+  await request(`profiles/${id}/report`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ reason, note: cleaned || null }),
+  });
 }
 
 /** The signed-in reporter's profile, or null if they haven't made one. */

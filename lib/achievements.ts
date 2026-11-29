@@ -12,6 +12,8 @@ export const BADGES = [
   'jungle_ready',
   'first_sighting',
   'species_25',
+  'helpful_10',
+  'identify_10',
 ] as const;
 export type BadgeKey = (typeof BADGES)[number];
 
