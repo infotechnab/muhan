@@ -1,5 +1,9 @@
 # The Muhan web app. Copy .env.example to .env and set the values first.
 #   docker compose up -d --build
+# The project has its own name, whatever the folder is called, so it never
+# shares containers with another app on the host.
+name: ${COMPOSE_PROJECT_NAME:-muhan-web}
+
 services:
   web:
     build: .

@@ -85,6 +85,16 @@ export async function forgetAlerts(): Promise<void> {
   await AsyncStorage.removeItem(KEY).catch(() => undefined);
 }
 
+/**
+ * Deletes the saved settings on this phone, even in a build that doesn't
+ * offer alerts. Only for lib/serverData.ts. The old server forgets the phone
+ * on its own after 30 days without hearing from it.
+ */
+export async function deleteSavedAlerts(): Promise<void> {
+  if (Platform.OS === 'web') return;
+  await AsyncStorage.removeItem(KEY);
+}
+
 /** The Android channel the alerts arrive on: loud, as they are warnings. */
 export async function prepareAlertChannel(
   name: string,

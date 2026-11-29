@@ -154,6 +154,28 @@ export function loadOutbox(): Promise<void> {
   return loading;
 }
 
+/**
+ * Deletes the saved outbox and its files without loading it, and returns how
+ * many reports were in it. Only for lib/serverData.ts: it runs before the
+ * outbox is loaded, when the reports belong to another server's accounts.
+ */
+export async function deleteSavedOutbox(): Promise<number> {
+  if (!persistent) return 0;
+  if (loading) throw new Error('The outbox is already loaded');
+  let count = 0;
+  try {
+    const saved = await AsyncStorage.getItem(KEY);
+    const parsed = saved ? JSON.parse(saved) : null;
+    if (Array.isArray(parsed?.items)) count = parsed.items.length;
+  } catch {
+    // Unreadable: deleted all the same.
+  }
+  await AsyncStorage.removeItem(KEY);
+  const root = new Directory(Paths.document, FOLDER);
+  if (root.exists) root.delete();
+  return count;
+}
+
 /** Writes the outbox as it is now. Writes happen one after the other. */
 function persist(): Promise<void> {
   if (!persistent) return Promise.resolve();

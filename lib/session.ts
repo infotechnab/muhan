@@ -68,11 +68,38 @@ function createSession(tokenKey: string, userKey: string): SecureSession {
   };
 }
 
-export const quizSession = createSession('hwc_quiz_token', 'hwc_quiz_user');
-export const reporterSession = createSession(
-  'muhan_reporter_token',
-  'muhan_reporter_user',
-);
+const QUIZ_KEYS = ['muhan_quiz_token', 'muhan_quiz_user'] as const;
+const REPORTER_KEYS = ['muhan_reporter_token', 'muhan_reporter_user'] as const;
+// Builds before the server check kept the quiz sign-in under the HWC app's names.
+const OLD_KEYS = ['hwc_quiz_token', 'hwc_quiz_user'] as const;
+
+export const quizSession = createSession(...QUIZ_KEYS);
+export const reporterSession = createSession(...REPORTER_KEYS);
+
+/** Tokens deleted from this phone, so the server that issued them can revoke them. */
+export interface DeletedTokens {
+  quiz: string | null;
+  reporter: string | null;
+}
+
+/**
+ * Deletes every saved sign-in from this phone without loading it, including
+ * those kept under the old names, and returns the tokens it deleted. Only for
+ * lib/serverData.ts, which runs it before the app starts.
+ */
+export async function deleteSavedSessions(): Promise<DeletedTokens> {
+  if (!persistent) return { quiz: null, reporter: null };
+  // A token that can't be read is still deleted.
+  const read = (key: string) => SecureStore.getItemAsync(key).catch(() => null);
+  const tokens = {
+    quiz: await read(QUIZ_KEYS[0]),
+    reporter: await read(REPORTER_KEYS[0]),
+  };
+  for (const key of [...QUIZ_KEYS, ...REPORTER_KEYS, ...OLD_KEYS]) {
+    await SecureStore.deleteItemAsync(key);
+  }
+  return tokens;
+}
 
 // The quiz code uses these names.
 export const saveSession = quizSession.save;
