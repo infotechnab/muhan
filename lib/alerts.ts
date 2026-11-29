@@ -9,7 +9,8 @@ import { request, ReporterError } from '@/lib/reporter';
 
 // Nearby wildlife alerts: when someone reports a dangerous animal, the
 // dashboard sends a push notification to phones within 5 km, through Expo's
-// push service (see the dashboard's App\Support\ExpoPush).
+// push service (see the dashboard's App\Support\ExpoPush). The distance is the
+// dashboard's SIGHTING_ALERT_RADIUS_KM; alerts.body says 5 km, so change both.
 //
 // Alerts are off until the reporter turns them on. Then the phone sends the
 // dashboard its push token and where it is, rounded to two decimals (about

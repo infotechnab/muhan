@@ -648,9 +648,9 @@ const en = {
     photos: 'Add a photo (optional)',
     photosHint: 'Up to 3 photos. Only take one if it is safe to.',
     privacy:
-      'Park staff see your name and the exact location. Public alerts show only the area and your first name.',
+      'Park staff see your name and the exact location.',
     alertNote:
-      'Park officials and people within 5 km will get an alert by SMS or email, with the location and your name.',
+      'Park officials for the area also get a text with the exact location, your name and your number. People nearby who turned on alerts get a warning without your name.',
     send: 'Send sighting',
     required: {
       animal: 'Choose the animal.',
