@@ -52,7 +52,7 @@ export const dateFieldStyles = StyleSheet.create({
   },
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(15,59,36,0.45)',
+    backgroundColor: Colors.scrim,
     justifyContent: 'flex-end',
   },
   sheet: {

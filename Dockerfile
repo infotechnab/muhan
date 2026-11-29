@@ -16,8 +16,9 @@ ENV CI=1 EXPO_NO_TELEMETRY=1
 COPY package.json package-lock.json .npmrc ./
 RUN npm ci --no-audit --no-fund
 COPY . .
-# No .env is copied (.dockerignore): the built-in values are the defaults in
-# constants/ApiConfig.ts, and the container's settings replace them.
+# No .env is copied (.dockerignore), so no dashboard address is built in: the
+# container passes its settings to the browser when it starts, and doesn't
+# start without EXPO_PUBLIC_APP_URL (docker/05-muhan-env.envsh).
 RUN npx expo export --platform web --output-dir /app/dist/web
 
 FROM nginxinc/nginx-unprivileged:1.29-alpine

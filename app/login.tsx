@@ -7,6 +7,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AntDesign } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import LanguageToggle from '@/components/LanguageToggle';
+import { PRIVACY_URL } from '@/constants/ApiConfig';
+import { openLink } from '@/lib/links';
 
 export default function LoginScreen() {
   const { t } = useTranslation();
@@ -68,6 +70,15 @@ export default function LoginScreen() {
           <Text style={styles.guestButtonText}>{t('login.guest')}</Text>
         </Pressable>
         <Text style={styles.footnote}>{t('login.footnote')}</Text>
+        {PRIVACY_URL ? (
+          <Pressable
+            accessibilityRole="link"
+            onPress={() => openLink(PRIVACY_URL)}
+            style={({ pressed }) => [styles.privacyLink, pressed && styles.privacyPressed]}
+          >
+            <Text style={styles.privacyText}>{t('login.privacy')}</Text>
+          </Pressable>
+        ) : null}
       </View>
     </SafeAreaView>
   );
@@ -164,5 +175,23 @@ const styles = StyleSheet.create({
     lineHeight: 18,
     color: Colors.onDarkMuted,
     textAlign: 'center',
+  },
+  privacyLink: {
+    alignSelf: 'center',
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: 12,
+    marginTop: 4,
+    borderRadius: Radius.sm,
+  },
+  privacyPressed: {
+    backgroundColor: Colors.primary,
+  },
+  privacyText: {
+    fontFamily: Fonts.medium,
+    fontSize: 14,
+    lineHeight: 20,
+    color: Colors.onDark,
+    textDecorationLine: 'underline',
   },
 });

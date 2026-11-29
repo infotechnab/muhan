@@ -199,7 +199,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(23,32,26,0.75)',
+    backgroundColor: Colors.scrimStrong,
   },
   buttons: {
     flexDirection: 'row',

@@ -5,12 +5,21 @@ import { setting } from '@/constants/runtimeEnv';
 // The web app's Docker image can also set them when it starts (runtimeEnv.ts).
 // Don't put secrets here: anything in the app bundle can be read by users.
 // Player calls are authorised with the token from lib/session.ts instead.
-const APP_URl = (
-  setting('EXPO_PUBLIC_APP_URL', process.env.EXPO_PUBLIC_APP_URL) ??
-  'https://ntncbcc.org.np/hwcnepal'
-).replace(/\/$/, '');
 
-const BASE_API_URL = `${APP_URl}/api/v1`;
+/** An http(s) address without the trailing slash, or '' if it isn't one. */
+function webAddress(value: string | undefined): string {
+  const url = (value ?? '').trim().replace(/\/+$/, '');
+  return /^https?:\/\/[^\s/?#]+[^\s]*$/i.test(url) ? url : '';
+}
+
+// The Muhan dashboard, which serves the API. There is no built-in default, so
+// that a build can't talk to another organisation's server by mistake: without
+// it the app shows a "not set up" screen (app/_layout.tsx), EAS builds stop
+// (app.config.ts) and the web container doesn't start (docker/05-muhan-env.envsh).
+const APP_URL = webAddress(setting('EXPO_PUBLIC_APP_URL', process.env.EXPO_PUBLIC_APP_URL));
+const HAS_SERVER = APP_URL !== '';
+
+const BASE_API_URL = `${APP_URL}/api/v1`;
 
 // Google sign-in. Muhan (com.salyani.muhan) needs its own Android and iOS
 // OAuth clients; the web client also needs each web origin registered.
@@ -30,13 +39,14 @@ const GOOGLE_IOS_CLIENT_ID =
     process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
   ) ?? '';
 
-// Safety guides and documents come from the NTNC WordPress site.
-const WORDPRESS_API_URL = (
+// Safety guides and documents come from a WordPress site's REST API (see
+// .env.example). Without it, the guide and document lists show their error.
+const WORDPRESS_API_URL = webAddress(
   setting(
     'EXPO_PUBLIC_WORDPRESS_API_URL',
     process.env.EXPO_PUBLIC_WORDPRESS_API_URL,
-  ) ?? 'https://ntncbcc.org.np/wp-json/wp/v2'
-).replace(/\/$/, '');
+  ),
+);
 const WP_GUIDES_CATEGORY =
   Number(
     setting(
@@ -70,10 +80,21 @@ const MAP_ATTRIBUTION_URL =
 
 // Muhan's web address. The phone apps' map sends it as the page address, since
 // tile servers ask apps to identify themselves.
-const WEB_URL = (
-  setting('EXPO_PUBLIC_WEB_URL', process.env.EXPO_PUBLIC_WEB_URL) ??
-  'https://muhan.salyani.com'
-).replace(/\/$/, '');
+const WEB_URL =
+  webAddress(setting('EXPO_PUBLIC_WEB_URL', process.env.EXPO_PUBLIC_WEB_URL)) ||
+  'https://muhan.salyani.com';
+
+// Pages that Profile and the sign-in screen link to. By default they are the
+// dashboard's public pages: its homepage, contact form and privacy notice.
+const ABOUT_URL =
+  webAddress(setting('EXPO_PUBLIC_ABOUT_URL', process.env.EXPO_PUBLIC_ABOUT_URL)) ||
+  (HAS_SERVER ? `${APP_URL}/` : '');
+const HELP_URL =
+  webAddress(setting('EXPO_PUBLIC_HELP_URL', process.env.EXPO_PUBLIC_HELP_URL)) ||
+  (HAS_SERVER ? `${APP_URL}/contact` : '');
+const PRIVACY_URL =
+  webAddress(setting('EXPO_PUBLIC_PRIVACY_URL', process.env.EXPO_PUBLIC_PRIVACY_URL)) ||
+  (HAS_SERVER ? `${APP_URL}/privacy` : '');
 
 // The WordPress post with park emergency phone numbers.
 const EMERGENCY_ARTICLE_ID =
@@ -86,7 +107,8 @@ const EMERGENCY_ARTICLE_ID =
 
 export {
   BASE_API_URL,
-  APP_URl,
+  APP_URL,
+  HAS_SERVER,
   GOOGLE_WEB_CLIENT_ID,
   GOOGLE_ANDROID_CLIENT_ID,
   GOOGLE_IOS_CLIENT_ID,
@@ -97,5 +119,8 @@ export {
   MAP_ATTRIBUTION,
   MAP_ATTRIBUTION_URL,
   WEB_URL,
+  ABOUT_URL,
+  HELP_URL,
+  PRIVACY_URL,
   EMERGENCY_ARTICLE_ID,
 };
