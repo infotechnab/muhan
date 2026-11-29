@@ -13,7 +13,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 
 import Colors, { Fonts, Radius } from '@/constants/Colors';
-import { EMERGENCY_ARTICLE_ID } from '@/constants/ApiConfig';
+import { EMERGENCY_ARTICLE_ID, HAS_WORDPRESS } from '@/constants/ApiConfig';
 import Button from '@/components/Button';
 import { useAuth } from '@/context/AuthContext';
 import { useOutbox } from '@/context/OutboxContext';
@@ -78,16 +78,19 @@ export default function ReportScreen() {
               <Ionicons name="call" size={18} color={Colors.onDark} />
               <Text style={styles.callText}>{t('report.callPolice')}</Text>
             </Pressable>
-            <Pressable
-              accessibilityRole="link"
-              onPress={() => router.push(`/article/${EMERGENCY_ARTICLE_ID}`)}
-              style={({ pressed }) => [
-                styles.numbersButton,
-                pressed && styles.numbersPressed,
-              ]}
-            >
-              <Text style={styles.numbersText}>{t('report.parkNumbers')}</Text>
-            </Pressable>
+            {/* The numbers are a post on the guides' WordPress site. */}
+            {HAS_WORDPRESS && (
+              <Pressable
+                accessibilityRole="link"
+                onPress={() => router.push(`/article/${EMERGENCY_ARTICLE_ID}`)}
+                style={({ pressed }) => [
+                  styles.numbersButton,
+                  pressed && styles.numbersPressed,
+                ]}
+              >
+                <Text style={styles.numbersText}>{t('report.parkNumbers')}</Text>
+              </Pressable>
+            )}
           </View>
         </View>
 

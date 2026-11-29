@@ -45,12 +45,15 @@ const en = {
         eyebrow: 'Learn',
         title: 'Know what to do around wildlife',
         body: 'Play quizzes and read safety guides, in English or Nepali.',
+        bodyQuizzes: 'Play quizzes on staying safe, in English or Nepali.',
         action: 'Play a quiz',
       },
       report: {
         eyebrow: 'Report',
         title: 'Seen wildlife? Report it',
         body: "Reports reach park and municipality staff, and wait on your phone until you're back in signal.",
+        bodyWeb:
+          "Reports reach park and municipality staff. Offline, keep this page open and Muhan sends them when you're back online.",
         action: 'Make a report',
       },
       community: {
@@ -78,6 +81,7 @@ const en = {
   learn: {
     title: 'Learn',
     subtitle: 'Quizzes, safety guides and documents',
+    subtitleQuizzes: 'Quizzes on staying safe around wildlife',
     tabs: {
       quizzes: 'Quizzes',
       guides: 'Guides',
@@ -107,6 +111,7 @@ const en = {
     loading: 'Loading…',
     error: "Couldn't load this article. Check your connection.",
     offline: 'No connection. Showing the copy saved on this phone.',
+    off: "Safety guides aren't available in this version of Muhan.",
   },
   quiz: {
     title: 'Choose your quiz',

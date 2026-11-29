@@ -5,12 +5,15 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
 import Colors, { Fonts } from '@/constants/Colors';
+import { HAS_WORDPRESS } from '@/constants/ApiConfig';
 import { useAuth } from '@/context/AuthContext';
 import QuizPicker from '@/components/learn/QuizPicker';
 import ArticleList from '@/components/learn/ArticleList';
 
-const TABS = ['quizzes', 'guides', 'documents'] as const;
-type Tab = (typeof TABS)[number];
+type Tab = 'quizzes' | 'guides' | 'documents';
+
+// Guides and documents come from WordPress. Without it, Learn has quizzes only.
+const TABS: readonly Tab[] = HAS_WORDPRESS ? ['quizzes', 'guides', 'documents'] : ['quizzes'];
 
 const isTab = (value: unknown): value is Tab => TABS.includes(value as Tab);
 
@@ -33,25 +36,29 @@ export default function LearnScreen() {
         <Text style={styles.title} accessibilityRole="header">
           {t('learn.title')}
         </Text>
-        <Text style={styles.subtitle}>{t('learn.subtitle')}</Text>
-        <View style={styles.tabs} accessibilityRole="tablist">
-          {TABS.map((name) => {
-            const selected = name === tab;
-            return (
-              <Pressable
-                key={name}
-                accessibilityRole="tab"
-                aria-selected={selected}
-                onPress={() => router.setParams({ tab: name })}
-                style={({ pressed }) => [styles.tab, selected && styles.tabSelected, pressed && !selected && styles.tabPressed]}
-              >
-                <Text style={[styles.tabText, selected && styles.tabTextSelected]} numberOfLines={1}>
-                  {t(`learn.tabs.${name}`)}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
+        <Text style={styles.subtitle}>
+          {HAS_WORDPRESS ? t('learn.subtitle') : t('learn.subtitleQuizzes')}
+        </Text>
+        {TABS.length > 1 && (
+          <View style={styles.tabs} accessibilityRole="tablist">
+            {TABS.map((name) => {
+              const selected = name === tab;
+              return (
+                <Pressable
+                  key={name}
+                  accessibilityRole="tab"
+                  aria-selected={selected}
+                  onPress={() => router.setParams({ tab: name })}
+                  style={({ pressed }) => [styles.tab, selected && styles.tabSelected, pressed && !selected && styles.tabPressed]}
+                >
+                  <Text style={[styles.tabText, selected && styles.tabTextSelected]} numberOfLines={1}>
+                    {t(`learn.tabs.${name}`)}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        )}
       </View>
 
       <View style={styles.body}>

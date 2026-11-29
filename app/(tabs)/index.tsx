@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import Colors, { Fonts, Radius } from '@/constants/Colors';
 import Button from '@/components/Button';
-import {BASE_API_URL} from '@/constants/ApiConfig';
+import {BASE_API_URL, HAS_WORDPRESS} from '@/constants/ApiConfig';
 import {authHeaders} from '@/lib/session';
 import { useTranslation } from 'react-i18next';
 import ConflictOverview from '@/components/ConflictOverview';
@@ -130,13 +130,15 @@ export default function HomeScreen() {
             icon={<Ionicons name="game-controller-outline" size={22} color={Colors.onDark} />}
             style={styles.startButton}
           />
-          <Button
-            label={t('home.safetyGuides')}
-            variant="secondary"
-            onPress={() => router.push('/learn?tab=guides')}
-            icon={<Ionicons name="shield-checkmark-outline" size={22} color={Colors.primary} />}
-            style={styles.guidesButton}
-          />
+          {HAS_WORDPRESS && (
+            <Button
+              label={t('home.safetyGuides')}
+              variant="secondary"
+              onPress={() => router.push('/learn?tab=guides')}
+              icon={<Ionicons name="shield-checkmark-outline" size={22} color={Colors.primary} />}
+              style={styles.guidesButton}
+            />
+          )}
           <Button
             label={t('publicProfile.findPeople')}
             variant="secondary"

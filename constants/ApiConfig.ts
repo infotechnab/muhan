@@ -40,13 +40,16 @@ const GOOGLE_IOS_CLIENT_ID =
   ) ?? '';
 
 // Safety guides and documents come from a WordPress site's REST API (see
-// .env.example). Without it, the guide and document lists show their error.
+// .env.example). Without it they are off: Learn has quizzes only, and Home's
+// guides button and the Report tab's park emergency numbers (a post on the
+// same site) are hidden.
 const WORDPRESS_API_URL = webAddress(
   setting(
     'EXPO_PUBLIC_WORDPRESS_API_URL',
     process.env.EXPO_PUBLIC_WORDPRESS_API_URL,
   ),
 );
+const HAS_WORDPRESS = WORDPRESS_API_URL !== '';
 const WP_GUIDES_CATEGORY =
   Number(
     setting(
@@ -96,7 +99,7 @@ const PRIVACY_URL =
   webAddress(setting('EXPO_PUBLIC_PRIVACY_URL', process.env.EXPO_PUBLIC_PRIVACY_URL)) ||
   (HAS_SERVER ? `${APP_URL}/privacy` : '');
 
-// The WordPress post with park emergency phone numbers.
+// The WordPress post with park emergency phone numbers. Off with the guides.
 const EMERGENCY_ARTICLE_ID =
   Number(
     setting(
@@ -113,6 +116,7 @@ export {
   GOOGLE_ANDROID_CLIENT_ID,
   GOOGLE_IOS_CLIENT_ID,
   WORDPRESS_API_URL,
+  HAS_WORDPRESS,
   WP_GUIDES_CATEGORY,
   WP_DOCUMENTS_CATEGORY,
   MAP_TILE_URL,
