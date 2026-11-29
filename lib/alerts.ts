@@ -85,6 +85,32 @@ export async function forgetAlerts(): Promise<void> {
   await AsyncStorage.removeItem(KEY).catch(() => undefined);
 }
 
+/**
+ * The push token in the saved settings, whoever they are for, even in a build
+ * that doesn't offer alerts. Only for lib/serverData.ts, so that it can tell
+ * the old server to stop sending alerts to this phone.
+ */
+export async function savedAlertToken(): Promise<string | null> {
+  if (Platform.OS === 'web') return null;
+  try {
+    const saved = await AsyncStorage.getItem(KEY);
+    const token = saved ? JSON.parse(saved)?.token : null;
+    return typeof token === 'string' && token !== '' ? token : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Deletes the saved settings on this phone, even in a build that doesn't
+ * offer alerts. Only for lib/serverData.ts. If the old server can't be told
+ * to stop, it forgets the phone after 30 days without hearing from it.
+ */
+export async function deleteSavedAlerts(): Promise<void> {
+  if (Platform.OS === 'web') return;
+  await AsyncStorage.removeItem(KEY);
+}
+
 /** The Android channel the alerts arrive on: loud, as they are warnings. */
 export async function prepareAlertChannel(
   name: string,

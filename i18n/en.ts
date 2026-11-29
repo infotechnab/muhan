@@ -934,6 +934,18 @@ const en = {
     detail:
       "For the team: set EXPO_PUBLIC_APP_URL to the Muhan dashboard's address (see .env.example), then build the app again or restart the web container.",
   },
+  serverData: {
+    title: "Muhan can't start",
+    body: "Muhan couldn't check or clear what this phone has saved, so it won't start yet.",
+    detail:
+      'Please try again. If this keeps happening, remove Muhan from this phone and install it again.',
+    noticeTitle: 'Unsent reports deleted',
+    notice_one:
+      "You've been signed out, and {{count}} report that hadn't been sent was deleted from this phone. This happens once, when Muhan moves to another server or is updated from an early test version. Please sign in and report it again.",
+    notice_other:
+      "You've been signed out, and {{count}} reports that hadn't been sent were deleted from this phone. This happens once, when Muhan moves to another server or is updated from an early test version. Please sign in and report them again.",
+    ok: 'OK',
+  },
 };
 
 export type Translation = typeof en;

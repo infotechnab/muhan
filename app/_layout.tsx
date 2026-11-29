@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Alert } from 'react-native';
 import { SplashScreen, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useFrameworkReady } from '@/hooks/useFrameworkReady';
@@ -8,16 +9,24 @@ import { ReporterProvider } from '@/context/ReporterContext';
 import { OutboxProvider } from '@/context/OutboxContext';
 import { AlertsProvider } from '@/context/AlertsContext';
 import { useFonts } from 'expo-font';
+import { useTranslation } from 'react-i18next';
 import Colors from '@/constants/Colors';
 import { HAS_SERVER } from '@/constants/ApiConfig';
-import SetupNeeded from '@/components/SetupNeeded';
+import StartProblem from '@/components/StartProblem';
 import { restoreLanguage } from '@/i18n';
+import {
+  dismissServerNotice,
+  prepareServerData,
+  readServerNotice,
+  type ServerDataStatus,
+} from '@/lib/serverData';
 
 // Prevent the splash screen from auto-hiding before asset loading is complete
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   useFrameworkReady();
+  const { t } = useTranslation();
 
   const [fontsLoaded] = useFonts({
     // Mukta covers both English and Nepali (Devanagari) text.
@@ -33,13 +42,44 @@ export default function RootLayout() {
     restoreLanguage().finally(() => setLanguageReady(true));
   }, []);
 
-  const ready = fontsLoaded && languageReady;
+  // What was saved for another dashboard is deleted before anything loads it.
+  const [serverData, setServerData] = useState<ServerDataStatus | null>(null);
+  const [retrying, setRetrying] = useState(false);
+  useEffect(() => {
+    prepareServerData().then(setServerData);
+  }, []);
+  const retryServerData = () => {
+    setRetrying(true);
+    prepareServerData().then((status) => {
+      setRetrying(false);
+      setServerData(status);
+    });
+  };
+
+  const ready = fontsLoaded && languageReady && serverData !== null;
 
   useEffect(() => {
     if (ready) {
       SplashScreen.hideAsync();
     }
   }, [ready]);
+
+  // Says that unsent reports were deleted, at every start until OK is pressed.
+  const noticeChecked = useRef(false);
+  useEffect(() => {
+    if (!ready || serverData !== 'ready' || noticeChecked.current) return;
+    noticeChecked.current = true;
+    readServerNotice().then((count) => {
+      if (count === 0) return;
+      const dismiss = () => void dismissServerNotice();
+      Alert.alert(
+        t('serverData.noticeTitle'),
+        t('serverData.notice', { count }),
+        [{ text: t('serverData.ok'), onPress: dismiss }],
+        { onDismiss: dismiss },
+      );
+    });
+  }, [ready, serverData, t]);
 
   if (!ready) {
     return null;
@@ -50,7 +90,20 @@ export default function RootLayout() {
   if (!HAS_SERVER) {
     return (
       <>
-        <SetupNeeded />
+        <StartProblem problem="setup" />
+        <StatusBar style="dark" />
+      </>
+    );
+  }
+
+  if (serverData === 'failed') {
+    return (
+      <>
+        <StartProblem
+          problem="serverData"
+          onRetry={retryServerData}
+          retrying={retrying}
+        />
         <StatusBar style="dark" />
       </>
     );

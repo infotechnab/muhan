@@ -48,3 +48,16 @@ export async function clearDraft(): Promise<void> {
   if (!persistent) return;
   await AsyncStorage.removeItem(KEY);
 }
+
+/** Whether a draft is saved, without loading it. Only for lib/serverData.ts. */
+export async function hasSavedDraft(): Promise<boolean> {
+  if (!persistent) return false;
+  return (await AsyncStorage.getItem(KEY)) !== null;
+}
+
+/** Deletes the saved draft without loading it. Only for lib/serverData.ts. */
+export async function deleteSavedDraft(): Promise<void> {
+  inMemory = null;
+  if (!persistent) return;
+  await AsyncStorage.removeItem(KEY);
+}

@@ -40,7 +40,7 @@ Expo SDK 58, React Native 0.88, React 19, expo-router (file-based routes in `app
 ```
 app/            screens (expo-router)
 brand/          Muhan logo kit: app icons, splash and logos (see brand/README.md)
-components/     shared UI: Button, ChoiceChips, ConflictOverview, FormField, HtmlContent, LanguageToggle, OptionButton, ProgressBar, SetupNeeded (shown when no dashboard is set); map/ (location picker); achievements/ (level card, badges); community/ (author line, report panel, small actions); home/ (banners); learn/, phone/ and profile/ for those screens
+components/     shared UI: Button, ChoiceChips, ConflictOverview, FormField, HtmlContent, LanguageToggle, OptionButton, ProgressBar, StartProblem (shown instead of the app when no dashboard is set, or the old dashboard's data can't be deleted); map/ (location picker); achievements/ (level card, badges); community/ (author line, report panel, small actions); home/ (banners); learn/, phone/ and profile/ for those screens
 constants/      ApiConfig (reads .env), Colors (the Muhan kit's colours, the same tokens as the dashboard)
 context/        AuthContext (quiz sign-in), QuizContext, ReporterContext (phone sign-in for reporting)
 i18n/           English (en.ts) and Nepali (ne.ts) text, language setup
@@ -59,6 +59,19 @@ All screen text lives in `i18n/en.ts` and `i18n/ne.ts`. Use `const { t } = useTr
 To count quizzes towards a level, the two are linked in My Journal ("Count my quizzes"): the quiz sign-in asks the dashboard for a one-time code and the reporting sign-in sends it back (`lib/achievements.ts`), so both must be signed in on the same device. Each quiz account counts for one phone number.
 
 Each has its own token in `lib/session.ts`. On Android and iOS tokens are kept in the Keychain / Keystore (expo-secure-store). On the web they stay in memory only, because browser storage can be read by any script on the page, so reloading the page signs out.
+
+### When the dashboard changes
+
+On Android and iOS the app saves things that belong to one dashboard: the two sign-ins (and with them the quiz progress), the outbox of reports not sent yet, the nearby alert settings and the conflict report draft. The outbox and the draft are matched to the reporter by id, and a new dashboard's database gives the same ids to other people.
+
+So the app also saves the address of the dashboard it saved them for. When a build has another `EXPO_PUBLIC_APP_URL`, `lib/serverData.ts` deletes all of them when the app starts, before any of it is loaded or sent. If unsent reports or a draft were deleted, the person is told once: they are counted before anything is deleted, so a failed try can't lose the count or add it twice. If something can't be checked or deleted, the app shows an error with Try again instead of starting.
+
+It also asks the old dashboard (`https` only) to end this phone's quiz sign-in (`logout/google`) and to stop sending it nearby alerts (`DELETE alerts/device` with its push token). It doesn't call the reporting `logout`, because that signs the account out everywhere (on hwctest, the HWC Nepal app too) and deletes every phone's alerts. That one token is left unused, as after an uninstall: no phone has it any more.
+
+- Data saved by builds from before this check is deleted once in the same way, as there is no telling which dashboard it was for.
+- The language and the saved safety guides stay.
+- The web app saves none of this, so nothing changes there.
+- It goes by the address alone, so a database that is reset behind the same address isn't noticed.
 
 ### The location map
 
@@ -103,6 +116,7 @@ All settings are environment variables; `.env.example` lists them with example v
 | `EXPO_PUBLIC_MAP_TILE_URL`, `EXPO_PUBLIC_MAP_ATTRIBUTION`, `EXPO_PUBLIC_MAP_ATTRIBUTION_URL` | Map tiles and their credit line (OpenStreetMap by default) |
 | `EXPO_PUBLIC_NEARBY_ALERTS` | `on` to offer nearby wildlife alerts (needs push set up, see below); default `off` |
 | `PORT` | Port of the web app's Docker container (default 8080) |
+| `COMPOSE_PROJECT_NAME` | Docker Compose project name of the web app (default `muhan-web`) |
 
 Every Google client ID must also be listed in the dashboard's `GOOGLE_QUIZ_CLIENT_IDS`, or the API rejects the sign-in.
 
@@ -130,6 +144,7 @@ docker run -d -p 127.0.0.1:8080:8080 --env-file .env --read-only --tmpfs /tmp --
 - Every page has `Cross-Origin-Opener-Policy: same-origin-allow-popups` except `/oauthredirect`, where Google sends the sign-in window back: with the policy there, the browser cuts that window off from the app and Google sign-in can't finish. A proxy in front must not add its own opener policy.
 - The container runs as a normal user and works with a read-only file system. TLS and the domain name are handled by the server's reverse proxy.
 - The dashboard must allow the web app's address for CORS on `/api/v1`.
+- The Compose project is called `muhan-web` (`COMPOSE_PROJECT_NAME`), whatever the folder is called. A copy started before it had that name runs under the folder's name, and its container keeps the port: run `docker compose down` once before updating, or `docker compose -p <old name> down` after (`docker compose ls` lists the names).
 
 ## Phone apps
 
