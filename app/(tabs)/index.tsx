@@ -110,7 +110,7 @@ export default function HomeScreen() {
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
           <Image
-            source={require('../../brand/png/muhan-logo-horizontal-on-dark.png')}
+            source={require('../../assets/images/muhan-logo-horizontal-white.png')}
             style={styles.brandLogo}
             accessibilityRole="image"
             accessibilityLabel="Muhan"
@@ -197,9 +197,9 @@ const styles = StyleSheet.create({
     paddingBottom: 28,
   },
   brandLogo: {
-    // The PNG is 759 × 360.
-    width: 118,
-    height: 56,
+    // The PNG is 420 × 209: three times this size, from brand/svg/muhan-logo-horizontal-white.svg.
+    width: 140,
+    height: 70,
     marginBottom: 16,
   },
   greeting: {

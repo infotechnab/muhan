@@ -37,7 +37,7 @@ export default function LoginScreen() {
       </View>
       <View style={styles.content}>
         <Image
-          source={require('../brand/png/muhan-mark-on-dark-1024.png')}
+          source={require('../brand/png/muhan-badge-512.png')}
           style={styles.logo}
           accessibilityIgnoresInvertColors
         />
