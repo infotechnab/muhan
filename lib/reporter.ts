@@ -36,6 +36,8 @@ export class ReporterError extends Error {
   constructor(
     public code: ReporterErrorCode,
     message?: string,
+    /** For "invalid": the fields the server marked as wrong. */
+    public fields: string[] = [],
   ) {
     super(message ?? code);
     this.name = 'ReporterError';
@@ -74,12 +76,20 @@ function toReporter(id: unknown, user: any): Reporter {
   };
 }
 
-function errorFrom(status: number, message: string): ReporterError {
+function errorFrom(status: number, body: any): ReporterError {
+  const message = typeof body?.message === 'string' ? body.message : '';
   const text = message.toLowerCase();
   if (status === 429) return new ReporterError('too_many', message);
-  if (status === 422) return new ReporterError('invalid', message);
+  if (status === 422) {
+    const errors = body?.errors;
+    const fields =
+      errors && typeof errors === 'object' ? Object.keys(errors) : [];
+    return new ReporterError('invalid', message, fields);
+  }
   if (status === 401) return new ReporterError('unauthorized', message);
   if (status === 404) return new ReporterError('not_found', message);
+  if (status === 409) return new ReporterError('exists', message);
+  if (status === 413) return new ReporterError('too_large', message);
   if (text.includes('not found'))
     return new ReporterError('not_found', message);
   if (text.includes('already exists'))
@@ -92,7 +102,10 @@ function errorFrom(status: number, message: string): ReporterError {
   return new ReporterError('unknown', message);
 }
 
-/** A call to the dashboard's /api/v1, with its errors as ReporterError. */
+/**
+ * A call to the dashboard's /api/v1, with its errors as ReporterError. A
+ * string body is sent as JSON; for FormData, fetch sets the multipart type.
+ */
 export async function request(path: string, init: RequestInit): Promise<any> {
   let response: Response;
   try {
@@ -100,7 +113,9 @@ export async function request(path: string, init: RequestInit): Promise<any> {
       ...init,
       headers: {
         Accept: 'application/json',
-        'Content-Type': 'application/json',
+        ...(typeof init.body === 'string'
+          ? { 'Content-Type': 'application/json' }
+          : null),
         ...(init.headers ?? {}),
       },
     });
@@ -114,10 +129,7 @@ export async function request(path: string, init: RequestInit): Promise<any> {
     // Not JSON.
   }
   if (!response.ok || body?.status === false) {
-    throw errorFrom(
-      response.status,
-      typeof body?.message === 'string' ? body.message : '',
-    );
+    throw errorFrom(response.status, body);
   }
   return body;
 }

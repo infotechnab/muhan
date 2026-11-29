@@ -33,6 +33,8 @@ interface SelectFieldProps<T extends string | number> {
   disabledText?: string;
   /** Allows going back to no choice. */
   clearable?: boolean;
+  /** The text for going back to no choice, such as "All parks". */
+  clearLabel?: string;
 }
 
 /** Normalises text for searching: lower case, no accents or extra spaces. */
@@ -58,6 +60,7 @@ export default function SelectField<T extends string | number>({
   error,
   disabledText,
   clearable = false,
+  clearLabel,
 }: SelectFieldProps<T>) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -181,7 +184,7 @@ export default function SelectField<T extends string | number>({
                   ]}
                 >
                   <Text style={[styles.rowText, styles.clearText]}>
-                    {t('form.clear')}
+                    {clearLabel ?? t('form.clear')}
                   </Text>
                 </Pressable>
               ) : undefined

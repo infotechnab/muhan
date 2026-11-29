@@ -26,6 +26,8 @@ Today:
 - My reports: the reporter's sightings and conflict reports and where they stand
 - Send later: reports that can't be sent (no connection, server busy) are kept on the phone and sent when it can
 - Nearby wildlife alerts on Android and iOS: a push notification when a dangerous animal is reported within 5 km (opt-in, from Profile)
+- Public profiles, from Profile: a name to show, role (visitor, local resident, nature or tour guide, researcher, student), parks and languages. Guides and researchers send a licence or letter for staff to check. A checked guide can show the number they sign in with, never another one. Only people aged 16 or older can make a profile public.
+- Find a guide or expert, from Home and Profile: the public profiles, by role and park, checked ones first
 
 ## Stack
 
