@@ -2,10 +2,10 @@ import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { APP_URL } from '@/constants/ApiConfig';
-import { deleteSavedAlerts, savedAlertToken } from '@/lib/alerts';
+import { deleteSavedAlerts, refreshSavedAlertsSoon, savedAlertToken } from '@/lib/alerts';
 import { deleteSavedDraft, hasSavedDraft } from '@/lib/conflictDraft';
 import { countSavedOutbox, deleteSavedOutbox } from '@/lib/outbox';
-import { deleteSavedSessions, savedTokens } from '@/lib/session';
+import { deleteSavedQuizSession, deleteSavedSessions, savedTokens } from '@/lib/session';
 
 // What the app saves on a phone belongs to one dashboard: the sign-ins, and
 // with them the quiz progress, the outbox, the alert settings and the
@@ -146,12 +146,19 @@ async function savedMove(): Promise<Move | null> {
  * a build for another address stopped part-way and this build is for the old
  * address again: the reports that try deleted are gone, and the notice says
  * so. This waits until the mark is gone, so that they are added only once.
+ *
+ * That try may also have asked this dashboard to end the quiz sign-in and to
+ * stop sending nearby alerts (signOutOfOldServer). So the quiz sign-in is
+ * deleted too, and the alert settings are sent to the dashboard again when
+ * the app opens. The reporting sign-in was never ended.
  */
 async function endMove(move: Move): Promise<void> {
   if (move.from !== current) {
     await AsyncStorage.removeItem(MOVE_KEY).catch(() => undefined);
     return;
   }
+  await deleteSavedQuizSession();
+  await refreshSavedAlertsSoon();
   const left = await countReports();
   const gone = move.reports - left;
   if (gone > 0) {

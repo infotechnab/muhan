@@ -111,6 +111,27 @@ export async function deleteSavedAlerts(): Promise<void> {
   await AsyncStorage.removeItem(KEY);
 }
 
+/**
+ * Has the saved settings sent to the dashboard again when the app opens, as
+ * if they were old, in case it has forgotten this phone. Only for
+ * lib/serverData.ts.
+ */
+export async function refreshSavedAlertsSoon(): Promise<void> {
+  if (Platform.OS === 'web') return;
+  const saved = await AsyncStorage.getItem(KEY);
+  let settings: unknown = null;
+  try {
+    settings = saved ? JSON.parse(saved) : null;
+  } catch {
+    return;
+  }
+  if (typeof settings !== 'object' || settings === null) return;
+  await AsyncStorage.setItem(
+    KEY,
+    JSON.stringify({ ...settings, updatedAt: new Date(0).toISOString() }),
+  );
+}
+
 /** The Android channel the alerts arrive on: loud, as they are warnings. */
 export async function prepareAlertChannel(
   name: string,
