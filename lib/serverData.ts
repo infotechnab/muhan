@@ -2,10 +2,10 @@ import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { APP_URL } from '@/constants/ApiConfig';
-import { deleteSavedAlerts } from '@/lib/alerts';
-import { deleteSavedDraft } from '@/lib/conflictDraft';
-import { deleteSavedOutbox } from '@/lib/outbox';
-import { deleteSavedSessions, type DeletedTokens } from '@/lib/session';
+import { deleteSavedAlerts, savedAlertToken } from '@/lib/alerts';
+import { deleteSavedDraft, hasSavedDraft } from '@/lib/conflictDraft';
+import { countSavedOutbox, deleteSavedOutbox } from '@/lib/outbox';
+import { deleteSavedSessions, savedTokens } from '@/lib/session';
 
 // What the app saves on a phone belongs to one dashboard: the sign-ins, and
 // with them the quiz progress, the outbox, the alert settings and the
@@ -13,7 +13,8 @@ import { deleteSavedSessions, type DeletedTokens } from '@/lib/session';
 // by id, and a new dashboard's database gives the same ids to other people.
 // So the app keeps the address of the dashboard it saved them for, and when a
 // build has another address it deletes all of them before anything is loaded
-// or sent, and signs out of the old dashboard.
+// or sent. It also asks the old dashboard to end this phone's quiz sign-in
+// and to stop sending it nearby alerts.
 //
 // Data saved before the app kept the address is deleted the same way, as
 // there is no telling which dashboard it was for. The language and the saved
@@ -22,7 +23,13 @@ import { deleteSavedSessions, type DeletedTokens } from '@/lib/session';
 
 const SERVER_KEY = 'muhan.server';
 const NOTICE_KEY = 'muhan.server.notice';
-/** How long the old dashboard gets to sign out. */
+/**
+ * The old address whose unsent reports are already in the notice ('' when
+ * the data was saved before the app kept the address), so that trying again
+ * after a failure doesn't count them twice.
+ */
+const COUNTED_KEY = 'muhan.server.counted';
+/** How long the old dashboard gets to answer. */
 const SIGN_OUT_TIMEOUT_MS = 10_000;
 
 /** The address, with the scheme and host in lower case as they don't count. */
@@ -39,8 +46,8 @@ let running: Promise<ServerDataStatus> | null = null;
 
 /**
  * Deletes what was saved for another dashboard. Call before any of it is
- * loaded. 'failed' means some of it couldn't be deleted: the app must not
- * start, and can call this again.
+ * loaded. 'failed' means it couldn't check or delete all of it: the app must
+ * not start, and can call this again.
  */
 export function prepareServerData(): Promise<ServerDataStatus> {
   running ??= check().then((status) => {
@@ -57,24 +64,27 @@ async function check(): Promise<ServerDataStatus> {
     const saved = await AsyncStorage.getItem(SERVER_KEY);
     if (saved === current) return 'ready';
 
-    const [outbox, draft, sessions, alerts] = await Promise.allSettled([
+    // Before anything is deleted, so that a failed delete can't lose them:
+    // the count for the notice, and the tokens for the old dashboard.
+    await countForNotice(saved ?? '');
+    const old = saved
+      ? { ...(await savedTokens()), pushToken: await savedAlertToken() }
+      : null;
+
+    const results = await Promise.allSettled([
       deleteSavedOutbox(),
       deleteSavedDraft(),
       deleteSavedSessions(),
       deleteSavedAlerts(),
     ]);
-    if (sessions.status === 'fulfilled' && saved)
-      void signOutOfOldServer(saved, sessions.value);
-    const deleted =
-      (outbox.status === 'fulfilled' ? outbox.value : 0) +
-      (draft.status === 'fulfilled' && draft.value ? 1 : 0);
-    if (deleted > 0) await addToNotice(deleted);
-
-    const failed = [outbox, draft, sessions, alerts].find(
-      (result) => result.status === 'rejected',
-    );
+    // Even if a delete failed: the phone is done with the old dashboard. A
+    // second try asks again with what is left, which does no harm.
+    if (saved && old) void signOutOfOldServer(saved, old);
+    const failed = results.find((result) => result.status === 'rejected');
     if (failed) throw failed.reason;
+
     await AsyncStorage.setItem(SERVER_KEY, current);
+    await AsyncStorage.removeItem(COUNTED_KEY).catch(() => undefined);
     return 'ready';
   } catch (error) {
     console.warn('Could not delete the data saved for another server', error);
@@ -83,34 +93,60 @@ async function check(): Promise<ServerDataStatus> {
 }
 
 /**
- * Revokes the deleted tokens on the dashboard that issued them, as Sign out
- * does. For the reporter, that also stops the nearby alerts it sends this
- * phone. Only tried once: if the dashboard can't be reached, its tokens are
- * no use to anyone, as no phone has them now, and it forgets the phone for
- * alerts after 30 days without hearing from it.
+ * Adds the unsent reports saved for the old dashboard (the outbox, and a
+ * conflict report draft as one) to the notice, together with the mark that
+ * they are counted. If that can't be saved, nothing is deleted.
+ */
+async function countForNotice(from: string): Promise<void> {
+  if ((await AsyncStorage.getItem(COUNTED_KEY)) === from) return;
+  const reports =
+    (await countSavedOutbox()) + ((await hasSavedDraft()) ? 1 : 0);
+  const entries: [string, string][] = [[COUNTED_KEY, from]];
+  if (reports > 0) {
+    const before = Number(await AsyncStorage.getItem(NOTICE_KEY));
+    const total = (Number.isInteger(before) && before > 0 ? before : 0) + reports;
+    entries.push([NOTICE_KEY, String(total)]);
+  }
+  await AsyncStorage.multiSet(entries);
+}
+
+/**
+ * Asks the old dashboard to end this phone's quiz sign-in and to stop sending
+ * it nearby alerts. The reporting sign-in can't be ended for one phone (the
+ * dashboard's sign-out ends it everywhere, and deletes every phone's alerts),
+ * so that token is left unused, as after an uninstall: no phone has it now.
+ * Errors are ignored. If the dashboard can't be reached, it forgets the phone
+ * for alerts after 30 days without hearing from it.
  */
 async function signOutOfOldServer(
   server: string,
-  tokens: DeletedTokens,
+  old: { quiz: string | null; reporter: string | null; pushToken: string | null },
 ): Promise<void> {
   // Tokens only go over https.
   if (!/^https:\/\/[^\s/?#]+[^\s]*$/i.test(server)) return;
-  const calls: [string, string | null][] = [
-    ['logout/google', tokens.quiz],
-    ['logout', tokens.reporter],
+  const calls: { path: string; method: 'POST' | 'DELETE'; token: string | null; body?: object }[] = [
+    { path: 'logout/google', method: 'POST', token: old.quiz },
+    {
+      path: 'alerts/device',
+      method: 'DELETE',
+      token: old.pushToken ? old.reporter : null,
+      body: { push_token: old.pushToken },
+    },
   ];
   await Promise.allSettled(
-    calls.map(async ([path, token]) => {
+    calls.map(async ({ path, method, token, body }) => {
       if (!token) return;
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), SIGN_OUT_TIMEOUT_MS);
       try {
         await fetch(`${server}/api/v1/${path}`, {
-          method: 'POST',
+          method,
           headers: {
             Accept: 'application/json',
             Authorization: `Bearer ${token}`,
+            ...(body ? { 'Content-Type': 'application/json' } : {}),
           },
+          body: body ? JSON.stringify(body) : undefined,
           signal: controller.signal,
         });
       } catch {
@@ -119,13 +155,6 @@ async function signOutOfOldServer(
         clearTimeout(timer);
       }
     }),
-  );
-}
-
-async function addToNotice(reports: number): Promise<void> {
-  await AsyncStorage.setItem(
-    NOTICE_KEY,
-    String((await readServerNotice()) + reports),
   );
 }
 

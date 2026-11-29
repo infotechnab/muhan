@@ -64,7 +64,9 @@ Each has its own token in `lib/session.ts`. On Android and iOS tokens are kept i
 
 On Android and iOS the app saves things that belong to one dashboard: the two sign-ins (and with them the quiz progress), the outbox of reports not sent yet, the nearby alert settings and the conflict report draft. The outbox and the draft are matched to the reporter by id, and a new dashboard's database gives the same ids to other people.
 
-So the app also saves the address of the dashboard it saved them for. When a build has another `EXPO_PUBLIC_APP_URL`, `lib/serverData.ts` deletes all of them when the app starts, before any of it is loaded or sent. It then asks the old dashboard (`https` only) to revoke the deleted tokens, as Sign out does, which also stops its nearby alerts to the phone. If unsent reports or a draft were deleted, the person is told once. If something can't be deleted, the app shows an error with Try again instead of starting.
+So the app also saves the address of the dashboard it saved them for. When a build has another `EXPO_PUBLIC_APP_URL`, `lib/serverData.ts` deletes all of them when the app starts, before any of it is loaded or sent. If unsent reports or a draft were deleted, the person is told once: they are counted before anything is deleted, so a failed try can't lose the count or add it twice. If something can't be checked or deleted, the app shows an error with Try again instead of starting.
+
+It also asks the old dashboard (`https` only) to end this phone's quiz sign-in (`logout/google`) and to stop sending it nearby alerts (`DELETE alerts/device` with its push token). It doesn't call the reporting `logout`, because that signs the account out everywhere (on hwctest, the HWC Nepal app too) and deletes every phone's alerts. That one token is left unused, as after an uninstall: no phone has it any more.
 
 - Data saved by builds from before this check is deleted once in the same way, as there is no telling which dashboard it was for.
 - The language and the saved safety guides stay.

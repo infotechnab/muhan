@@ -155,25 +155,37 @@ export function loadOutbox(): Promise<void> {
 }
 
 /**
- * Deletes the saved outbox and its files without loading it, and returns how
- * many reports were in it. Only for lib/serverData.ts: it runs before the
- * outbox is loaded, when the reports belong to another server's accounts.
+ * How many reports the saved outbox holds, without loading it. Only for
+ * lib/serverData.ts, which counts them before it deletes them.
  */
-export async function deleteSavedOutbox(): Promise<number> {
+export async function countSavedOutbox(): Promise<number> {
   if (!persistent) return 0;
-  if (loading) throw new Error('The outbox is already loaded');
-  let count = 0;
+  const saved = await AsyncStorage.getItem(KEY);
   try {
-    const saved = await AsyncStorage.getItem(KEY);
     const parsed = saved ? JSON.parse(saved) : null;
-    if (Array.isArray(parsed?.items)) count = parsed.items.length;
+    return Array.isArray(parsed?.items) ? parsed.items.length : 0;
   } catch {
-    // Unreadable: deleted all the same.
+    return 0; // Unreadable: nothing to tell, and deleted all the same.
   }
+}
+
+/**
+ * Deletes the saved outbox and its files without loading it. Only for
+ * lib/serverData.ts: it runs before the outbox is loaded, when the reports
+ * belong to another server's accounts.
+ */
+export async function deleteSavedOutbox(): Promise<void> {
+  if (!persistent) return;
+  if (loading) throw new Error('The outbox is already loaded');
   await AsyncStorage.removeItem(KEY);
-  const root = new Directory(Paths.document, FOLDER);
-  if (root.exists) root.delete();
-  return count;
+  // Files left behind are deleted when the outbox loads (removeLeftoverFiles),
+  // as the list no longer points to them.
+  try {
+    const root = new Directory(Paths.document, FOLDER);
+    if (root.exists) root.delete();
+  } catch (error) {
+    console.warn('Could not delete the outbox folder', error);
+  }
 }
 
 /** Writes the outbox as it is now. Writes happen one after the other. */
