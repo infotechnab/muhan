@@ -37,7 +37,8 @@ export default function ResultsScreen() {
       // Format data as expected by backend: array of objects with user_id, question_id, rightWrong
       const dataToSend = answeredQuestions.map((item) => ({
         question_id: item.question.id,
-        rightWrong: item.isCorrect ? 1 : 0,
+        // As text: the server only takes '1' or '0'.
+        rightWrong: item.isCorrect ? '1' : '0',
       }));
 
       try {

@@ -25,6 +25,7 @@ Today:
 - Report tab: emergency numbers, wildlife sighting reports with a map, the phone's location and up to 3 photos, and conflict reports (people, livestock, crops, property) with photos
 - My reports: the reporter's sightings and conflict reports and where they stand, including whether park staff have checked each sighting (and why, if they didn't accept it)
 - My Journal, from Profile: what the reporter's sightings did (checked, waiting, not accepted) and the species they have seen
+- Levels and badges, in My Journal: a level (Newcomer, Explorer, Tracker, Guardian) needs both quizzes passed and sightings park staff checked, and the card shows what the next level needs. Badges: Profile ready, Jungle ready, First sighting, 25 species. Public profiles show the level and the badges earned
 - Send later: reports that can't be sent (no connection, server busy) are kept on the phone and sent when it can
 - Nearby wildlife alerts on Android and iOS: a push notification when a dangerous animal is reported within 5 km (opt-in, from Profile)
 - Public profiles, from Profile: a name to show, role (visitor, local resident, nature or tour guide, researcher, student), parks and languages. Guides and researchers send a licence or letter for staff to check. A checked guide can show the number they sign in with, never another one. Only people aged 16 or older can make a profile public.
@@ -37,7 +38,7 @@ Expo SDK 58, React Native 0.88, React 19, expo-router (file-based routes in `app
 ```
 app/            screens (expo-router)
 brand/          Muhan logo kit: app icons, splash and logos (see brand/README.md)
-components/     shared UI: Button, ChoiceChips, ConflictOverview, FormField, HtmlContent, LanguageToggle, OptionButton, ProgressBar; map/ (location picker); learn/, phone/ and profile/ for those screens
+components/     shared UI: Button, ChoiceChips, ConflictOverview, FormField, HtmlContent, LanguageToggle, OptionButton, ProgressBar; map/ (location picker); achievements/ (level card, badges); learn/, phone/ and profile/ for those screens
 constants/      ApiConfig (reads .env), Colors (theme tokens)
 context/        AuthContext (quiz sign-in), QuizContext, ReporterContext (phone sign-in for reporting)
 i18n/           English (en.ts) and Nepali (ne.ts) text, language setup
@@ -52,6 +53,8 @@ All screen text lives in `i18n/en.ts` and `i18n/ne.ts`. Use `const { t } = useTr
 
 - **Quiz:** Google or guest (`AuthContext`). Anyone can play without giving a phone number.
 - **Reporting:** mobile number + SMS code (`ReporterContext`, screens in `app/phone/`), against the dashboard's `/api/v1/login`, `register` and `validate`. Park staff need a number to follow up on a report.
+
+To count quizzes towards a level, the two are linked in My Journal ("Count my quizzes"): the quiz sign-in asks the dashboard for a one-time code and the reporting sign-in sends it back (`lib/achievements.ts`), so both must be signed in on the same device. Each quiz account counts for one phone number.
 
 Each has its own token in `lib/session.ts`. On Android and iOS tokens are kept in the Keychain / Keystore (expo-secure-store). On the web they stay in memory only, because browser storage can be read by any script on the page, so reloading the page signs out.
 
@@ -100,6 +103,8 @@ All settings are environment variables; `.env.example` lists them with example v
 
 Every Google client ID must also be listed in the dashboard's `GOOGLE_QUIZ_CLIENT_IDS`, or the API rejects the sign-in.
 
+On the web, Google sends the sign-in window back to `/oauthredirect`. In Google Cloud, the web client needs the web app's address as an authorised JavaScript origin (for example `https://muhan.salyani.org`) and `https://muhan.salyani.org/oauthredirect` as an authorised redirect URI.
+
 ## Web app
 
 The web app is a static site served by nginx in Docker. It listens on `PORT` and reads its settings from the container's environment when it starts, so one image works for the test and the live server.
@@ -118,6 +123,7 @@ docker run -d -p 127.0.0.1:8080:8080 --env-file .env --read-only --tmpfs /tmp --
 
 - `docker/05-muhan-env.envsh` writes `/env.js` with the `EXPO_PUBLIC_*` values when the container starts, and `constants/runtimeEnv.ts` reads it in the browser. Values not set there fall back to the defaults in `constants/ApiConfig.ts`.
 - nginx (`docker/default.conf.template`) sends the app's routes to `index.html`, caches the hashed files for a year, and adds security headers, including a Content-Security-Policy that names the dashboard and WordPress servers from the settings.
+- Every page has `Cross-Origin-Opener-Policy: same-origin-allow-popups` except `/oauthredirect`, where Google sends the sign-in window back: with the policy there, the browser cuts that window off from the app and Google sign-in can't finish. A proxy in front must not add its own opener policy.
 - The container runs as a normal user and works with a read-only file system. TLS and the domain name are handled by the server's reverse proxy.
 - The dashboard must allow the web app's address for CORS on `/api/v1`.
 

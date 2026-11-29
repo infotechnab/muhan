@@ -11,6 +11,10 @@ server {
     gzip_types text/css application/javascript application/json image/svg+xml;
     gzip_min_length 1024;
 
+    # The opener policy sent with each page (muhan-headers.inc). Only
+    # /oauthredirect goes without it.
+    set $muhan_coop "same-origin-allow-popups";
+
     include /tmp/nginx/conf.d/muhan-headers.inc;
 
     # For the server's health check.
@@ -39,6 +43,17 @@ server {
         try_files $uri =404;
         include /tmp/nginx/conf.d/muhan-headers.inc;
         add_header Cache-Control "public, max-age=604800" always;
+    }
+
+    # Google sends the sign-in window back here (the web redirect in
+    # context/AuthContext.tsx). With the opener policy, the browser would cut
+    # the window off from the app that opened it, and signing in with Google
+    # could never finish. The page only hands the result back and closes.
+    location = /oauthredirect {
+        set $muhan_coop "unsafe-none";
+        try_files /index.html =404;
+        include /tmp/nginx/conf.d/muhan-headers.inc;
+        add_header Cache-Control "no-store" always;
     }
 
     location / {

@@ -7,6 +7,8 @@ import { useTranslation } from 'react-i18next';
 
 import Colors, { Fonts, Radius } from '@/constants/Colors';
 import Button from '@/components/Button';
+import { EarnedBadges } from '@/components/achievements/Badges';
+import LevelChip from '@/components/achievements/LevelChip';
 import ScreenHeader from '@/components/report/ScreenHeader';
 import { currentLanguage } from '@/i18n';
 import { formatDate, formatMonth } from '@/lib/format';
@@ -101,6 +103,7 @@ export default function PersonScreen() {
             {profile.displayName}
           </Text>
           <Text style={styles.role}>{t(`roles.${profile.role}`)}</Text>
+          {profile.level ? <LevelChip level={profile.level} /> : null}
           {profile.verified && profile.verifiedUntil ? (
             <View style={styles.checked}>
               <Ionicons
@@ -167,6 +170,11 @@ export default function PersonScreen() {
           </View>
         ) : null}
 
+        {profile.badges.length ? (
+          <Section title={t('achievements.badgesTitle')}>
+            <EarnedBadges badges={profile.badges} />
+          </Section>
+        ) : null}
         {profile.bio ? (
           <Section title={t('people.about')}>
             <Text style={styles.bio}>{profile.bio}</Text>

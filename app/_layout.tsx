@@ -58,6 +58,7 @@ export default function RootLayout() {
               >
                 <Stack.Screen name="(tabs)" />
                 <Stack.Screen name="login" />
+                <Stack.Screen name="oauthredirect" />
                 <Stack.Screen name="game" />
                 <Stack.Screen name="results" />
                 <Stack.Screen name="article/[id]" />
