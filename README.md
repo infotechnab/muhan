@@ -90,14 +90,14 @@ All settings are environment variables; `.env.example` lists them with example v
 
 | Variable | What it is |
 | --- | --- |
-| `EXPO_PUBLIC_APP_URL` | The Muhan dashboard's address, e.g. `https://muhan-dashboard.salyani.org`, or `http://localhost:8000` for a dashboard on your computer. **Required:** without it the app shows a "not set up" screen and sends nothing, preview and store builds on EAS stop, and the web container doesn't start |
+| `EXPO_PUBLIC_APP_URL` | The Muhan dashboard's address, e.g. `https://muhan-dashboard.salyani.org`, or `http://localhost:8000` for a dashboard on your computer (from the Android emulator, `http://10.0.2.2:8000`, or run `adb reverse tcp:8000 tcp:8000` and keep localhost). **Required:** without it the app shows a "not set up" screen and sends nothing, preview and store builds on EAS stop, and the web container doesn't start |
 | `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` | Google OAuth web client (also used on the web build) |
 | `EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID` | Google OAuth Android client for `com.salyani.muhan` |
 | `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` | Google OAuth iOS client for `com.salyani.muhan` |
-| `EXPO_PUBLIC_WORDPRESS_API_URL` | WordPress REST API for safety guides and documents, e.g. NTNC's `https://ntncbcc.org.np/wp-json/wp/v2`. Empty turns the guides and documents off |
+| `EXPO_PUBLIC_WORDPRESS_API_URL` | WordPress REST API for safety guides and documents, e.g. NTNC's `https://ntncbcc.org.np/wp-json/wp/v2`. Empty turns them off: Learn has quizzes only, Home loses its guides button, and the Report tab loses its park emergency numbers link (that post is on the same site) |
 | `EXPO_PUBLIC_WP_GUIDES_CATEGORY` | WordPress category ID of the safety guides (32) |
 | `EXPO_PUBLIC_WP_DOCUMENTS_CATEGORY` | WordPress category ID of the documents (33) |
-| `EXPO_PUBLIC_EMERGENCY_ARTICLE_ID` | WordPress post with the park emergency numbers (796) |
+| `EXPO_PUBLIC_EMERGENCY_ARTICLE_ID` | WordPress post with the park emergency numbers (796), on the site above |
 | `EXPO_PUBLIC_WEB_URL` | Muhan's own web address, `https://muhan.salyani.com` |
 | `EXPO_PUBLIC_ABOUT_URL`, `EXPO_PUBLIC_HELP_URL`, `EXPO_PUBLIC_PRIVACY_URL` | Pages for About, Help and the privacy policy. Empty: the dashboard's homepage, `/contact` and `/privacy` |
 | `EXPO_PUBLIC_MAP_TILE_URL`, `EXPO_PUBLIC_MAP_ATTRIBUTION`, `EXPO_PUBLIC_MAP_ATTRIBUTION_URL` | Map tiles and their credit line (OpenStreetMap by default) |

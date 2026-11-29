@@ -1,8 +1,9 @@
-import { ComponentRef, useRef, useState } from 'react';
+import { ComponentRef, useEffect, useEffectEvent, useRef, useState } from 'react';
 import {
   LayoutChangeEvent,
   NativeScrollEvent,
   NativeSyntheticEvent,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -14,6 +15,7 @@ import { router, type Href } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import Colors, { Fonts, Radius } from '@/constants/Colors';
+import { HAS_WORDPRESS } from '@/constants/ApiConfig';
 
 type BannerKey = 'learn' | 'report' | 'community';
 
@@ -57,6 +59,15 @@ const BANNERS: Banner[] = [
 // From this width (tablets, the web on a computer) all three sit side by side.
 const WIDE = 720;
 
+/** The text under a banner's title, for what this build and platform can do. */
+function bodyKey(key: BannerKey) {
+  // Guides come from WordPress; without it, Learn has quizzes only.
+  if (key === 'learn' && !HAS_WORDPRESS) return 'home.banners.learn.bodyQuizzes' as const;
+  // The web app keeps unsent reports only while the page is open.
+  if (key === 'report' && Platform.OS === 'web') return 'home.banners.report.bodyWeb' as const;
+  return `home.banners.${key}.body` as const;
+}
+
 interface Props {
   /**
    * The horizontal padding of the screen around the banners. On phones the
@@ -80,8 +91,12 @@ export default function HomeBanners({ bleed }: Props) {
   };
 
   const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    if (page <= 0) return;
-    const next = Math.round(event.nativeEvent.contentOffset.x / page);
+    const { contentOffset, layoutMeasurement } = event.nativeEvent;
+    // Skip scrolls from a width change this render hasn't seen yet, and on the
+    // web the late one from a carousel that has just gone: realign() below
+    // puts the lit card back once the new width is in.
+    if (page <= 0 || Math.abs(layoutMeasurement.width - page) > 2) return;
+    const next = Math.round(contentOffset.x / page);
     setIndex(Math.max(0, Math.min(BANNERS.length - 1, next)));
   };
 
@@ -89,6 +104,17 @@ export default function HomeBanners({ bleed }: Props) {
     setIndex(next);
     scrollRef.current?.scrollTo({ x: next * page, animated: true });
   };
+
+  // When the width changes (a tablet turns, a window is resized) or the row
+  // turns back into a carousel, scroll to the card whose dot is lit.
+  const realign = useEffectEvent(() => {
+    if (width > 0 && width < WIDE) {
+      scrollRef.current?.scrollTo({ x: index * page, animated: false });
+    }
+  });
+  useEffect(() => {
+    realign();
+  }, [page]);
 
   const card = (banner: Banner) => (
     <Pressable
@@ -116,7 +142,7 @@ export default function HomeBanners({ bleed }: Props) {
         </View>
       </View>
       <Text style={styles.title}>{t(`home.banners.${banner.key}.title`)}</Text>
-      <Text style={styles.body}>{t(`home.banners.${banner.key}.body`)}</Text>
+      <Text style={styles.body}>{t(bodyKey(banner.key))}</Text>
       <View style={styles.action}>
         <Text style={styles.actionText}>{t(`home.banners.${banner.key}.action`)}</Text>
         <Ionicons name="arrow-forward" size={18} color={Colors.onDark} aria-hidden />
@@ -158,11 +184,12 @@ export default function HomeBanners({ bleed }: Props) {
               </View>
             ))}
           </ScrollView>
-          <View style={styles.dots}>
+          {/* Tabs, so the lit dot is announced as selected on the web too. */}
+          <View style={styles.dots} accessibilityRole="tablist">
             {BANNERS.map((banner, i) => (
               <Pressable
                 key={banner.key}
-                accessibilityRole="button"
+                accessibilityRole="tab"
                 accessibilityLabel={t('home.banners.show', {
                   number: i + 1,
                   count: BANNERS.length,

@@ -7,7 +7,8 @@ import { originOf, safeUrl } from '@/lib/links';
 // Safety guides and documents from a WordPress site's public REST API
 // (EXPO_PUBLIC_WORDPRESS_API_URL). The first page of each list and the last
 // articles opened are kept on the device, so they can still be read without a
-// connection.
+// connection. Without the address they are off, and copies saved by a build
+// that had them are not shown.
 
 export type ArticleKind = 'guides' | 'documents';
 
@@ -157,7 +158,8 @@ export async function fetchArticles(
   return { items, page, totalPages };
 }
 
-export function getSavedArticles(kind: ArticleKind): Promise<ArticleSummary[] | null> {
+export async function getSavedArticles(kind: ArticleKind): Promise<ArticleSummary[] | null> {
+  if (!WORDPRESS_API_URL) return null;
   return readJson<ArticleSummary[]>(listKey(kind));
 }
 
@@ -185,6 +187,7 @@ export async function fetchArticle(id: number, signal?: AbortSignal): Promise<Ar
   return article;
 }
 
-export function getSavedArticle(id: number): Promise<Article | null> {
+export async function getSavedArticle(id: number): Promise<Article | null> {
+  if (!WORDPRESS_API_URL) return null;
   return readJson<Article>(articleKey(id));
 }
