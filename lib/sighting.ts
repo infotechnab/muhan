@@ -28,7 +28,11 @@ export const ANIMALS = [
 /** How many animals show before "More". */
 export const COMMON_ANIMALS = 4;
 
-/** Sightings of these warn officials and people within 5 km by SMS and push. */
+/**
+ * Sightings of these are texted to the area's officials, with the reporter's
+ * name and number, and pushed without the name to phones nearby that turned
+ * alerts on (see the dashboard's ActivityController::sendAlerts).
+ */
 export const ALERT_ANIMALS: readonly string[] = [
   'Elephant',
   'Rhinocerous',
