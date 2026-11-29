@@ -136,6 +136,10 @@ Once, with the Expo account that owns the project (`salyanideveloper`):
 
 1. `npx eas-cli init` links the project and adds its id to `app.json` (`extra.eas.projectId`). If it can't write the file, add the id there by hand.
 2. Set the `EXPO_PUBLIC_*` values for each EAS environment (development, preview, production) on expo.dev, or with `npx eas-cli env:create`.
+   - **Google sign-in** needs an OAuth client per platform in Google Cloud (Credentials):
+     - **Android:** package name `com.salyani.muhan` and the SHA-1 of the signing key EAS uses (expo.dev > Credentials > Android; add Google Play's app signing SHA-1 too once the app is on Play). Under the client's **Advanced settings**, turn on **Enable custom URI scheme**: the app gets the result back at `com.salyani.muhan:/oauthredirect`.
+     - **iOS:** bundle ID `com.salyani.muhan`.
+     - Put their IDs in `EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID` and `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`, and list all three IDs in the dashboard's `GOOGLE_QUIZ_CLIENT_IDS` as `web,android,ios` (commas, no spaces). The values are built into the app, so make a new build after changing them.
 3. For push notifications (nearby alerts):
    - **Android:** add an Android app `com.salyani.muhan` to a Firebase project, download its `google-services.json` and upload it as a **file** environment variable named `GOOGLE_SERVICES_JSON` (`app.config.ts` passes it to the build). Then upload the Firebase service account key for FCM V1 with `npx eas-cli credentials` (Android > push notifications).
    - **iOS:** `npx eas-cli credentials` creates the push key (APNs) with the Apple developer account.

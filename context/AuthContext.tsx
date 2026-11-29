@@ -52,10 +52,14 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   // page the web server serves without its opener policy, so the window can
   // reach the app that opened it (app/oauthredirect.tsx). Google Cloud must
   // list https://<web address>/oauthredirect for the web client.
+  //
+  // On Android and iOS the Google provider picks the address itself when none
+  // is given: com.salyani.muhan:/oauthredirect (the app ID as a URL scheme),
+  // which Google's Android and iOS clients accept. This used to pass
+  // makeRedirectUri({ useProxy: true }), but Expo removed its auth proxy, so
+  // phone builds sent muhan:// and Google refused the sign-in.
   const redirectUri =
-    Platform.OS === 'web'
-      ? makeRedirectUri({ path: 'oauthredirect' })
-      : makeRedirectUri({ useProxy: true } as any);
+    Platform.OS === 'web' ? makeRedirectUri({ path: 'oauthredirect' }) : undefined;
 
   // console.log("Redirect URI:", redirectUri);
 
