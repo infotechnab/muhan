@@ -71,5 +71,9 @@ function moveInGroup(event: KeyboardEvent, control: HTMLElement, role: 'radio' |
   event.preventDefault();
   if (next === at) return;
   items[next].focus();
+  // One that is already chosen stays chosen: some answer chips clear the
+  // answer when pressed again (components/ChoiceChips.tsx).
+  const chosen = role === 'radio' ? 'aria-checked' : 'aria-selected';
+  if (items[next].getAttribute(chosen) === 'true') return;
   items[next].click();
 }

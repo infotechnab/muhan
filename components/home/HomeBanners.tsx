@@ -87,12 +87,27 @@ export default function HomeBanners({ bleed }: Props) {
   // far from it the last scroll was. The scrolls on the way don't light the
   // dots of the cards they pass.
   const aim = useRef<{ card: number; gap: number } | null>(null);
+  // Android runs a scroll sent with a new width before it lays out that width.
+  // A scroll past the end of the old width stops there, between two cards,
+  // and a dot's scroll still under way goes on to its old place. In those
+  // cases the carousel is built again (a new key), and its first scroll waits
+  // until it is laid out. That loses TalkBack and keyboard focus on a card, so
+  // it happens only then. iOS and the web lay out first.
+  const [carousel, setCarousel] = useState(0);
 
   const page = width + 2 * bleed;
 
   const onLayout = (event: LayoutChangeEvent) => {
     const next = Math.round(event.nativeEvent.layout.width);
-    if (next !== width) setWidth(next);
+    if (next === width) return;
+    if (Platform.OS === 'android' && width > 0 && width < WIDE && next < WIDE) {
+      const end = (BANNERS.length - 1) * page;
+      if (aim.current || index * (next + 2 * bleed) > end) {
+        aim.current = null;
+        setCarousel((n) => n + 1);
+      }
+    }
+    setWidth(next);
   };
 
   const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -187,11 +202,7 @@ export default function HomeBanners({ bleed }: Props) {
       ) : (
         <>
           <ScrollView
-            // Android runs a scroll sent with a new width before it lays out
-            // that width, so the scroll would stop at the old one, between two
-            // cards. There each width gets a new carousel, and the scroll waits
-            // for it to be laid out. iOS and the web lay out first.
-            key={Platform.OS === 'android' ? page : undefined}
+            key={carousel}
             ref={scrollRef}
             horizontal
             pagingEnabled
