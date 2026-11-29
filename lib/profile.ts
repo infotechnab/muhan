@@ -81,6 +81,13 @@ export interface PublicProfileDetail extends PublicProfile {
   memberSince: string | null;
   /** Only for a verified guide who chose to show their number. */
   contact: { phone: string; whatsapp: boolean } | null;
+  /** Sightings park staff verified, and how many species they were. */
+  contributions: Contributions | null;
+}
+
+export interface Contributions {
+  verifiedSightings: number;
+  species: number;
 }
 
 export type CheckStatus = 'pending' | 'approved' | 'rejected';
@@ -154,6 +161,20 @@ function toPublic(raw: any): PublicProfile | null {
   };
 }
 
+/** A whole number of 0 or more, whatever the server sent. */
+const count = (value: unknown) =>
+  typeof value === 'number' && Number.isFinite(value) && value > 0
+    ? Math.floor(value)
+    : 0;
+
+function toContributions(raw: any): Contributions | null {
+  if (!raw || typeof raw !== 'object') return null;
+  return {
+    verifiedSightings: count(raw.verified_sightings),
+    species: count(raw.species),
+  };
+}
+
 function toDetail(raw: any): PublicProfileDetail | null {
   const profile = toPublic(raw);
   if (!profile) return null;
@@ -164,6 +185,7 @@ function toDetail(raw: any): PublicProfileDetail | null {
     verifiedUntil: textOrNull(raw.verified_until),
     memberSince: textOrNull(raw.member_since),
     contact: phone ? { phone, whatsapp: raw.contact?.whatsapp === true } : null,
+    contributions: toContributions(raw.contributions),
   };
 }
 

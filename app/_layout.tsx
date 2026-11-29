@@ -67,6 +67,7 @@ export default function RootLayout() {
                 <Stack.Screen name="report/sighting" />
                 <Stack.Screen name="report/conflict" />
                 <Stack.Screen name="report/mine" />
+                <Stack.Screen name="journal" />
                 <Stack.Screen name="membership" />
                 <Stack.Screen name="profile/edit" />
                 <Stack.Screen name="people/index" />

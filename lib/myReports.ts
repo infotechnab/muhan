@@ -15,6 +15,19 @@ export interface MyConflict {
   imageUrl: string | null;
 }
 
+/**
+ * Where a sighting is in the checks: waiting, agreed by trusted members,
+ * verified by park staff, or not accepted.
+ */
+export type ReviewStatus = 'submitted' | 'agreed' | 'verified' | 'rejected';
+
+const REVIEW_STATUSES: readonly string[] = [
+  'submitted',
+  'agreed',
+  'verified',
+  'rejected',
+];
+
 export interface MySighting {
   kind: 'sighting';
   key: string;
@@ -24,6 +37,10 @@ export interface MySighting {
   site: string;
   date: Date | null;
   imageUrl: string | null;
+  /** Null from a server without checks yet. */
+  review: ReviewStatus | null;
+  /** Why staff did not accept it. */
+  reviewNote: string | null;
 }
 
 export type MyReport = MyConflict | MySighting;
@@ -83,6 +100,11 @@ function toSighting(row: any): MySighting {
     site: text(row?.site),
     date: serverDate(row?.reported_at),
     imageUrl: photo(row?.image_url),
+    review: REVIEW_STATUSES.includes(row?.review_status)
+      ? row.review_status
+      : null,
+    reviewNote:
+      row?.review_status === 'rejected' ? text(row?.review_note) || null : null,
   };
 }
 

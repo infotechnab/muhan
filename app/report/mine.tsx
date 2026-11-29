@@ -25,13 +25,44 @@ import { useOutbox } from '@/context/OutboxContext';
 import { useReporter } from '@/context/ReporterContext';
 import { CONFLICT_ANIMALS } from '@/lib/conflict';
 import { formatDateTime } from '@/lib/dates';
-import { fetchMyReports, MyReport } from '@/lib/myReports';
+import { fetchMyReports, MyReport, ReviewStatus } from '@/lib/myReports';
 import { ReporterError } from '@/lib/reporter';
 import { ANIMALS, CONDITIONS, SITES } from '@/lib/sighting';
 
 const MINE_PATH = '/report/mine';
 
 type Filter = 'all' | MyReport['kind'];
+
+/** How each step of a sighting's check looks. */
+const REVIEW_STYLE: Record<
+  ReviewStatus,
+  {
+    icon: React.ComponentProps<typeof Ionicons>['name'];
+    color: string;
+    background: string;
+  }
+> = {
+  submitted: {
+    icon: 'time-outline',
+    color: Colors.muted,
+    background: Colors.ground,
+  },
+  agreed: {
+    icon: 'people-outline',
+    color: Colors.primary,
+    background: Colors.primarySoft,
+  },
+  verified: {
+    icon: 'shield-checkmark',
+    color: Colors.success,
+    background: Colors.primarySoft,
+  },
+  rejected: {
+    icon: 'close-circle-outline',
+    color: Colors.error,
+    background: Colors.errorBg,
+  },
+};
 type State =
   | { status: 'loading' }
   | { status: 'error' }
@@ -161,6 +192,10 @@ export default function MyReportsScreen() {
     const shown = state.reports.filter(
       (report) => filter === 'all' || report.kind === filter,
     );
+    // Only a dashboard with sighting checks says where each one is.
+    const checked = state.reports.some(
+      (report) => report.kind === 'sighting' && report.review !== null,
+    );
     body = (
       <FlatList
         data={shown}
@@ -221,6 +256,16 @@ export default function MyReportsScreen() {
                 <Text style={styles.noteText}>
                   {t('myReports.sightingsNotListed')}
                 </Text>
+              </View>
+            ) : null}
+            {checked && filter !== 'conflict' ? (
+              <View style={styles.note}>
+                <Ionicons
+                  name="shield-checkmark-outline"
+                  size={18}
+                  color={Colors.inkSoft}
+                />
+                <Text style={styles.noteText}>{t('myReports.checksNote')}</Text>
               </View>
             ) : null}
           </View>
@@ -291,12 +336,27 @@ function ReportRow({
           .join(' · '),
       ];
   const details = lines.filter(Boolean);
+  const review = conflict ? null : report.review;
+  const reviewText = review ? t(`myReports.review.${review}`) : '';
+  const reviewNote =
+    !conflict && report.reviewNote
+      ? t('myReports.reviewNote', { note: report.reviewNote })
+      : '';
 
   return (
     <View
       style={styles.row}
       accessible
-      accessibilityLabel={[animal, kind, date, ...details].join('. ')}
+      accessibilityLabel={[
+        animal,
+        kind,
+        date,
+        ...details,
+        reviewText,
+        reviewNote,
+      ]
+        .filter(Boolean)
+        .join('. ')}
     >
       <View style={styles.thumb}>
         {report.imageUrl ? (
@@ -335,6 +395,28 @@ function ReportRow({
             {line}
           </Text>
         ))}
+        {review ? (
+          <View
+            style={[
+              styles.review,
+              { backgroundColor: REVIEW_STYLE[review].background },
+            ]}
+          >
+            <Ionicons
+              name={REVIEW_STYLE[review].icon}
+              size={15}
+              color={REVIEW_STYLE[review].color}
+            />
+            <Text
+              style={[styles.reviewText, { color: REVIEW_STYLE[review].color }]}
+            >
+              {reviewText}
+            </Text>
+          </View>
+        ) : null}
+        {reviewNote ? (
+          <Text style={styles.reviewNote}>{reviewNote}</Text>
+        ) : null}
       </View>
     </View>
   );
@@ -474,5 +556,28 @@ const styles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 18,
     color: Colors.muted,
+  },
+  review: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 4,
+    marginTop: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: Colors.line,
+  },
+  reviewText: {
+    fontFamily: Fonts.medium,
+    fontSize: 13,
+    lineHeight: 18,
+  },
+  reviewNote: {
+    fontFamily: Fonts.regular,
+    fontSize: 14,
+    lineHeight: 20,
+    color: Colors.error,
   },
 });

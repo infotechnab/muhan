@@ -150,6 +150,7 @@ const en = {
       suspended: 'Suspended',
     },
     myReports: 'My reports',
+    journal: 'My Journal',
     requestMembership: 'Request membership',
     membershipApplied: 'Staff are reviewing your membership request.',
   },
@@ -225,6 +226,45 @@ const en = {
     emptyKind: 'None of these yet.',
     sightingsNotListed:
       "Wildlife sightings you've sent aren't listed here yet.",
+    checksNote:
+      'Park staff check each wildlife sighting. Checked ones count on your public profile.',
+    review: {
+      submitted: 'Waiting for a check',
+      agreed: 'Agreed by members',
+      verified: 'Checked by staff',
+      rejected: 'Not accepted',
+    },
+    reviewNote: 'Why: {{note}}',
+  },
+  journal: {
+    title: 'My Journal',
+    loading: 'Loading your journal…',
+    error: "Couldn't load your journal. Check your connection and try again.",
+    retry: 'Try again',
+    notReady: "My Journal isn't ready yet. Try again after the next update.",
+    emptyTitle: 'Your journal is empty',
+    emptyBody:
+      'Report a wildlife sighting and it shows up here. Once park staff check it, it counts on your public profile.',
+    report: 'Log a wildlife sighting',
+    myReports: 'See my reports',
+    summaryTitle: 'What your sightings did',
+    verified: 'Checked',
+    waiting: 'Waiting',
+    rejected: 'Not accepted',
+    impact_one:
+      'Park staff checked {{count}} of your sightings. Checked sightings show where animals move, which helps warn people nearby and keep villages safer.',
+    impact_other:
+      'Park staff checked {{count}} of your sightings. Checked sightings show where animals move, which helps warn people nearby and keep villages safer.',
+    impactWaiting:
+      "Park staff haven't checked your sightings yet. Once they do, your sightings help show where animals move and warn people nearby.",
+    speciesTitle: "Species you've seen",
+    speciesNone: 'Species you see show up here.',
+    rejectedNote: "Sightings staff didn't accept aren't on this list.",
+    seen_one: 'Seen once',
+    seen_other: 'Seen {{count}} times',
+    checked_one: '{{count}} checked',
+    checked_other: '{{count}} checked',
+    firstSeen: 'First seen {{date}}',
   },
   outbox: {
     title_one: '{{count}} report waiting to send',
@@ -464,6 +504,8 @@ const en = {
     parks: 'Parks',
     speaks: 'Speaks',
     about: 'About',
+    contributions: 'Sightings checked by park staff',
+    species: 'Species',
     call: 'Call {{phone}}',
     whatsapp: 'WhatsApp',
     back: 'Back to the list',
