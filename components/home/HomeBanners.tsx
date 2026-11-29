@@ -16,6 +16,7 @@ import { useTranslation } from 'react-i18next';
 
 import Colors, { Fonts, Radius } from '@/constants/Colors';
 import { HAS_WORDPRESS } from '@/constants/ApiConfig';
+import { tabRole, tabStop } from '@/lib/a11y';
 
 type BannerKey = 'learn' | 'report' | 'community';
 
@@ -82,6 +83,10 @@ export default function HomeBanners({ bleed }: Props) {
   const [width, setWidth] = useState(0);
   const [index, setIndex] = useState(0);
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  // While the carousel scrolls to the card of a tapped dot: that card, and how
+  // far from it the last scroll was. The scrolls on the way don't light the
+  // dots of the cards they pass.
+  const aim = useRef<{ card: number; gap: number } | null>(null);
 
   const page = width + 2 * bleed;
 
@@ -96,11 +101,23 @@ export default function HomeBanners({ bleed }: Props) {
     // web the late one from a carousel that has just gone: realign() below
     // puts the lit card back once the new width is in.
     if (page <= 0 || Math.abs(layoutMeasurement.width - page) > 2) return;
-    const next = Math.round(contentOffset.x / page);
-    setIndex(Math.max(0, Math.min(BANNERS.length - 1, next)));
+    const at = contentOffset.x / page;
+    const target = aim.current;
+    if (target) {
+      const gap = Math.abs(at - target.card);
+      // Still on the way there. Once it has arrived, or a swipe has taken it
+      // the other way, the dots follow the cards again.
+      if (gap > 0.01 && gap <= target.gap) {
+        target.gap = gap;
+        return;
+      }
+      aim.current = null;
+    }
+    setIndex(Math.max(0, Math.min(BANNERS.length - 1, Math.round(at))));
   };
 
   const show = (next: number) => {
+    if (next !== index) aim.current = { card: next, gap: Infinity };
     setIndex(next);
     scrollRef.current?.scrollTo({ x: next * page, animated: true });
   };
@@ -170,11 +187,19 @@ export default function HomeBanners({ bleed }: Props) {
       ) : (
         <>
           <ScrollView
+            // Android runs a scroll sent with a new width before it lays out
+            // that width, so the scroll would stop at the old one, between two
+            // cards. There each width gets a new carousel, and the scroll waits
+            // for it to be laid out. iOS and the web lay out first.
+            key={Platform.OS === 'android' ? page : undefined}
             ref={scrollRef}
             horizontal
             pagingEnabled
             showsHorizontalScrollIndicator={false}
             onScroll={onScroll}
+            onScrollBeginDrag={() => {
+              aim.current = null;
+            }}
             scrollEventThrottle={32}
             style={{ marginHorizontal: -bleed }}
           >
@@ -189,7 +214,8 @@ export default function HomeBanners({ bleed }: Props) {
             {BANNERS.map((banner, i) => (
               <Pressable
                 key={banner.key}
-                accessibilityRole="tab"
+                accessibilityRole={tabRole}
+                tabIndex={tabStop(i === index)}
                 accessibilityLabel={t('home.banners.show', {
                   number: i + 1,
                   count: BANNERS.length,
