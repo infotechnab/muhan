@@ -30,7 +30,7 @@ const en = {
   },
   home: {
     greeting: 'Hello, {{name}}',
-    intro: 'Learn how to stay safe around wildlife, one quiz at a time.',
+    intro: 'Learn about wildlife, and share what you know with your community.',
     progressTitle: 'Your progress',
     gamesPlayed: 'Games played',
     averageScore: 'Average score',
@@ -62,6 +62,12 @@ const en = {
         body: 'Share tips and questions with visitors, guides and local people.',
         action: 'Open the community',
       },
+    },
+    community: {
+      title: 'From the community',
+      seeAll: 'See all',
+      empty: 'No posts yet. Share a tip or ask a question.',
+      error: "Couldn't load community posts.",
     },
   },
   overview: {
@@ -168,7 +174,7 @@ const en = {
     leaveGuest: 'Leave guest mode',
   },
   reporting: {
-    title: 'Report conflicts and sightings',
+    title: 'Report wildlife sightings',
     signedOutBody:
       'Sign in with your mobile number to send reports. Park staff use it to follow up on what you report.',
     signIn: 'Sign in with phone',
@@ -239,7 +245,7 @@ const en = {
     suspended:
       "Your account is suspended, so you can't send reports. Contact the park office.",
     mineTitle: 'My reports',
-    mineBody: "Conflicts and sightings you've sent",
+    mineBody: "Sightings you've sent",
   },
   myReports: {
     title: 'My reports',

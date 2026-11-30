@@ -9,7 +9,7 @@ import Button from '@/components/Button';
 import {BASE_API_URL, HAS_WORDPRESS} from '@/constants/ApiConfig';
 import {authHeaders} from '@/lib/session';
 import { useTranslation } from 'react-i18next';
-import ConflictOverview from '@/components/ConflictOverview';
+import CommunityPreview from '@/components/home/CommunityPreview';
 import HomeBanners from '@/components/home/HomeBanners';
 
 // The screen's side padding. The banners run under it on phones.
@@ -139,15 +139,16 @@ export default function HomeScreen() {
               style={styles.guidesButton}
             />
           )}
+
+          {/* Learn first, then Community. Conflict data is no longer on Home. */}
+          <CommunityPreview />
+
           <Button
             label={t('publicProfile.findPeople')}
             variant="secondary"
             onPress={() => router.push('/people')}
             icon={<Ionicons name="people-outline" size={22} color={Colors.primary} />}
-            style={styles.peopleButton}
           />
-
-          <ConflictOverview />
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -231,9 +232,6 @@ const styles = StyleSheet.create({
   },
   guidesButton: {
     marginBottom: 12,
-  },
-  peopleButton: {
-    marginBottom: 24,
   },
   guestNote: {
     flexDirection: 'row',

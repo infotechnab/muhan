@@ -133,7 +133,6 @@ export default function RootLayout() {
                 <Stack.Screen name="phone/register" />
                 <Stack.Screen name="phone/verify" />
                 <Stack.Screen name="report/sighting" />
-                <Stack.Screen name="report/conflict" />
                 <Stack.Screen name="report/mine" />
                 <Stack.Screen name="journal" />
                 <Stack.Screen name="membership" />

@@ -1,3 +1,9 @@
+// Conflict reporting is taken out of the app for now: Muhan leads with Learn
+// and Community, and the Report tab offers wildlife sightings only. This
+// screen, its steps (components/conflict/) and lib/conflict.ts are kept so it
+// can come back. To bring it back: move this file to app/report/conflict.tsx,
+// add <Stack.Screen name="report/conflict" /> in app/_layout.tsx, and put the
+// conflict card back on the Report tab and the Conflicts filter in My reports.
 import React, {
   ComponentRef,
   useCallback,

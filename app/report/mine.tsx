@@ -3,7 +3,6 @@ import {
   ActivityIndicator,
   FlatList,
   Image,
-  Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -30,8 +29,6 @@ import { ReporterError } from '@/lib/reporter';
 import { ANIMALS, CONDITIONS, SITES } from '@/lib/sighting';
 
 const MINE_PATH = '/report/mine';
-
-type Filter = 'all' | MyReport['kind'];
 
 /** How each step of a sighting's check looks. */
 const REVIEW_STYLE: Record<
@@ -86,7 +83,6 @@ export default function MyReportsScreen() {
   const { sentCount } = useOutbox();
   const [state, setState] = useState<State>({ status: 'loading' });
   const [refreshing, setRefreshing] = useState(false);
-  const [filter, setFilter] = useState<Filter>('all');
   const controller = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -103,11 +99,7 @@ export default function MyReportsScreen() {
       controller.current = current;
       if (refresh) setRefreshing(true);
       try {
-        const result = await fetchMyReports(
-          reporterId,
-          headers(),
-          current.signal,
-        );
+        const result = await fetchMyReports(headers(), current.signal);
         if (!current.signal.aborted) setState({ status: 'ready', ...result });
       } catch (error) {
         if (current.signal.aborted) return;
@@ -147,11 +139,6 @@ export default function MyReportsScreen() {
     router.canGoBack() ? router.back() : router.replace('/report');
 
   const language = i18n.language;
-  const filters: { value: Filter; label: string }[] = [
-    { value: 'all', label: t('myReports.all') },
-    { value: 'conflict', label: t('myReports.conflicts') },
-    { value: 'sighting', label: t('myReports.sightings') },
-  ];
 
   let body: React.ReactNode;
   if (!reporter || state.status === 'loading') {
@@ -189,9 +176,8 @@ export default function MyReportsScreen() {
       </ScrollView>
     );
   } else {
-    const shown = state.reports.filter(
-      (report) => filter === 'all' || report.kind === filter,
-    );
+    // Sightings only: conflict reporting is out of the app for now.
+    const shown = state.reports;
     // Only a dashboard with sighting checks says where each one is.
     const checked = state.reports.some(
       (report) => report.kind === 'sighting' && report.review !== null,
@@ -214,39 +200,7 @@ export default function MyReportsScreen() {
         ListHeaderComponent={
           <View>
             <OutboxList />
-            <View
-              style={styles.filters}
-              accessibilityRole="radiogroup"
-              accessibilityLabel={t('myReports.filter')}
-            >
-              {filters.map((option) => {
-                const selected = option.value === filter;
-                return (
-                  <Pressable
-                    key={option.value}
-                    accessibilityRole="radio"
-                    aria-checked={selected}
-                    accessibilityLabel={option.label}
-                    onPress={() => setFilter(option.value)}
-                    style={({ pressed }) => [
-                      styles.filter,
-                      selected && styles.filterSelected,
-                      pressed && !selected && styles.filterPressed,
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.filterText,
-                        selected && styles.filterTextSelected,
-                      ]}
-                    >
-                      {option.label}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-            {!state.sightingsListed && filter !== 'conflict' ? (
+            {!state.sightingsListed ? (
               <View style={styles.note}>
                 <Ionicons
                   name="information-circle-outline"
@@ -258,7 +212,7 @@ export default function MyReportsScreen() {
                 </Text>
               </View>
             ) : null}
-            {checked && filter !== 'conflict' ? (
+            {checked ? (
               <View style={styles.note}>
                 <Ionicons
                   name="shield-checkmark-outline"
@@ -272,24 +226,13 @@ export default function MyReportsScreen() {
         }
         ListEmptyComponent={
           <View style={styles.empty}>
-            <Text style={styles.message}>
-              {state.reports.length
-                ? t('myReports.emptyKind')
-                : t('myReports.empty')}
-            </Text>
-            {!state.reports.length ? (
-              <View style={styles.emptyActions}>
-                <Button
-                  label={t('report.conflictTitle')}
-                  onPress={() => router.push('/report/conflict')}
-                />
-                <Button
-                  label={t('report.sightingTitle')}
-                  variant="secondary"
-                  onPress={() => router.push('/report/sighting')}
-                />
-              </View>
-            ) : null}
+            <Text style={styles.message}>{t('myReports.empty')}</Text>
+            <View style={styles.emptyActions}>
+              <Button
+                label={t('report.sightingTitle')}
+                onPress={() => router.push('/report/sighting')}
+              />
+            </View>
           </View>
         }
       />
@@ -448,32 +391,6 @@ const styles = StyleSheet.create({
     width: '100%',
     alignSelf: 'center',
   },
-  filters: {
-    flexDirection: 'row',
-    gap: 8,
-    marginBottom: 12,
-  },
-  filter: {
-    minHeight: 40,
-    paddingHorizontal: 16,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: Colors.lineStrong,
-    backgroundColor: Colors.surface,
-    justifyContent: 'center',
-  },
-  filterSelected: {
-    backgroundColor: Colors.primary,
-    borderColor: Colors.primary,
-  },
-  filterPressed: { backgroundColor: Colors.primarySoft },
-  filterText: {
-    fontFamily: Fonts.medium,
-    fontSize: 15,
-    lineHeight: 20,
-    color: Colors.ink,
-  },
-  filterTextSelected: { color: Colors.onDark },
   note: {
     flexDirection: 'row',
     gap: 8,

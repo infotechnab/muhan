@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 
 import Colors, { Fonts } from '@/constants/Colors';
 
+// Learn and Community lead the app, so they come first after Home.
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
@@ -67,12 +68,12 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="report"
+        name="community"
         options={{
-          title: t('tabs.report'),
+          title: t('tabs.community'),
           tabBarIcon: ({ color, size, focused }) => (
             <Ionicons
-              name={focused ? 'megaphone' : 'megaphone-outline'}
+              name={focused ? 'chatbubbles' : 'chatbubbles-outline'}
               size={size}
               color={color as string}
             />
@@ -80,12 +81,12 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="community"
+        name="report"
         options={{
-          title: t('tabs.community'),
+          title: t('tabs.report'),
           tabBarIcon: ({ color, size, focused }) => (
             <Ionicons
-              name={focused ? 'chatbubbles' : 'chatbubbles-outline'}
+              name={focused ? 'megaphone' : 'megaphone-outline'}
               size={size}
               color={color as string}
             />

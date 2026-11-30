@@ -1,11 +1,13 @@
 # Muhan
 
-Muhan helps people in Nepal live safely alongside wildlife. Park visitors, guides, buffer-zone residents, students and researchers use it to learn what to do around wild animals, play quizzes, and report human–wildlife conflicts and sightings to park staff.
+Muhan helps people in Nepal live safely alongside wildlife. Park visitors, guides, buffer-zone residents, students and researchers use it to learn what to do around wild animals, play quizzes, share tips and questions with each other, and report wildlife sightings to park staff.
+
+Learning and the community come first: they lead the tab bar and the home screen. Conflict reporting is taken out of the app for now (see [Conflict reporting](#conflict-reporting-taken-out-for-now)).
 
 One Expo app runs on **Android, iOS and the web**. It replaces two older apps:
 
 - [hwc_nepal_quiz_react_native_expo](https://github.com/infotechnab/hwc_nepal_quiz_react_native_expo): the HWC quiz app. Its code and Git history are the starting point of this repository.
-- [hwc_nepal_mobile_react_native](https://github.com/infotechnab/hwc_nepal_mobile_react_native): the HWC conflict reporting app. Its screens are being rebuilt here.
+- [hwc_nepal_mobile_react_native](https://github.com/infotechnab/hwc_nepal_mobile_react_native): the HWC conflict reporting app. Its screens were rebuilt here; the conflict report itself is taken out for now.
 
 Built by Salyani Technologies. The data and API come from the Muhan dashboard ([infotechnab/muhan-dashboard](https://github.com/infotechnab/muhan-dashboard), a private repository). The app has no built-in server: every build is told which dashboard to use (`EXPO_PUBLIC_APP_URL`).
 
@@ -17,21 +19,34 @@ Today:
 
 - Google or guest sign-in
 - The whole app in English or Nepali (follows the phone's language; switch on the sign-in screen or in Profile)
-- Home: banners that open Learn, Report and Community, and a public overview of human–wildlife conflicts by animal
+- Home: banners that open Learn, Community and Report, your quiz progress, and the newest community posts
 - Help, About and the privacy policy, from Profile (the privacy policy also from the sign-in screen). They open the dashboard's contact form, homepage and privacy page unless set otherwise
 - Quizzes by region (National, Mountain, Hill, Tarai Arc Landscape), in English and Nepali, with explanations after each answer
 - Results, games played and average score
 - Safety guides and documents from a WordPress site (NTNC's for now), with search. The last ones opened can be read offline.
 - Phone + OTP sign-in for reporting, from Profile: sign in, create an account, membership status and requests
-- Report tab: emergency numbers, wildlife sighting reports with a map, the phone's location and up to 3 photos, and conflict reports (people, livestock, crops, property) with photos
-- My reports: the reporter's sightings and conflict reports and where they stand, including whether park staff have checked each sighting (and why, if they didn't accept it)
+- Report tab: emergency numbers, and wildlife sighting reports with a map, the phone's location and up to 3 photos
+- My reports: the reporter's sightings and where they stand, including whether park staff have checked each one (and why, if they didn't accept it)
 - My Journal, from Profile: what the reporter's sightings did (checked, waiting, not accepted) and the species they have seen
 - Levels and badges, in My Journal: a level (Newcomer, Explorer, Tracker, Guardian) needs both quizzes passed and sightings park staff checked, and the card shows what the next level needs. Badges: Profile ready, Jungle ready, First sighting, 25 species, 10 helpful answers, 10 animals named. Public profiles show the level and the badges earned
 - Send later: reports that can't be sent (no connection, server busy) are kept on the phone and sent when it can
+- Tabs: Home, Learn, Community, Report, Profile
 - Nearby wildlife alerts on Android and iOS: a push notification when a dangerous animal is reported within 5 km (opt-in, from Profile). The distance is the dashboard's `SIGHTING_ALERT_RADIUS_KM`, and the alerts text says 5 km, so they change together
 - Public profiles, from Profile: a name to show, role (visitor, local resident, nature or tour guide, researcher, student), parks and languages. Guides and researchers send a licence or letter for staff to check. A checked guide can show the number they sign in with, never another one. Only people aged 16 or older can make a profile public.
 - Find a guide or expert, from Home and Profile: the public profiles, by role and park, checked ones first. A profile shows how many of the person's sightings staff checked, and how many species. Signed-in members can report a profile to park staff (a fake guide, rude, unsafe, advertising)
 - Community tab: tips, questions and "What is this?" photos, by kind and park. Anyone can read. Posting and answering need a public profile (16+). Until a member has two posts or answers showing, each new one waits for park staff (checked guides and researchers don't wait). Anything that names a rare animal or a nest or den always waits, and three reports hide a post or answer until staff look. The person who asked can choose the best answer, and checked guides and members from the Tracker level can mark answers helpful. Photos are sent without their location. My posts shows whether each post shows and why not
+
+## Conflict reporting (taken out for now)
+
+The app no longer offers conflict reports: Learn and Community lead, and the Report tab has wildlife sightings only. Nothing is deleted, so it can come back:
+
+- The conflict report screen is parked in `components/conflict/ConflictReportScreen.tsx` (with its steps in `components/conflict/` and the logic in `lib/conflict.ts`). It is not a route while it lives there.
+- `components/ConflictOverview.tsx` (the conflict numbers by animal) is no longer on Home.
+- My reports fetches sightings only (`lib/myReports.ts`); `toConflict()` is kept.
+- Conflict reports already waiting in a phone's outbox are still sent, and a saved draft is still deleted when the dashboard changes.
+- The dashboard still accepts conflict reports (`conflict/insert`), keeps its conflict records for staff, and still serves `overview`.
+
+To bring it back: move the screen to `app/report/conflict.tsx`, add `<Stack.Screen name="report/conflict" />` in `app/_layout.tsx`, put the conflict card back on the Report tab, the Conflicts filter and conflict list back in My reports, and `<ConflictOverview />` back on Home. The commit that took it out shows each change.
 
 ## Stack
 
@@ -40,7 +55,7 @@ Expo SDK 58, React Native 0.88, React 19, expo-router (file-based routes in `app
 ```
 app/            screens (expo-router)
 brand/          Muhan logo kit: app icons, splash and logos (see brand/README.md)
-components/     shared UI: Button, ChoiceChips, ConflictOverview, FormField, HtmlContent, LanguageToggle, OptionButton, ProgressBar, StartProblem (shown instead of the app when no dashboard is set, or the old dashboard's data can't be deleted); map/ (location picker); achievements/ (level card, badges); community/ (author line, report panel, small actions); home/ (banners); learn/, phone/ and profile/ for those screens
+components/     shared UI: Button, ChoiceChips, ConflictOverview (not shown for now), FormField, HtmlContent, LanguageToggle, OptionButton, ProgressBar, StartProblem (shown instead of the app when no dashboard is set, or the old dashboard's data can't be deleted); map/ (location picker); achievements/ (level card, badges); community/ (author line, report panel, small actions); conflict/ (the parked conflict report); home/ (banners, community preview); learn/, phone/ and profile/ for those screens
 constants/      ApiConfig (reads .env), Colors (the Muhan kit's colours, the same tokens as the dashboard)
 context/        AuthContext (quiz sign-in), QuizContext, ReporterContext (phone sign-in for reporting)
 i18n/           English (en.ts) and Nepali (ne.ts) text, language setup

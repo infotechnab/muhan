@@ -1,8 +1,9 @@
 import { DamageType } from '@/lib/conflict';
 import { request, ReporterError } from '@/lib/reporter';
 
-// The reports this person has sent: conflicts from conflict/lists/{id} and
-// sightings from activity/mine.
+// The reports this person has sent: sightings from activity/mine. Conflict
+// reporting is out of the app for now, so conflicts (conflict/lists/{id}) are
+// not fetched; toConflict() is kept for when it comes back.
 
 export interface MyConflict {
   kind: 'conflict';
@@ -74,7 +75,7 @@ function photo(value: unknown): string | null {
   return url;
 }
 
-function toConflict(row: any): MyConflict {
+export function toConflict(row: any): MyConflict {
   return {
     kind: 'conflict',
     key: `conflict-${row?.id}`,
@@ -113,26 +114,21 @@ function toSighting(row: any): MySighting {
  * dashboard doesn't list sightings yet (an older server).
  */
 export async function fetchMyReports(
-  reporterId: number,
   headers: Record<string, string>,
   signal?: AbortSignal,
 ): Promise<{ reports: MyReport[]; sightingsListed: boolean }> {
-  const [conflicts, sightings] = await Promise.all([
-    request(`conflict/lists/${reporterId}`, { method: 'GET', headers, signal }),
-    request('activity/mine', { method: 'GET', headers, signal }).catch(
-      (error) => {
-        if (error instanceof ReporterError && error.code === 'not_found')
-          return null;
-        throw error;
-      },
-    ),
-  ]);
-  const reports: MyReport[] = [
-    ...(Array.isArray(conflicts) ? conflicts.map(toConflict) : []),
-    ...(Array.isArray(sightings?.activities)
-      ? sightings.activities.map(toSighting)
-      : []),
-  ];
+  const sightings = await request('activity/mine', {
+    method: 'GET',
+    headers,
+    signal,
+  }).catch((error) => {
+    if (error instanceof ReporterError && error.code === 'not_found')
+      return null;
+    throw error;
+  });
+  const reports: MyReport[] = Array.isArray(sightings?.activities)
+    ? sightings.activities.map(toSighting)
+    : [];
   reports.sort((a, b) => (b.date?.getTime() ?? 0) - (a.date?.getTime() ?? 0));
   return { reports, sightingsListed: sightings !== null };
 }

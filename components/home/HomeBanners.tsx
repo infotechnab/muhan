@@ -33,6 +33,7 @@ interface Banner {
 // read in English and Nepali, grow with the phone's font size and work with
 // screen readers. Each one opens its part of the app. They don't move on
 // their own (WCAG 2.2.2): people swipe, or tap the dots.
+// Learn and Community come first: they lead the app. Report (sightings) is last.
 const BANNERS: Banner[] = [
   {
     key: 'learn',
@@ -42,18 +43,18 @@ const BANNERS: Banner[] = [
     hills: ['#134D78', '#103E61'],
   },
   {
-    key: 'report',
-    icon: 'megaphone-outline',
-    href: '/report',
-    background: Colors.primaryDark,
-    hills: ['#1A4250', '#0B2A42'],
-  },
-  {
     key: 'community',
     icon: 'chatbubbles-outline',
     href: '/community',
     background: Colors.hill,
     hills: ['#184B2A', '#123C21'],
+  },
+  {
+    key: 'report',
+    icon: 'megaphone-outline',
+    href: '/report',
+    background: Colors.primaryDark,
+    hills: ['#1A4250', '#0B2A42'],
   },
 ];
 
