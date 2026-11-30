@@ -1,8 +1,10 @@
 # Muhan
 
-Muhan helps people in Nepal live safely alongside wildlife. Park visitors, guides, buffer-zone residents, students and researchers use it to learn what to do around wild animals, play quizzes, share tips and questions with each other, and report wildlife sightings to park staff.
+Muhan is a learning platform for nature, the environment and conservation in Nepal. Park visitors, guides, local people, students and researchers use it to check how much they know with challenges, talk with each other in the community, and take part in conservation: keeping parks, forests and towns clean, managing waste, behaving wisely in the jungle, staying safe around wildlife and reporting wildlife sightings to park staff. Wildlife safety is one theme among several.
 
-Learning and the community come first: they lead the tab bar and the home screen. Conflict reporting is taken out of the app for now (see [Conflict reporting](#conflict-reporting-taken-out-for-now)).
+Store listing text (English and Nepali) is in [store/listing.md](store/listing.md).
+
+Learning and the community come first: they lead the tab bar and the home screen. Learn shows only the challenges for now (see [Guides and documents](#guides-and-documents-hidden-for-now)). Conflict reporting is taken out of the app for now (see [Conflict reporting](#conflict-reporting-taken-out-for-now)).
 
 One Expo app runs on **Android, iOS and the web**. It replaces two older apps:
 
@@ -21,9 +23,9 @@ Today:
 - The whole app in English or Nepali (follows the phone's language; switch on the sign-in screen or in Profile)
 - Home: banners that open Learn, Community and Report, your quiz progress, and the newest community posts
 - Help, About and the privacy policy, from Profile (the privacy policy also from the sign-in screen). They open the dashboard's contact form, homepage and privacy page unless set otherwise
-- Quizzes by region (National, Mountain, Hill, Tarai Arc Landscape), in English and Nepali, with explanations after each answer
+- "Check how much you know" challenges in English and Nepali: Wildlife safety, Waste and cleanliness, Forest and park behaviour, Environment and climate, Civic sense, or a mixed challenge. Each has 50+ questions on common myths and must-know facts (seeded by the dashboard), with an explanation after each answer
 - Results, games played and average score
-- Safety guides and documents from a WordPress site (NTNC's for now), with search. The last ones opened can be read offline.
+- Guides and documents from a WordPress site, with search and offline copies: hidden for now, see below
 - Phone + OTP sign-in for reporting, from Profile: sign in, create an account, membership status and requests
 - Report tab: emergency numbers, and wildlife sighting reports with a map, the phone's location and up to 3 photos
 - My reports: the reporter's sightings and where they stand, including whether park staff have checked each one (and why, if they didn't accept it)
@@ -35,6 +37,10 @@ Today:
 - Public profiles, from Profile: a name to show, role (visitor, local resident, nature or tour guide, researcher, student), parks and languages. Guides and researchers send a licence or letter for staff to check. A checked guide can show the number they sign in with, never another one. Only people aged 16 or older can make a profile public.
 - Find a guide or expert, from Home and Profile: the public profiles, by role and park, checked ones first. A profile shows how many of the person's sightings staff checked, and how many species. Signed-in members can report a profile to park staff (a fake guide, rude, unsafe, advertising)
 - Community tab: tips, questions and "What is this?" photos, by kind and park. Anyone can read. Posting and answering need a public profile (16+). Until a member has two posts or answers showing, each new one waits for park staff (checked guides and researchers don't wait). Anything that names a rare animal or a nest or den always waits, and three reports hide a post or answer until staff look. The person who asked can choose the best answer, and checked guides and members from the Tracker level can mark answers helpful. Photos are sent without their location. My posts shows whether each post shows and why not
+
+## Guides and documents (hidden for now)
+
+Learn has one section, the challenges. The Guides and Documents tabs, and Home's "Read safety guides" button, are hidden but not deleted: `components/learn/ArticleList.tsx`, `app/article/[id].tsx` and `lib/wordpress.ts` are unchanged. To bring them back, set `READING_PAUSED` to `false` in `constants/features.ts`; they then show whenever `EXPO_PUBLIC_WORDPRESS_API_URL` is set. The Report tab's link to the park emergency numbers (a WordPress article) still shows when WordPress is set.
 
 ## Conflict reporting (taken out for now)
 
@@ -56,7 +62,7 @@ Expo SDK 58, React Native 0.88, React 19, expo-router (file-based routes in `app
 app/            screens (expo-router)
 brand/          Muhan logo kit: app icons, splash and logos (see brand/README.md)
 components/     shared UI: Button, ChoiceChips, ConflictOverview (not shown for now), FormField, HtmlContent, LanguageToggle, OptionButton, ProgressBar, StartProblem (shown instead of the app when no dashboard is set, or the old dashboard's data can't be deleted); map/ (location picker); achievements/ (level card, badges); community/ (author line, report panel, small actions); conflict/ (the parked conflict report); home/ (banners, community preview); learn/, phone/ and profile/ for those screens
-constants/      ApiConfig (reads .env), Colors (the Muhan kit's colours, the same tokens as the dashboard)
+constants/      ApiConfig (reads .env), features (Learn shows challenges only for now), Colors (the Muhan kit's colours, the same tokens as the dashboard)
 context/        AuthContext (quiz sign-in), QuizContext, ReporterContext (phone sign-in for reporting)
 i18n/           English (en.ts) and Nepali (ne.ts) text, language setup
 lib/            session storage, API helpers (dashboard, WordPress), links

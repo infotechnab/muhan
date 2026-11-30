@@ -8,10 +8,26 @@ import Button from '@/components/Button';
 import { useTranslation } from 'react-i18next';
 import { currentLanguage, LANGUAGE_NAMES } from '@/i18n';
 
-export default function QuizPicker() {
+type IconName = React.ComponentProps<typeof Ionicons>['name'];
+
+type CategoryKey = 'mixed' | 'wildlife' | 'waste' | 'forest' | 'climate' | 'civic';
+
+// `id` is the category the dashboard stores and the API expects (the dashboard's
+// config/challenges.php); don't translate it. "Mixed" draws from all of them.
+const CATEGORIES: readonly { key: CategoryKey; id: string; icon: IconName; color: string; tint: string }[] = [
+  { key: 'mixed', id: 'Mixed', icon: 'shuffle', color: Colors.primaryDark, tint: Colors.primaryTint },
+  { key: 'wildlife', id: 'Wildlife Safety', icon: 'paw', color: Colors.accentInk, tint: Colors.accentBg },
+  { key: 'waste', id: 'Waste and Cleanliness', icon: 'trash-bin-outline', color: Colors.success, tint: Colors.primarySoft },
+  { key: 'forest', id: 'Forest and Park Behaviour', icon: 'trail-sign-outline', color: Colors.hill, tint: Colors.primarySoft },
+  { key: 'climate', id: 'Environment and Climate', icon: 'earth-outline', color: Colors.primary, tint: Colors.primarySoft },
+  { key: 'civic', id: 'Civic Sense', icon: 'people-outline', color: Colors.inkSoft, tint: Colors.primarySoft },
+];
+
+/** Learn's "Check how much you know": pick a language and a challenge, then play 10 questions. */
+export default function ChallengePicker() {
   const { t } = useTranslation();
   const { startNewGame } = useQuiz();
-  // Quiz API language: 0 English, 1 Nepali. Starts as the app language.
+  // Question language: 0 English, 1 Nepali. Starts as the app language.
   const [selectedLanguage, setSelectedLanguage] = useState<'0' | '1'>(() =>
     currentLanguage() === 'ne' ? '1' : '0',
   );
@@ -26,14 +42,6 @@ export default function QuizPicker() {
   const languages = [
     { id: '0' as const, name: LANGUAGE_NAMES.en, image: require('../../assets/images/english-flag.jpg') },
     { id: '1' as const, name: LANGUAGE_NAMES.ne, image: require('../../assets/images/nepal-flag.jpg') },
-  ];
-
-  const categories = [
-    // `id` is the category name the API expects; don't translate it.
-    { id: 'Tarai Arc Land', name: t('quiz.regions.tarai'), image: require('../../assets/images/tarai-arc-land.jpg') },
-    { id: 'Hill Region', name: t('quiz.regions.hill'), image: require('../../assets/images/hill-region.jpg') },
-    { id: 'Mountain Region', name: t('quiz.regions.mountain'), image: require('../../assets/images/mountain-region.jpg') },
-    { id: 'National', name: t('quiz.regions.national'), image: require('../../assets/images/national.png') },
   ];
 
   const SelectedTick = () => (
@@ -68,23 +76,28 @@ export default function QuizPicker() {
           })}
         </View>
 
-        <Text style={styles.sectionTitle}>{t('quiz.region')}</Text>
+        <Text style={styles.sectionTitle}>{t('quiz.category')}</Text>
         <View style={styles.grid}>
-          {categories.map((category) => {
+          {CATEGORIES.map((category) => {
             const selected = selectedCategory === category.id;
+            const name = t(`quiz.categories.${category.key}.name`);
+            const about = t(`quiz.categories.${category.key}.about`);
             return (
               <Pressable
                 key={category.id}
                 accessibilityRole="radio"
                 aria-checked={selected}
-                accessibilityLabel={category.name}
+                accessibilityLabel={`${name}. ${about}`}
                 onPress={() => setSelectedCategory(category.id)}
                 style={[styles.categoryOption, selected && styles.selected]}
               >
-                <Image source={category.image} style={styles.categoryImage} />
-                <Text style={[styles.categoryText, selected && styles.selectedText]} numberOfLines={2}>
-                  {category.name}
-                </Text>
+                <View style={[styles.categoryIcon, { backgroundColor: category.tint }]}>
+                  <Ionicons name={category.icon} size={26} color={category.color} />
+                </View>
+                <View style={styles.categoryTextBox}>
+                  <Text style={[styles.categoryText, selected && styles.selectedText]}>{name}</Text>
+                  <Text style={styles.categoryAbout}>{about}</Text>
+                </View>
                 {selected && <SelectedTick />}
               </Pressable>
             );
@@ -92,7 +105,7 @@ export default function QuizPicker() {
         </View>
 
         <Button
-          label={selectedCategory ? t('quiz.start') : t('quiz.pickRegion')}
+          label={selectedCategory ? t('quiz.start') : t('quiz.pickCategory')}
           onPress={handleStartGame}
           disabled={!selectedCategory}
           style={styles.startButton}
@@ -181,31 +194,43 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    rowGap: 12,
+    gap: 10,
     marginBottom: 28,
   },
   categoryOption: {
-    width: '48%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
     backgroundColor: Colors.surface,
     borderRadius: Radius.md,
     borderWidth: 1,
     borderColor: Colors.line,
-    overflow: 'hidden',
+    paddingVertical: 12,
+    paddingLeft: 12,
+    paddingRight: 40,
+    minHeight: 72,
   },
-  categoryImage: {
-    width: '100%',
-    height: 96,
+  categoryIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  categoryTextBox: {
+    flex: 1,
   },
   categoryText: {
-    fontFamily: Fonts.medium,
-    fontSize: 15,
-    lineHeight: 20,
+    fontFamily: Fonts.semibold,
+    fontSize: 16,
+    lineHeight: 22,
     color: Colors.ink,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+  },
+  categoryAbout: {
+    fontFamily: Fonts.regular,
+    fontSize: 14,
+    lineHeight: 20,
+    color: Colors.muted,
   },
   startButton: {
     marginTop: 4,
