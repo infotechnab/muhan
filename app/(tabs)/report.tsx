@@ -20,10 +20,12 @@ import { useOutbox } from '@/context/OutboxContext';
 import { useReporter } from '@/context/ReporterContext';
 
 const SIGHTING_PATH = '/report/sighting';
-const CONFLICT_PATH = '/report/conflict';
 const MINE_PATH = '/report/mine';
 
-/** The Report tab: emergency help first, then the kinds of report. */
+/**
+ * The Report tab: emergency help first, then wildlife sightings. Conflict
+ * reporting is out of the app for now (components/conflict/ConflictReportScreen.tsx).
+ */
 export default function ReportScreen() {
   const { t } = useTranslation();
   const { user, isLoading } = useAuth();
@@ -124,13 +126,6 @@ export default function ReportScreen() {
           body={t('report.sightingBody')}
           disabled={suspended}
           onPress={() => open(SIGHTING_PATH)}
-        />
-        <ReportCard
-          icon="alert-circle-outline"
-          title={t('report.conflictTitle')}
-          body={t('report.conflictBody')}
-          disabled={suspended}
-          onPress={() => open(CONFLICT_PATH)}
         />
         {reporter ? (
           <ReportCard
