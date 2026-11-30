@@ -104,6 +104,17 @@ export async function deleteSavedSessions(): Promise<void> {
   }
 }
 
+/**
+ * Deletes the saved quiz sign-in from this phone without loading it,
+ * including one kept under the old names. Only for lib/serverData.ts.
+ */
+export async function deleteSavedQuizSession(): Promise<void> {
+  if (!persistent) return;
+  for (const key of [...QUIZ_KEYS, ...OLD_KEYS]) {
+    await SecureStore.deleteItemAsync(key);
+  }
+}
+
 // The quiz code uses these names.
 export const saveSession = quizSession.save;
 export const loadSession = quizSession.load;
