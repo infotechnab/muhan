@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import Colors, { Fonts } from '@/constants/Colors';
 import { HAS_WORDPRESS } from '@/constants/ApiConfig';
 import { useAuth } from '@/context/AuthContext';
+import { tabRole, tabStop } from '@/lib/a11y';
 import QuizPicker from '@/components/learn/QuizPicker';
 import ArticleList from '@/components/learn/ArticleList';
 
@@ -46,8 +47,9 @@ export default function LearnScreen() {
               return (
                 <Pressable
                   key={name}
-                  accessibilityRole="tab"
+                  accessibilityRole={tabRole}
                   aria-selected={selected}
+                  tabIndex={tabStop(selected)}
                   onPress={() => router.setParams({ tab: name })}
                   style={({ pressed }) => [styles.tab, selected && styles.tabSelected, pressed && !selected && styles.tabPressed]}
                 >

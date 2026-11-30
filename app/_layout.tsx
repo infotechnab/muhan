@@ -3,6 +3,7 @@ import { Alert } from 'react-native';
 import { SplashScreen, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useFrameworkReady } from '@/hooks/useFrameworkReady';
+import { useWebKeyboard } from '@/hooks/useWebKeyboard';
 import { AuthProvider } from '@/context/AuthContext';
 import { QuizProvider } from '@/context/QuizContext';
 import { ReporterProvider } from '@/context/ReporterContext';
@@ -26,6 +27,7 @@ SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   useFrameworkReady();
+  useWebKeyboard();
   const { t } = useTranslation();
 
   const [fontsLoaded] = useFonts({
