@@ -1,0 +1,24 @@
+#!/bin/sh
+# Runs when the container starts, before nginx (the nginx image sources
+# /docker-entrypoint.d/*.envsh files in order). It writes the page from the
+# container's settings, and stops the container if one is wrong.
+
+PORT="${PORT:-8081}"
+case "$PORT" in
+  '' | *[!0-9]*)
+    echo "muhan-page: PORT must be a number, got '$PORT'" >&2
+    exit 1
+    ;;
+esac
+export PORT
+
+# Search engines are kept away while Muhan is in testing.
+if [ "${ALLOW_INDEXING:-}" = true ]; then
+  MUHAN_ROBOTS="all"
+else
+  MUHAN_ROBOTS="noindex"
+fi
+export MUHAN_ROBOTS
+
+mkdir -p "${NGINX_ENVSUBST_OUTPUT_DIR:-/tmp/nginx/conf.d}"
+node /opt/page/scripts/build-release-page.mjs || exit 1

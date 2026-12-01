@@ -200,6 +200,8 @@ The release page is a small static page in `site/` where testers get the app: an
 
 To see it locally: `node scripts/build-release-page.mjs`, then open `_site/index.html`.
 
+The same page can run on our own server (for example at muhan.salyani.org, with the web app at its own address) from `site/docker-compose.yml`: copy `site/.env.example` to `site/.env`, set the values, then `docker compose up -d --build` in `site/`. The container writes the page from its environment when it starts, and asks GitHub for the newest Android build then (restart it to show a newer build's details; the Download button always gets the newest one). It listens on `PORT` (8081), runs read-only, and answers `/healthz`.
+
 Once, in the repository's **Settings**:
 
 1. **Pages > Build and deployment > Source:** GitHub Actions.

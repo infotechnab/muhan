@@ -14,6 +14,9 @@
 //   ANDROID_RELEASE_JSON path of a file with the latest GitHub release
 //                        (`gh api repos/OWNER/REPO/releases/latest`); with no
 //                        muhan.apk in it, the Android card shows "coming soon"
+//   FETCH_ANDROID_RELEASE "true" asks GitHub for the latest release instead
+//                        (the Docker image does this when it starts; if GitHub
+//                        can't be reached, the Android card says "coming soon")
 //   GITHUB_REPOSITORY    owner/repo, default infotechnab/muhan
 //   OUT_DIR              default _site
 //
@@ -76,6 +79,27 @@ if (!/^\d+\.\d+\.\d+$/.test(version)) {
   throw new Error(`app.json expo.version is not x.y.z: ${version}`);
 }
 
+function pickApk(release) {
+  const apk = (release?.assets ?? []).find((asset) => asset.name === APK_NAME);
+  return apk ? { release, apk } : null;
+}
+
+async function fetchRelease() {
+  try {
+    const response = await fetch(`https://api.github.com/repos/${repository}/releases/latest`, {
+      headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'muhan-release-page' },
+      redirect: 'error',
+      signal: AbortSignal.timeout(8000),
+    });
+    if (response.status === 404) return null; // no release yet
+    if (!response.ok) throw new Error(`GitHub answered ${response.status}`);
+    return pickApk(await response.json());
+  } catch (error) {
+    console.warn(`Couldn't get the latest Android build (${error.message}); showing it as coming soon.`);
+    return null;
+  }
+}
+
 function readRelease() {
   const file = env('ANDROID_RELEASE_JSON');
   if (!file || !existsSync(file)) return null;
@@ -88,10 +112,10 @@ function readRelease() {
     console.warn(`${file} is not JSON; showing the Android card as coming soon.`);
     return null;
   }
-  const apk = (release.assets ?? []).find((asset) => asset.name === APK_NAME);
-  if (!apk) return null;
-  return { release, apk };
+  return pickApk(release);
 }
+
+const androidRelease = env('FETCH_ANDROID_RELEASE') === 'true' ? await fetchRelease() : readRelease();
 
 function formatDate(iso) {
   const date = new Date(iso);
@@ -100,7 +124,7 @@ function formatDate(iso) {
 }
 
 function androidCard() {
-  const found = readRelease();
+  const found = androidRelease;
   if (!found) {
     return `          <div class="card soon">
             <h3>Android</h3>
@@ -182,4 +206,4 @@ writeFileSync(join(outDir, 'index.html'), html);
 // Serve the files as they are, without Jekyll.
 writeFileSync(join(outDir, '.nojekyll'), '');
 
-console.log(`Release page built in ${outDir} (version ${version}, Android ${readRelease() ? 'build available' : 'coming soon'}, iPhone ${testFlightUrl ? 'TestFlight' : 'coming soon'}).`);
+console.log(`Release page built in ${outDir} (version ${version}, Android ${androidRelease ? 'build available' : 'coming soon'}, iPhone ${testFlightUrl ? 'TestFlight' : 'coming soon'}).`);
