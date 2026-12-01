@@ -15,7 +15,7 @@ import { router, type Href } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import Colors, { Fonts, Radius } from '@/constants/Colors';
-import { HAS_WORDPRESS } from '@/constants/ApiConfig';
+import { SHOW_READING } from '@/constants/features';
 import { tabRole, tabStop } from '@/lib/a11y';
 
 type BannerKey = 'learn' | 'report' | 'community';
@@ -63,8 +63,8 @@ const WIDE = 720;
 
 /** The text under a banner's title, for what this build and platform can do. */
 function bodyKey(key: BannerKey) {
-  // Guides come from WordPress; without it, Learn has quizzes only.
-  if (key === 'learn' && !HAS_WORDPRESS) return 'home.banners.learn.bodyQuizzes' as const;
+  // Learn has challenges only unless guides are shown (constants/features.ts).
+  if (key === 'learn' && !SHOW_READING) return 'home.banners.learn.bodyQuizzes' as const;
   // The web app keeps unsent reports only while the page is open.
   if (key === 'report' && Platform.OS === 'web') return 'home.banners.report.bodyWeb' as const;
   return `home.banners.${key}.body` as const;

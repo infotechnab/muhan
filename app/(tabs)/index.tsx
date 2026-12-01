@@ -6,7 +6,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import Colors, { Fonts, Radius } from '@/constants/Colors';
 import Button from '@/components/Button';
-import {BASE_API_URL, HAS_WORDPRESS} from '@/constants/ApiConfig';
+import {BASE_API_URL} from '@/constants/ApiConfig';
+import { SHOW_READING } from '@/constants/features';
 import {authHeaders} from '@/lib/session';
 import { useTranslation } from 'react-i18next';
 import CommunityPreview from '@/components/home/CommunityPreview';
@@ -127,10 +128,10 @@ export default function HomeScreen() {
           <Button
             label={t('home.startGame')}
             onPress={() => router.push('/learn')}
-            icon={<Ionicons name="game-controller-outline" size={22} color={Colors.onDark} />}
+            icon={<Ionicons name="trophy-outline" size={22} color={Colors.onDark} />}
             style={styles.startButton}
           />
-          {HAS_WORDPRESS && (
+          {SHOW_READING && (
             <Button
               label={t('home.safetyGuides')}
               variant="secondary"

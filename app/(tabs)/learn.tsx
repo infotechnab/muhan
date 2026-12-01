@@ -5,16 +5,17 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
 import Colors, { Fonts } from '@/constants/Colors';
-import { HAS_WORDPRESS } from '@/constants/ApiConfig';
+import { SHOW_READING } from '@/constants/features';
 import { useAuth } from '@/context/AuthContext';
 import { tabRole, tabStop } from '@/lib/a11y';
-import QuizPicker from '@/components/learn/QuizPicker';
+import ChallengePicker from '@/components/learn/ChallengePicker';
 import ArticleList from '@/components/learn/ArticleList';
 
 type Tab = 'quizzes' | 'guides' | 'documents';
 
-// Guides and documents come from WordPress. Without it, Learn has quizzes only.
-const TABS: readonly Tab[] = HAS_WORDPRESS ? ['quizzes', 'guides', 'documents'] : ['quizzes'];
+// Learn has the challenges only for now. Guides and documents (from WordPress) are
+// kept and come back with SHOW_READING (constants/features.ts).
+const TABS: readonly Tab[] = SHOW_READING ? ['quizzes', 'guides', 'documents'] : ['quizzes'];
 
 const isTab = (value: unknown): value is Tab => TABS.includes(value as Tab);
 
@@ -38,7 +39,7 @@ export default function LearnScreen() {
           {t('learn.title')}
         </Text>
         <Text style={styles.subtitle}>
-          {HAS_WORDPRESS ? t('learn.subtitle') : t('learn.subtitleQuizzes')}
+          {SHOW_READING ? t('learn.subtitle') : t('learn.subtitleQuizzes')}
         </Text>
         {TABS.length > 1 && (
           <View style={styles.tabs} accessibilityRole="tablist">
@@ -64,7 +65,7 @@ export default function LearnScreen() {
       </View>
 
       <View style={styles.body}>
-        {tab === 'quizzes' && <QuizPicker />}
+        {tab === 'quizzes' && <ChallengePicker />}
         {tab === 'guides' && <ArticleList key="guides" kind="guides" />}
         {tab === 'documents' && <ArticleList key="documents" kind="documents" />}
       </View>

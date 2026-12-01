@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 
 import Colors, { Fonts, Radius } from '@/constants/Colors';
 import { HAS_WORDPRESS } from '@/constants/ApiConfig';
+import { SHOW_READING } from '@/constants/features';
 import Button from '@/components/Button';
 import HtmlContent from '@/components/HtmlContent';
 import { currentLanguage } from '@/i18n';
@@ -58,7 +59,7 @@ export default function ArticleScreen() {
   }, [load]);
 
   const goBack = () =>
-    router.canGoBack() ? router.back() : router.replace(HAS_WORDPRESS ? '/learn?tab=guides' : '/learn');
+    router.canGoBack() ? router.back() : router.replace(SHOW_READING ? '/learn?tab=guides' : '/learn');
 
   let body: React.ReactNode;
   if (state.status === 'loading') {
