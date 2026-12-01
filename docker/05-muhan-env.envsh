@@ -7,6 +7,8 @@
 #    These values are public: anyone can read them in the browser.
 # 2. Builds the Content-Security-Policy header, which has to name the
 #    dashboard and WordPress servers the app talks to.
+# 3. Writes the release page at the site's root (scripts/build-release-page.mjs),
+#    with the web app under /app.
 
 # This file is sourced by the image's entrypoint, so it doesn't change shell
 # options. It stops the container for a bad PORT, and when the dashboard's
@@ -104,5 +106,24 @@ muhan_connect="'self' blob: data:$muhan_servers https://oauth2.googleapis.com ht
 MUHAN_CSP="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: blob: https:$muhan_servers; font-src 'self' data:; connect-src $muhan_connect; frame-src 'self' https://accounts.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
 export MUHAN_CSP
 
-unset muhan_sep muhan_name muhan_value muhan_url muhan_found muhan_servers muhan_connect
+# The release page. Its links come from the app's settings unless set here
+# (.env.example, "Release page"); a bad one stops the container.
+if [ "${MUHAN_PAGE_ALLOW_INDEXING:-}" = true ]; then
+  MUHAN_ROBOTS="all"
+else
+  MUHAN_ROBOTS="noindex"
+fi
+export MUHAN_ROBOTS
+muhan_dashboard="${MUHAN_PAGE_DASHBOARD_URL:-${EXPO_PUBLIC_APP_URL%/}}"
+WEB_APP_URL=/app/ \
+DASHBOARD_URL="$muhan_dashboard" \
+PRIVACY_URL="${EXPO_PUBLIC_PRIVACY_URL:-$muhan_dashboard/privacy}" \
+IOS_TESTFLIGHT_URL="${MUHAN_PAGE_TESTFLIGHT_URL:-}" \
+ALLOW_INDEXING="${MUHAN_PAGE_ALLOW_INDEXING:-}" \
+FETCH_ANDROID_RELEASE="${MUHAN_PAGE_FETCH_ANDROID:-true}" \
+GITHUB_REPOSITORY="${MUHAN_PAGE_GITHUB_REPOSITORY:-infotechnab/muhan}" \
+OUT_DIR=/tmp/muhan/page \
+  node /opt/page/scripts/build-release-page.mjs || exit 1
+
+unset muhan_dashboard muhan_sep muhan_name muhan_value muhan_url muhan_found muhan_servers muhan_connect
 unset -f muhan_json_string muhan_origin muhan_check_url

@@ -6,9 +6,13 @@ import * as WebBrowser from 'expo-web-browser';
 import {BASE_API_URL, GOOGLE_ANDROID_CLIENT_ID, GOOGLE_IOS_CLIENT_ID, GOOGLE_WEB_CLIENT_ID} from '@/constants/ApiConfig';
 import {authHeaders, clearSession, loadSession, saveSession} from '@/lib/session';
 
+// The web app's base path ("app"), which Expo builds in from app.json
+// (experiments.baseUrl), and Google's way back to it.
+const WEB_BASE = (process.env.EXPO_BASE_URL ?? '').replace(/^\/+|\/+$/g, '');
+const WEB_REDIRECT_PATH = WEB_BASE ? `${WEB_BASE}/oauthredirect` : 'oauthredirect';
 
 // Complete the auth session (required for Android). On the web this runs in
-// the Google sign-in window once Google sends it back to /oauthredirect, and
+// the Google sign-in window once Google sends it back to /app/oauthredirect, and
 // hands the result to the app that opened the window.
 WebBrowser.maybeCompleteAuthSession();
 
@@ -48,10 +52,11 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       .finally(() => setIsLoading(false));
   }, []);
 
-  // On the web Google sends the sign-in window back to /oauthredirect, the one
-  // page the web server serves without its opener policy, so the window can
-  // reach the app that opened it (app/oauthredirect.tsx). Google Cloud must
-  // list https://<web address>/oauthredirect for the web client.
+  // On the web Google sends the sign-in window back to /app/oauthredirect (the
+  // web app lives under /app, app.json experiments.baseUrl), the one page the
+  // web server serves without its opener policy, so the window can reach the
+  // app that opened it (app/oauthredirect.tsx). Google Cloud must list
+  // https://<web address>/app/oauthredirect for the web client.
   //
   // On Android and iOS the Google provider picks the address itself when none
   // is given: com.salyani.muhan:/oauthredirect (the app ID as a URL scheme),
@@ -59,7 +64,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   // makeRedirectUri({ useProxy: true }), but Expo removed its auth proxy, so
   // phone builds sent muhan:// and Google refused the sign-in.
   const redirectUri =
-    Platform.OS === 'web' ? makeRedirectUri({ path: 'oauthredirect' }) : undefined;
+    Platform.OS === 'web' ? makeRedirectUri({ path: WEB_REDIRECT_PATH }) : undefined;
 
   // console.log("Redirect URI:", redirectUri);
 
