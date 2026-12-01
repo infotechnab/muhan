@@ -7,6 +7,7 @@
 //
 //   WEB_APP_URL          the Muhan web app (https), default https://muhan.salyani.org
 //   PRIVACY_URL          the privacy policy (https), default the dashboard's /privacy
+//   DASHBOARD_URL        the Muhan dashboard for staff (https), default https://muhan-dashboard.salyani.org
 //   IOS_TESTFLIGHT_URL   the public TestFlight link (https://testflight.apple.com/join/...);
 //                        empty shows "coming soon" on the iPhone card
 //   ALLOW_INDEXING       "true" lets search engines index the page; off while Muhan is in testing
@@ -64,6 +65,7 @@ if (!/^[\w.-]+\/[\w.-]+$/.test(repository)) {
 }
 const repoUrl = `https://github.com/${repository}`;
 const webAppUrl = httpsUrl('WEB_APP_URL', 'https://muhan.salyani.org');
+const dashboardUrl = httpsUrl('DASHBOARD_URL', 'https://muhan-dashboard.salyani.org');
 const privacyUrl = httpsUrl('PRIVACY_URL', 'https://muhan-dashboard.salyani.org/privacy');
 const testFlightUrl = httpsUrl('IOS_TESTFLIGHT_URL', '', 'testflight.apple.com');
 const allowIndexing = env('ALLOW_INDEXING') === 'true';
@@ -160,6 +162,7 @@ const values = {
   WEB_APP_URL: escapeHtml(webAppUrl),
   WEB_APP_HOST: escapeHtml(new URL(webAppUrl).host),
   PRIVACY_URL: escapeHtml(privacyUrl),
+  DASHBOARD_URL: escapeHtml(dashboardUrl),
   RELEASES_URL: escapeHtml(`${repoUrl}/releases`),
   SOURCE_URL: escapeHtml(repoUrl),
   VERSION: escapeHtml(version),

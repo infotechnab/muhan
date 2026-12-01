@@ -196,7 +196,7 @@ Signing keys and push credentials stay in EAS; `.gitignore` keeps them out of th
 
 ## Release page and test builds
 
-The release page is a small static page in `site/` where testers get the app: an Android APK, the iPhone test through TestFlight, and a link to the web app (which stays at its own address). It is published on GitHub Pages at https://infotechnab.github.io/muhan/ by `.github/workflows/pages.yml` whenever `site/`, `app.json` or a release changes. It has no scripts and no outside requests; `scripts/build-release-page.mjs` fills in the version, the newest Android build and the links when it is published.
+The release page is a small static page in `site/` where testers get the app: an Android APK, the iPhone test through TestFlight, and links to the web app (which stays at its own address) and, for staff, the dashboard. It is published on GitHub Pages at https://infotechnab.github.io/muhan/ by `.github/workflows/pages.yml` whenever `site/`, `app.json` or a release changes. It has no scripts and no outside requests; `scripts/build-release-page.mjs` fills in the version, the newest Android build and the links when it is published.
 
 To see it locally: `node scripts/build-release-page.mjs`, then open `_site/index.html`.
 
@@ -208,6 +208,7 @@ Once, in the repository's **Settings**:
 | Variable | What it does |
 | --- | --- |
 | `WEB_APP_URL` | The web app's address. Default `https://muhan.salyani.org` |
+| `DASHBOARD_URL` | The Muhan dashboard, linked for park and municipality staff. Default `https://muhan-dashboard.salyani.org` |
 | `PRIVACY_URL` | The privacy policy. Default `https://muhan-dashboard.salyani.org/privacy` |
 | `IOS_TESTFLIGHT_URL` | The public TestFlight link (`https://testflight.apple.com/join/...`). Empty: the iPhone card says "coming soon" |
 | `ALLOW_INDEXING` | `true` lets search engines list the page. Leave it unset while Muhan is in testing |

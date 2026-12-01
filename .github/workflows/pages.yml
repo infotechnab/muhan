@@ -1,7 +1,7 @@
 # Publishes the release page (site/) on GitHub Pages.
 # Settings: Settings > Pages > Source must be "GitHub Actions".
 # Optional repository variables (Settings > Secrets and variables > Actions >
-# Variables): WEB_APP_URL, PRIVACY_URL, IOS_TESTFLIGHT_URL, ALLOW_INDEXING.
+# Variables): WEB_APP_URL, DASHBOARD_URL, PRIVACY_URL, IOS_TESTFLIGHT_URL, ALLOW_INDEXING.
 # See scripts/build-release-page.mjs.
 name: Release page
 
@@ -49,6 +49,7 @@ jobs:
         env:
           ANDROID_RELEASE_JSON: ${{ runner.temp }}/release.json
           WEB_APP_URL: ${{ vars.WEB_APP_URL }}
+          DASHBOARD_URL: ${{ vars.DASHBOARD_URL }}
           PRIVACY_URL: ${{ vars.PRIVACY_URL }}
           IOS_TESTFLIGHT_URL: ${{ vars.IOS_TESTFLIGHT_URL }}
           ALLOW_INDEXING: ${{ vars.ALLOW_INDEXING }}
