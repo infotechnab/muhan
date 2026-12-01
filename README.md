@@ -204,9 +204,10 @@ Its settings, in the container's environment (all optional):
 
 | Variable | What it does |
 | --- | --- |
-| `MUHAN_PAGE_DASHBOARD_URL` | The dashboard, linked for park and municipality staff. Default `EXPO_PUBLIC_APP_URL`; the privacy link is `EXPO_PUBLIC_PRIVACY_URL`, or the dashboard's `/privacy` |
+| `MUHAN_PAGE_DASHBOARD_URL` | The dashboard, linked for Muhan Community admins. Default `EXPO_PUBLIC_APP_URL`; the privacy link is `EXPO_PUBLIC_PRIVACY_URL`, or the dashboard's `/privacy` |
 | `MUHAN_PAGE_TESTFLIGHT_URL` | The public TestFlight link (`https://testflight.apple.com/join/...`). Empty: the iPhone card says "coming soon" |
 | `MUHAN_PAGE_ALLOW_INDEXING` | `true` lets search engines list the page. Leave it empty while Muhan is in testing |
+| `MUHAN_PAGE_GITHUB_REPOSITORY` | The GitHub repository (`owner/repo`) whose releases hold `muhan.apk`. Default `infotechnab/muhan` |
 | `MUHAN_PAGE_FETCH_ANDROID` | `false` stops the container asking GitHub for the newest Android build (the card then says "coming soon") |
 
 Change the "What's new" list in `site/index.html` with each version, and `version` in `app.json`.
