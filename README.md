@@ -141,15 +141,15 @@ All settings are environment variables; `.env.example` lists them with example v
 
 Every Google client ID must also be listed in the dashboard's `GOOGLE_QUIZ_CLIENT_IDS`, or the API rejects the sign-in.
 
-On the web, Google sends the sign-in window back to `/oauthredirect`. In Google Cloud, the web client needs the web app's address as an authorised JavaScript origin (for example `https://muhan.salyani.org`) and `https://muhan.salyani.org/oauthredirect` as an authorised redirect URI.
+On the web, Google sends the sign-in window back to `/app/oauthredirect`. In Google Cloud, the web client needs the site's address as an authorised JavaScript origin (for example `https://muhan.salyani.org`) and `https://muhan.salyani.org/app/oauthredirect` as an authorised redirect URI.
 
 ## Web app
 
-The web app is a static site served by nginx in Docker. It listens on `PORT` and reads its settings from the container's environment when it starts, so one image works for the test and the live server.
+The web app is a static site served by nginx in Docker, under `/app` (`experiments.baseUrl` in `app.json`), with the [release page](#release-page-and-test-builds) at the root. Other paths are old web app links and are sent to the same path under `/app`. It listens on `PORT` and reads its settings from the container's environment when it starts, so one image works for the test and the live server.
 
 ```bash
 cp .env.example .env            # set the values
-docker compose up -d --build    # http://127.0.0.1:8080, health check at /healthz
+docker compose up -d --build    # http://127.0.0.1:8080 (app at /app/), health check at /healthz
 ```
 
 Or without Compose:
@@ -161,8 +161,8 @@ docker run -d -p 127.0.0.1:8080:8080 --env-file .env --read-only --tmpfs /tmp --
 
 - `docker/05-muhan-env.envsh` writes `/env.js` with the `EXPO_PUBLIC_*` values when the container starts, and `constants/runtimeEnv.ts` reads it in the browser. Values not set there fall back to the defaults in `constants/ApiConfig.ts`.
 - The image has no dashboard address built in, so the container stops when it starts if `EXPO_PUBLIC_APP_URL` is missing or isn't an `https://` address (`http://localhost` is allowed for testing on one computer). `EXPO_PUBLIC_WORDPRESS_API_URL` must be `https://` too when it is set.
-- nginx (`docker/default.conf.template`) sends the app's routes to `index.html`, caches the hashed files for a year, and adds security headers, including a Content-Security-Policy that names the dashboard and WordPress servers from the settings.
-- Every page has `Cross-Origin-Opener-Policy: same-origin-allow-popups` except `/oauthredirect`, where Google sends the sign-in window back: with the policy there, the browser cuts that window off from the app and Google sign-in can't finish. A proxy in front must not add its own opener policy.
+- nginx (`docker/default.conf.template`) serves the release page at `/` with its own strict headers, sends the app's routes to `/app/index.html`, caches the hashed files for a year, and adds security headers, including a Content-Security-Policy that names the dashboard and WordPress servers from the settings.
+- Every page has `Cross-Origin-Opener-Policy: same-origin-allow-popups` except `/app/oauthredirect`, where Google sends the sign-in window back: with the policy there, the browser cuts that window off from the app and Google sign-in can't finish. A proxy in front must not add its own opener policy.
 - The container runs as a normal user and works with a read-only file system. TLS and the domain name are handled by the server's reverse proxy.
 - The dashboard must allow the web app's address for CORS on `/api/v1`.
 - The Compose project is called `muhan-web` (`COMPOSE_PROJECT_NAME`), whatever the folder is called. A copy started before it had that name runs under the folder's name, and its container keeps the port: run `docker compose down` once before updating, or `docker compose -p <old name> down` after (`docker compose ls` lists the names).
@@ -196,30 +196,24 @@ Signing keys and push credentials stay in EAS; `.gitignore` keeps them out of th
 
 ## Release page and test builds
 
-The release page is a small static page in `site/` where testers get the app: an Android APK, the iPhone test through TestFlight, and links to the web app (which stays at its own address) and, for staff, the dashboard. It is published on GitHub Pages at https://infotechnab.github.io/muhan/ by `.github/workflows/pages.yml` whenever `site/`, `app.json` or a release changes. It has no scripts and no outside requests; `scripts/build-release-page.mjs` fills in the version, the newest Android build and the links when it is published.
+The site's root (muhan.salyani.org) is the release page, a small static page in `site/` where testers get the app: an Android APK, the iPhone test through TestFlight, the web app (under `/app`) and, for staff, the dashboard. The web container serves it: `docker/05-muhan-env.envsh` runs `scripts/build-release-page.mjs` when the container starts, which fills in the version, the links and the newest Android build (it asks GitHub's releases then; restart the container to show a newer build's details, though the Download button always gets the newest one). The page has no scripts and loads nothing from other sites.
 
 To see it locally: `node scripts/build-release-page.mjs`, then open `_site/index.html`.
 
-The same page can run on our own server (for example at muhan.salyani.org, with the web app at its own address) from `site/docker-compose.yml`: copy `site/.env.example` to `site/.env`, set the values, then `docker compose up -d --build` in `site/`. The container writes the page from its environment when it starts, and asks GitHub for the newest Android build then (restart it to show a newer build's details; the Download button always gets the newest one). It listens on `PORT` (8081), runs read-only, and answers `/healthz`.
-
-Once, in the repository's **Settings**:
-
-1. **Pages > Build and deployment > Source:** GitHub Actions.
-2. Optional **Actions variables** (Secrets and variables > Actions > Variables):
+Its settings, in the container's environment (all optional):
 
 | Variable | What it does |
 | --- | --- |
-| `WEB_APP_URL` | The web app's address. Default `https://muhan.salyani.org` |
-| `DASHBOARD_URL` | The Muhan dashboard, linked for park and municipality staff. Default `https://muhan-dashboard.salyani.org` |
-| `PRIVACY_URL` | The privacy policy. Default `https://muhan-dashboard.salyani.org/privacy` |
-| `IOS_TESTFLIGHT_URL` | The public TestFlight link (`https://testflight.apple.com/join/...`). Empty: the iPhone card says "coming soon" |
-| `ALLOW_INDEXING` | `true` lets search engines list the page. Leave it unset while Muhan is in testing |
+| `MUHAN_PAGE_DASHBOARD_URL` | The dashboard, linked for park and municipality staff. Default `EXPO_PUBLIC_APP_URL`; the privacy link is `EXPO_PUBLIC_PRIVACY_URL`, or the dashboard's `/privacy` |
+| `MUHAN_PAGE_TESTFLIGHT_URL` | The public TestFlight link (`https://testflight.apple.com/join/...`). Empty: the iPhone card says "coming soon" |
+| `MUHAN_PAGE_ALLOW_INDEXING` | `true` lets search engines list the page. Leave it empty while Muhan is in testing |
+| `MUHAN_PAGE_FETCH_ANDROID` | `false` stops the container asking GitHub for the newest Android build (the card then says "coming soon") |
 
 Change the "What's new" list in `site/index.html` with each version, and `version` in `app.json`.
 
 ### Test builds for Android and iPhone
 
-**Android.** Actions > **Android test build** > Run workflow builds an APK on EAS (the `preview` profile), publishes it as a GitHub release with the file `muhan.apk`, and updates the release page, whose Download button always gets the newest one. It needs, once:
+**Android.** Actions > **Android test build** > Run workflow builds an APK on EAS (the `preview` profile), and publishes it as a GitHub release with the file `muhan.apk`. The release page's Download button always gets the newest one. It needs, once:
 
 1. The steps under [Phone apps](#phone-apps): `npx eas-cli init` (commit the `projectId` it adds to `app.json`) and the `EXPO_PUBLIC_*` values in the **preview** EAS environment. The first preview build makes the Android signing key on EAS; keep it there, as every later build must be signed with the same key to install over the last one.
 2. An Expo access token (expo.dev > Account settings > Access tokens; a robot user's token is best) saved as the repository **secret** `EXPO_TOKEN`.
@@ -231,7 +225,7 @@ Preview builds count up their version code on their own (`autoIncrement`), so a 
 1. Make the app `com.salyani.muhan` in App Store Connect, and put its Apple ID in `eas.json` under `submit.production.ios.ascAppId`.
 2. `npx eas-cli build --platform ios --profile production --auto-submit` on a computer the first time: EAS asks for the Apple sign-in, makes the certificates and sends the build to TestFlight.
 3. In App Store Connect > TestFlight, make an external testing group, add the build (Apple reviews the first one, usually within a day) and turn on its **public link**.
-4. Save that link as the Actions variable `IOS_TESTFLIGHT_URL` and run the **Release page** workflow (or push any change to `site/`).
+4. Ask for that link to be set as `MUHAN_PAGE_TESTFLIGHT_URL` on the web container, and restart it.
 
 Until then the release page sends iPhone users to the web app, which they can add to the Home Screen from Safari.
 

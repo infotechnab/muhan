@@ -1,22 +1,23 @@
-// Builds the release page (site/) into _site/ for GitHub Pages.
+// Builds the release page (site/), which the web app's container serves at
+// the site's root, with the web app itself under /app.
 //
 //   node scripts/build-release-page.mjs
 //
-// Settings, all optional (the Pages workflow passes them from the
-// repository's Actions variables):
+// The container runs this when it starts (docker/05-muhan-env.envsh). Settings,
+// all optional:
 //
-//   WEB_APP_URL          the Muhan web app (https), default https://muhan.salyani.org
-//   PRIVACY_URL          the privacy policy (https), default the dashboard's /privacy
+//   WEB_APP_URL          the Muhan web app: a path on this site or an https
+//                        address, default /app/
 //   DASHBOARD_URL        the Muhan dashboard for staff (https), default https://muhan-dashboard.salyani.org
+//   PRIVACY_URL          the privacy policy (https), default the dashboard's /privacy
 //   IOS_TESTFLIGHT_URL   the public TestFlight link (https://testflight.apple.com/join/...);
 //                        empty shows "coming soon" on the iPhone card
 //   ALLOW_INDEXING       "true" lets search engines index the page; off while Muhan is in testing
-//   ANDROID_RELEASE_JSON path of a file with the latest GitHub release
-//                        (`gh api repos/OWNER/REPO/releases/latest`); with no
-//                        muhan.apk in it, the Android card shows "coming soon"
-//   FETCH_ANDROID_RELEASE "true" asks GitHub for the latest release instead
-//                        (the Docker image does this when it starts; if GitHub
-//                        can't be reached, the Android card says "coming soon")
+//   FETCH_ANDROID_RELEASE "true" asks GitHub for the latest release, and shows
+//                        its muhan.apk; if there is none or GitHub can't be
+//                        reached, the Android card says "coming soon"
+//   ANDROID_RELEASE_JSON for trying the page out: a file with a release
+//                        (`gh api repos/OWNER/REPO/releases/latest`) to use instead
 //   GITHUB_REPOSITORY    owner/repo, default infotechnab/muhan
 //   OUT_DIR              default _site
 //
@@ -45,8 +46,9 @@ function httpsUrl(name, fallback, allowedHost) {
   } catch {
     throw new Error(`${name} is not a web address: ${value}`);
   }
-  if (url.protocol !== 'https:' || url.username || url.password) {
-    throw new Error(`${name} must be an https:// address without a user name: ${value}`);
+  const local = url.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(url.hostname);
+  if ((url.protocol !== 'https:' && !local) || url.username || url.password) {
+    throw new Error(`${name} must be an https:// address (or http://localhost for testing) without a user name: ${value}`);
   }
   if (allowedHost && url.hostname !== allowedHost) {
     throw new Error(`${name} must be on ${allowedHost}: ${value}`);
@@ -67,7 +69,9 @@ if (!/^[\w.-]+\/[\w.-]+$/.test(repository)) {
   throw new Error(`GITHUB_REPOSITORY must be owner/repo: ${repository}`);
 }
 const repoUrl = `https://github.com/${repository}`;
-const webAppUrl = httpsUrl('WEB_APP_URL', 'https://muhan.salyani.org');
+// A path on this site ("/app/"), or an https address elsewhere.
+const webAppSetting = env('WEB_APP_URL', '/app/');
+const webAppUrl = /^\/(?![/\\])[\w./-]*$/.test(webAppSetting) ? webAppSetting : httpsUrl('WEB_APP_URL');
 const dashboardUrl = httpsUrl('DASHBOARD_URL', 'https://muhan-dashboard.salyani.org');
 const privacyUrl = httpsUrl('PRIVACY_URL', 'https://muhan-dashboard.salyani.org/privacy');
 const testFlightUrl = httpsUrl('IOS_TESTFLIGHT_URL', '', 'testflight.apple.com');
@@ -184,7 +188,7 @@ const values = {
   ANDROID_CARD: androidCard(),
   IOS_CARD: iosCard(),
   WEB_APP_URL: escapeHtml(webAppUrl),
-  WEB_APP_HOST: escapeHtml(new URL(webAppUrl).host),
+  WEB_APP_HOST: webAppUrl.startsWith('/') ? '' : `<p class="small muted">${escapeHtml(new URL(webAppUrl).host)}</p>`,
   PRIVACY_URL: escapeHtml(privacyUrl),
   DASHBOARD_URL: escapeHtml(dashboardUrl),
   RELEASES_URL: escapeHtml(`${repoUrl}/releases`),

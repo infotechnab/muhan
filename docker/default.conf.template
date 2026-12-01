@@ -1,21 +1,26 @@
-# The Muhan web app: static files, with the app's own routes sent to
-# index.html. TLS and the domain name are handled by the server's proxy.
+# Muhan on the web: the release page at the root (written when the container
+# starts, docker/05-muhan-env.envsh) and the web app under /app, with the
+# app's own routes sent to its index.html. TLS and the domain name are handled
+# by the server's proxy.
 
 server {
     listen ${PORT};
     server_name _;
     root /usr/share/nginx/html;
     server_tokens off;
+    absolute_redirect off;
 
     gzip on;
     gzip_types text/css application/javascript application/json image/svg+xml;
     gzip_min_length 1024;
 
-    # The opener policy sent with each page (muhan-headers.inc). Only
-    # /oauthredirect goes without it.
+    # The opener policy sent with each app page (muhan-headers.inc). Only
+    # /app/oauthredirect goes without it.
     set $muhan_coop "same-origin-allow-popups";
 
-    include /tmp/nginx/conf.d/muhan-headers.inc;
+    # The strict headers for anything that doesn't set its own (redirects,
+    # the health check).
+    include /tmp/nginx/conf.d/page-headers.inc;
 
     # For the server's health check.
     location = /healthz {
@@ -23,6 +28,31 @@ server {
         default_type text/plain;
         return 200 "ok\n";
     }
+
+    # --- The release page ---
+
+    location = / {
+        root /tmp/muhan/page;
+        try_files /index.html =404;
+        include /tmp/nginx/conf.d/page-headers.inc;
+        add_header Cache-Control "no-cache" always;
+    }
+
+    location = /style.css {
+        root /tmp/muhan/page;
+        try_files $uri =404;
+        include /tmp/nginx/conf.d/page-headers.inc;
+        add_header Cache-Control "no-cache" always;
+    }
+
+    location /img/ {
+        root /tmp/muhan/page;
+        try_files $uri =404;
+        include /tmp/nginx/conf.d/page-headers.inc;
+        add_header Cache-Control "public, max-age=86400" always;
+    }
+
+    # --- The web app ---
 
     # Settings written when the container starts (05-muhan-env.envsh).
     location = /env.js {
@@ -32,14 +62,23 @@ server {
         add_header Cache-Control "no-store" always;
     }
 
+    # The empty development copy in the export: send the real one instead.
+    location = /app/env.js {
+        return 302 /env.js;
+    }
+
+    location = /app {
+        return 301 /app/;
+    }
+
     # File names here change when their contents do.
-    location /_expo/static/ {
+    location /app/_expo/static/ {
         try_files $uri =404;
         include /tmp/nginx/conf.d/muhan-headers.inc;
         add_header Cache-Control "public, max-age=31536000, immutable" always;
     }
 
-    location /assets/ {
+    location /app/assets/ {
         try_files $uri =404;
         include /tmp/nginx/conf.d/muhan-headers.inc;
         add_header Cache-Control "public, max-age=604800" always;
@@ -49,16 +88,22 @@ server {
     # context/AuthContext.tsx). With the opener policy, the browser would cut
     # the window off from the app that opened it, and signing in with Google
     # could never finish. The page only hands the result back and closes.
-    location = /oauthredirect {
+    location = /app/oauthredirect {
         set $muhan_coop "unsafe-none";
-        try_files /index.html =404;
+        try_files /app/index.html =404;
         include /tmp/nginx/conf.d/muhan-headers.inc;
         add_header Cache-Control "no-store" always;
     }
 
-    location / {
-        try_files $uri /index.html;
+    location /app/ {
+        try_files $uri /app/index.html;
         include /tmp/nginx/conf.d/muhan-headers.inc;
         add_header Cache-Control "no-cache" always;
+    }
+
+    # Anything else was a web app address before the app moved under /app
+    # (a shared link, a bookmark): send it there.
+    location / {
+        return 301 /app$request_uri;
     }
 }

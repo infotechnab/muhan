@@ -1,6 +1,7 @@
-# Sent with every response. Included in each location that sets its own
-# headers, because nginx drops the server's add_header lines there.
-# The page has no scripts and loads nothing from other sites.
+# Sent with the release page's files (scripts/build-release-page.mjs). Included
+# in each location that serves them, because nginx drops the server's
+# add_header lines in a location that sets its own. The page has no scripts and
+# loads nothing from other sites.
 add_header Content-Security-Policy "default-src 'none'; img-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" always;
 add_header X-Content-Type-Options "nosniff" always;
 add_header Referrer-Policy "strict-origin-when-cross-origin" always;

@@ -1,5 +1,6 @@
 # Builds an Android test APK on EAS (the "preview" profile) and publishes it as
-# a GitHub release with the file muhan.apk, which the release page links to.
+# a GitHub release with the file muhan.apk, which the release page links to
+# (the page shows the newest one each time the web container starts).
 # Run it from Actions > Android test build > Run workflow.
 #
 # Needs, once (README, "Test builds for Android and iPhone"):
@@ -29,7 +30,6 @@ jobs:
     timeout-minutes: 120
     permissions:
       contents: write # create the release
-      actions: write # start the release page workflow
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -97,10 +97,3 @@ jobs:
             --title "Muhan $version (Android build $GITHUB_RUN_NUMBER)" \
             --notes-file "$RUNNER_TEMP/notes.md" \
             --latest
-
-      # A release made with the workflow's own token doesn't start other
-      # workflows, so start the release page here.
-      - name: Update the release page
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main
