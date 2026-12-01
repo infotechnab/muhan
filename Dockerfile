@@ -1,5 +1,3 @@
-# syntax=docker/dockerfile:1
-
 # Muhan on the web: the release page at the site's root (site/) and the web
 # app under /app (app.json experiments.baseUrl). The Android and iOS apps are
 # built with EAS instead (see eas.json).
