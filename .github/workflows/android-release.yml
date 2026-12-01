@@ -1,0 +1,106 @@
+# Builds an Android test APK on EAS (the "preview" profile) and publishes it as
+# a GitHub release with the file muhan.apk, which the release page links to.
+# Run it from Actions > Android test build > Run workflow.
+#
+# Needs, once (README, "Test builds for Android and iPhone"):
+# - app.json extra.eas.projectId (`npx eas-cli init`)
+# - the EXPO_PUBLIC_* values in the "preview" EAS environment on expo.dev
+# - an Expo access token in the repository secret EXPO_TOKEN
+name: Android test build
+
+on:
+  workflow_dispatch:
+    inputs:
+      notes:
+        description: What's new in this build (shown on the GitHub release)
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write # create the release
+      actions: write # start the release page workflow
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Check the setup
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error::Add an Expo access token as the repository secret EXPO_TOKEN (README, \"Test builds for Android and iPhone\")."
+            exit 1
+          fi
+          node -e "
+            const id = require('./app.json').expo?.extra?.eas?.projectId;
+            if (!id) {
+              console.log('::error::app.json has no extra.eas.projectId. Run npx eas-cli init and commit app.json.');
+              process.exit(1);
+            }
+          "
+
+      - run: npm ci
+
+      - name: Build the APK on EAS
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          npx --yes eas-cli@27.10.0 build --platform android --profile preview \
+            --non-interactive --wait --json > "$RUNNER_TEMP/build.json"
+
+      - name: Download the APK
+        run: |
+          url=$(node -e "
+            const builds = JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8'));
+            const build = Array.isArray(builds) ? builds[0] : builds;
+            const url = build?.artifacts?.applicationArchiveUrl || build?.artifacts?.buildUrl || '';
+            if (!/^https:\/\//.test(url)) { console.error('EAS gave no https download address'); process.exit(1); }
+            process.stdout.write(url);
+          " "$RUNNER_TEMP/build.json")
+          curl --fail --silent --show-error --location --proto '=https' --output "$RUNNER_TEMP/muhan.apk" "$url"
+          # An APK is a zip file.
+          [ "$(head -c 2 "$RUNNER_TEMP/muhan.apk")" = "PK" ] || { echo "::error::The download is not an APK."; exit 1; }
+          sha256sum "$RUNNER_TEMP/muhan.apk" | tee "$RUNNER_TEMP/sha256.txt"
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOTES: ${{ inputs.notes }}
+        run: |
+          version=$(node -p "require('./app.json').expo.version")
+          tag="android-v${version}-${GITHUB_RUN_NUMBER}"
+          {
+            if [ -n "$NOTES" ]; then printf '%s\n\n' "$NOTES"; fi
+            printf 'Android test build of Muhan %s. Install muhan.apk on an Android phone; the release page explains how.\n\n' "$version"
+            printf 'SHA-256: `%s`\n' "$(cut -d' ' -f1 "$RUNNER_TEMP/sha256.txt")"
+          } > "$RUNNER_TEMP/notes.md"
+          gh release create "$tag" "$RUNNER_TEMP/muhan.apk" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Muhan $version (Android build $GITHUB_RUN_NUMBER)" \
+            --notes-file "$RUNNER_TEMP/notes.md" \
+            --latest
+
+      # A release made with the workflow's own token doesn't start other
+      # workflows, so start the release page here.
+      - name: Update the release page
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main

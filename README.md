@@ -194,6 +194,44 @@ npx eas-cli build --profile production --platform all        # store builds (ver
 
 Signing keys and push credentials stay in EAS; `.gitignore` keeps them out of the repository.
 
+## Release page and test builds
+
+The release page is a small static page in `site/` where testers get the app: an Android APK, the iPhone test through TestFlight, and a link to the web app (which stays at its own address). It is published on GitHub Pages at https://infotechnab.github.io/muhan/ by `.github/workflows/pages.yml` whenever `site/`, `app.json` or a release changes. It has no scripts and no outside requests; `scripts/build-release-page.mjs` fills in the version, the newest Android build and the links when it is published.
+
+To see it locally: `node scripts/build-release-page.mjs`, then open `_site/index.html`.
+
+Once, in the repository's **Settings**:
+
+1. **Pages > Build and deployment > Source:** GitHub Actions.
+2. Optional **Actions variables** (Secrets and variables > Actions > Variables):
+
+| Variable | What it does |
+| --- | --- |
+| `WEB_APP_URL` | The web app's address. Default `https://muhan.salyani.org` |
+| `PRIVACY_URL` | The privacy policy. Default `https://muhan-dashboard.salyani.org/privacy` |
+| `IOS_TESTFLIGHT_URL` | The public TestFlight link (`https://testflight.apple.com/join/...`). Empty: the iPhone card says "coming soon" |
+| `ALLOW_INDEXING` | `true` lets search engines list the page. Leave it unset while Muhan is in testing |
+
+Change the "What's new" list in `site/index.html` with each version, and `version` in `app.json`.
+
+### Test builds for Android and iPhone
+
+**Android.** Actions > **Android test build** > Run workflow builds an APK on EAS (the `preview` profile), publishes it as a GitHub release with the file `muhan.apk`, and updates the release page, whose Download button always gets the newest one. It needs, once:
+
+1. The steps under [Phone apps](#phone-apps): `npx eas-cli init` (commit the `projectId` it adds to `app.json`) and the `EXPO_PUBLIC_*` values in the **preview** EAS environment. The first preview build makes the Android signing key on EAS; keep it there, as every later build must be signed with the same key to install over the last one.
+2. An Expo access token (expo.dev > Account settings > Access tokens; a robot user's token is best) saved as the repository **secret** `EXPO_TOKEN`.
+
+Preview builds count up their version code on their own (`autoIncrement`), so a newer APK installs over an older one.
+
+**iPhone.** Apple only lets testers install an app through TestFlight (or the App Store), and both need a paid Apple Developer Program membership (99 USD a year). Once there is one:
+
+1. Make the app `com.salyani.muhan` in App Store Connect, and put its Apple ID in `eas.json` under `submit.production.ios.ascAppId`.
+2. `npx eas-cli build --platform ios --profile production --auto-submit` on a computer the first time: EAS asks for the Apple sign-in, makes the certificates and sends the build to TestFlight.
+3. In App Store Connect > TestFlight, make an external testing group, add the build (Apple reviews the first one, usually within a day) and turn on its **public link**.
+4. Save that link as the Actions variable `IOS_TESTFLIGHT_URL` and run the **Release page** workflow (or push any change to `site/`).
+
+Until then the release page sends iPhone users to the web app, which they can add to the Home Screen from Safari.
+
 ## Checks
 
 ```bash

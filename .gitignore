@@ -66,3 +66,6 @@ GoogleService-Info.plist
 *.mobileprovision
 *.jks
 *.keystore
+
+# Release page build (scripts/build-release-page.mjs)
+_site/

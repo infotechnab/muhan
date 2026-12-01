@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    {{ROBOTS}}
+    <title>Muhan</title>
+    <meta name="description" content="Muhan: learn about nature, the environment and conservation in Nepal, and do something about it. For Android, iPhone and the web.">
+    <meta name="theme-color" content="#12333F">
+    <link rel="icon" type="image/png" href="img/favicon.png">
+    <link rel="apple-touch-icon" href="img/icon-192.png">
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header class="hero">
+      <div class="wrap">
+        <img class="logo" src="img/muhan-logo-horizontal-white.svg" width="241" height="120" alt="Muhan, मुहान: from the source to the sea">
+        <p class="lead">
+          Learn about nature, the environment and conservation in Nepal, and do something about it.
+          Check how much you know, talk with your community, and take part in keeping parks, forests and towns clean and safe.
+        </p>
+        <p class="actions">
+          <a class="button light" href="#get">Get the app</a>
+          <a class="button ghost" href="{{WEB_APP_URL}}">Open the web app</a>
+        </p>
+        <p class="meta">Version {{VERSION}} · Test release · English and नेपाली</p>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section aria-labelledby="get">
+        <h2 id="get">Get the app</h2>
+        <p class="muted">Muhan is in testing. These builds are for testers, before it's in Google Play and the App Store.</p>
+        <div class="cards">
+{{ANDROID_CARD}}
+{{IOS_CARD}}
+          <div class="card">
+            <h3>Web</h3>
+            <p class="muted">Works in any browser, on a phone or a computer. Nothing to install.</p>
+            <a class="button" href="{{WEB_APP_URL}}">Open the web app</a>
+            <p class="small muted">{{WEB_APP_HOST}}</p>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="what">
+        <h2 id="what">What you can do</h2>
+        <ul class="features">
+          <li>
+            <h3>Check how much you know</h3>
+            <p>Challenges on wildlife safety, waste and cleanliness, forest and park behaviour, environment and climate, and civic sense, or a mixed one. Ten questions on common myths and must-know facts, with a short explanation after every answer.</p>
+          </li>
+          <li>
+            <h3>Learn together</h3>
+            <p>Ask questions, share tips and post "What is this?" photos in the community. Find checked nature guides and experts near your park.</p>
+          </li>
+          <li>
+            <h3>Take part</h3>
+            <p>Log the wildlife you see so park and municipality staff can warn people nearby, and earn levels and badges as you learn and contribute.</p>
+          </li>
+          <li>
+            <h3>In your language</h3>
+            <p>The whole app works in English and Nepali. It follows your phone's language, and you can switch at any time.</p>
+          </li>
+        </ul>
+        <div class="screens" role="list" aria-label="Screens from the app">
+          <figure role="listitem"><img src="img/screens/home.webp" width="260" height="562" loading="lazy" alt="Home: a banner to take a challenge, and your progress"><figcaption>Home</figcaption></figure>
+          <figure role="listitem"><img src="img/screens/learn.webp" width="260" height="562" loading="lazy" alt="Learn: pick a language and a challenge, such as Wildlife safety or Waste and cleanliness"><figcaption>Pick a challenge</figcaption></figure>
+          <figure role="listitem"><img src="img/screens/question.webp" width="260" height="562" loading="lazy" alt="A question: which is the best choice when shopping, with four answers"><figcaption>Answer</figcaption></figure>
+          <figure role="listitem"><img src="img/screens/results.webp" width="260" height="562" loading="lazy" alt="Results: how many answers were right"><figcaption>See how you did</figcaption></figure>
+          <figure role="listitem"><img src="img/screens/nepali.webp" width="260" height="562" loading="lazy" alt="The same app in Nepali"><figcaption>नेपालीमा</figcaption></figure>
+        </div>
+      </section>
+
+      <section aria-labelledby="new">
+        <h2 id="new">What's new</h2>
+        <h3>1.0.0</h3>
+        <p>The first test release.</p>
+        <ul>
+          <li>"Check how much you know" challenges in five themes, plus a mixed challenge, in English and Nepali, with an explanation after each answer.</li>
+          <li>A community for tips, questions and "What is this?" photos, by park. Anyone can read; posting needs a public profile.</li>
+          <li>Public profiles, and a list of checked nature guides and experts.</li>
+          <li>Wildlife sighting reports with a map and up to three photos. Reports that can't be sent yet are kept on the phone and sent later.</li>
+          <li>My Journal with levels and badges for what you learn and contribute.</li>
+          <li>Nearby wildlife alerts on Android and iPhone, if you turn them on.</li>
+          <li>Sign in with Google, or play as a guest.</li>
+        </ul>
+        <p class="small"><a href="{{RELEASES_URL}}">Every Android build</a></p>
+      </section>
+
+      <section aria-labelledby="help">
+        <h2 id="help">In an emergency</h2>
+        <p class="muted">Muhan isn't an emergency service, and reports in the app can take time to reach park staff.</p>
+        <div class="card urgent">
+          <h3>If someone is hurt or in danger now</h3>
+          <p>Call Nepal Police on <a href="tel:100">100</a> or an ambulance on <a href="tel:102">102</a>, or call the park's emergency line. Then report it.</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="privacy">
+        <h2 id="privacy">Privacy</h2>
+        <p class="muted">
+          You can play as a guest without an account; guest scores aren't saved. If you sign in with Google, your
+          scores are saved so you can see your progress. To report a sighting you sign in with your mobile number, and park
+          staff see your name and number so they can follow up. Community posts and public profiles can be seen by
+          everyone, and photos are sent without their location.
+        </p>
+        <p><a href="{{PRIVACY_URL}}">Read the privacy policy</a></p>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <img src="img/muhan-badge.svg" width="40" height="40" alt="">
+        <p>Muhan {{VERSION}} · Built by Salyani Technologies · <a href="{{SOURCE_URL}}">Source code</a></p>
+      </div>
+    </footer>
+  </body>
+</html>
